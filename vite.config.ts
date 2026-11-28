@@ -51,7 +51,8 @@ function placerSave(): Plugin {
 // anything that draws on the map without running it: the football engine reads its
 // Atlas and its editors' city list from here, so a city placed on the map reaches it
 // with this deploy. The table is written again first, so what goes out is what
-// cities.json and labels.json say now.
+// cities.json and labels.json say now. cities.json goes too, as the map draws it: the
+// engine's club books take each city's population and product from it when a season closes.
 function publishPlaces(): Plugin {
   const dir = resolve(import.meta.dirname, 'src/data')
   return {
@@ -59,7 +60,7 @@ function publishPlaces(): Plugin {
     apply: 'build',
     generateBundle() {
       writeCoords(dir)
-      for (const fileName of ['coordinates.tsv', 'tiles.json'])
+      for (const fileName of ['coordinates.tsv', 'tiles.json', 'cities.json'])
         this.emitFile({ type: 'asset', fileName, source: readFileSync(join(dir, fileName), 'utf8') })
     },
   }
