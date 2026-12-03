@@ -8,11 +8,12 @@ city	Adbâr	Demâruz		3462	2262	4.1400	37.7358	4.14°NW 37.74°NE
 city	Adrianopolis	East Astriya		3316	3183	-7.4850	4.3519	7.48°SE 4.35°NE
 city	Agila-Talois	Seignid		3925	584	22.3650	133.3733	22.36°NW 133.37°NE
 city	Agioanina	Vicily		3165	3230	-5.9250	-2.0874	5.92°SE 2.09°SW
-city	Aguadulces	El Magreb		2571	3044	5.7750	-15.1630	5.78°NW 15.16°SW
+city	Aguadulces	Marskapia		2571	3044	5.7750	-15.1630	5.78°NW 15.16°SW
 city	Aguastermales	Auritania		1141	3743	16.7400	-95.8968	16.74°NW 95.90°SW
 city	Aguisori	Hollosend		1636	3758	9.0900	-70.8120	9.09°NW 70.81°SW
 city	Āhanshahr	Varahmehr		4152	3763	-28.7250	17.1408	28.72°SE 17.14°NE
 city	Aintab	Selmira		3692	3252	-14.1600	15.6646	14.16°SE 15.66°NE
+city	Ais-en-Provença	Carestur		2985	2881	2.0100	3.1913	2.01°NW 3.19°NE
 city	Aizome	Nichirin		2678	618	40.5600	112.5000	40.56°NW 112.50°NE
 city	Ajastino	Vicily		2953	3005	0.6300	-1.5710	0.63°NW 1.57°SW
 city	Akaishi	Nichirin		2818	802	35.7000	100.2431	35.70°NW 100.24°NE
@@ -49,7 +50,6 @@ city	Ambarino	Hollosend		1563	3236	18.0150	-62.7506	18.02°NW 62.75°SW
 city	Amberdam	Alemannia		2892	2666	6.6300	7.3192	6.63°NW 7.32°NE
 city	Ambewada	Arunya		3448	4908	-35.3400	-72.1186	35.34°SE 72.12°SW
 city	Amunia	Kemet		3465	3377	-12.6300	3.0710	12.63°SE 3.07°NE
-city	Amurkush	El Magreb		2406	3111	7.2450	-23.0016	7.24°NW 23.00°SW
 city	An Lộc	Great Ai		4403	934	9.9450	116.9983	9.95°NW 117.00°NE
 city	Anaatasagaram	Arunya		3638	4771	-36.1350	-56.7920	36.13°SE 56.79°SW
 city	Anandpaur	Noradia		3850	4953	-42.0450	-62.1020	42.04°SE 62.10°SW
@@ -60,8 +60,8 @@ city	Andovère	Arverne		2907	2698	5.9250	6.7119	5.92°NW 6.71°NE
 city	Andropov	Rudania		3040	2116	12.6600	32.2576	12.66°NW 32.26°NE
 city	Angsby	Elvester		2831	2711	6.8700	3.8975	6.87°NW 3.90°NE
 city	Anisa	Zephran		3782	2219	-0.0150	46.8978	0.01°SE 46.90°NE
-city	Annesburg	Hollosend		1717	3191	16.3800	-54.0587	16.38°NW 54.06°SW
-city	Annesburg East	E.S.U.		1724	3190	16.2900	-53.6996	16.29°NW 53.70°SW
+city	Annesburg	Hollosend		1716	3191	16.3950	-54.1064	16.39°NW 54.11°SW
+city	Annesburg East	E.S.U.		1724	3191	16.2750	-53.7253	16.27°NW 53.73°SW
 city	Ansenes	Skjarnland		2651	2167	17.7300	18.0822	17.73°NW 18.08°NE
 city	Anxiang	Guandong		3331	685	29.7600	118.5956	29.76°NW 118.60°NE
 city	Anxing	Furan		3499	420	31.2150	141.4187	31.21°NW 141.42°NE
@@ -93,7 +93,6 @@ city	Artemisia	Santee		1669	3152	17.6850	-55.3703	17.68°NW 55.37°SW
 city	Arvada	E.S.U.		1863	3057	16.2000	-43.6829	16.20°NW 43.68°SW
 city	Arverdun	Arverne		2942	2833	3.3750	3.3974	3.37°NW 3.40°NE
 city	Aryapur	Noradia		3989	4949	-44.0700	-56.4337	44.07°SE 56.43°SW
-city	Arza	El Magreb		2438	3174	5.8200	-23.6066	5.82°NW 23.61°SW
 city	Arzalma	Rudania		3320	1669	15.1650	59.5670	15.16°NW 59.57°NE
 city	Asamitsu	Nichirin		2948	716	35.0400	109.6507	35.04°NW 109.65°NE
 city	Asamori	Nichirin		2603	733	39.9600	100.8993	39.96°NW 100.90°NE
@@ -154,6 +153,7 @@ city	Baħrija	Sehreno		3900	4336	-33.5400	-20.8502	33.54°SE 20.85°SW
 city	Baiding	Guandong		3125	695	32.7000	114.5026	32.70°NW 114.50°NE
 city	Baie-des-Moules	South Pelagonia		2565	5267	-27.4800	-116.6891	27.48°SE 116.69°SW
 city	Baigau	Cahaya		4437	947	9.2400	116.6790	9.24°NW 116.68°NE
+city	Baiona	Carestur		2813	2909	4.1700	-3.0199	4.17°NW 3.02°SW
 city	Bais-Mai	Seignid		3847	679	22.1100	125.9920	22.11°NW 125.99°NE
 city	Bakassa	Vicilian North Aphirica		2818	4100	-13.7700	-45.4073	13.77°SE 45.41°SW
 city	Balabilaran	Seignid		3907	711	20.7300	124.5734	20.73°NW 124.57°NE
@@ -169,6 +169,7 @@ city	Balukiser	Selmira		3398	3242	-9.6000	5.2388	9.60°SE 5.24°NE
 city	Balulang	Cahaya		4605	988	6.1050	116.4062	6.10°NW 116.41°NE
 city	Bandaoguan	Furan		3483	438	31.1850	139.7858	31.19°NW 139.79°NE
 city	Bandar Mehr	Varahmehr		4229	3756	-29.7750	21.2055	29.77°SE 21.21°NE
+city	Bandar Qasim	Sehreno		3858	4118	-29.6400	-11.6302	29.64°SE 11.63°SW
 city	Bang Cương	Great Ai		4399	1074	7.9050	109.3550	7.91°NW 109.36°NE
 city	Bảo Thắng	Great Ai		4100	920	14.7000	114.0239	14.70°NW 114.02°NE
 city	Baram	Cahaya		4500	1181	4.7850	105.1611	4.78°NW 105.16°NE
@@ -220,6 +221,7 @@ city	Berza	Vicily		3131	3093	-3.3600	1.1842	3.36°SE 1.18°NE
 city	Bhanagiri	Arunya		3592	4791	-35.7450	-59.6682	35.74°SE 59.67°SW
 city	Bhusawl Peta	Arunya		3794	4643	-36.5550	-42.8908	36.55°SE 42.89°SW
 city	Bianzhou	Guandong		3472	669	27.8850	121.8401	27.88°NW 121.84°NE
+city	Biàrritz	Carestur		2811	2912	4.1550	-3.1767	4.15°NW 3.18°SW
 city	Bidau	Cahaya		4720	1078	3.0300	113.0666	3.03°NW 113.07°NE
 city	Bidéa	Côte de Saumon		2548	3863	-6.1650	-42.3510	6.16°SE 42.35°SW
 city	Bieb il-Baħar	Sehreno		4088	4323	-36.1650	-11.7860	36.16°SE 11.79°SW
@@ -318,10 +320,10 @@ city	Carbopolis	Salishia		1368	2648	29.7600	-57.3705	29.76°NW 57.37°SW
 city	Carcassona	Carestur		2895	2946	2.3850	-1.5716	2.38°NW 1.57°SW
 city	Carmeloma	Hollosend		1614	3604	11.7300	-68.6470	11.73°NW 68.65°SW
 city	Carnelune	Arverne		2899	2796	4.5750	3.2555	4.57°NW 3.26°NE
+city	Carolina	Marskapia		2380	3132	7.3200	-24.5573	7.32°NW 24.56°SW
 city	Carruther	Hollosend		1577	3128	19.4250	-59.3369	19.43°NW 59.34°SW
 city	Carthena	Hollosend		1924	3368	10.6200	-49.1156	10.62°NW 49.12°SW
 city	Cartishire	Thule		2345	2921	11.0100	-19.6886	11.01°NW 19.69°SW
-city	Casamarilla	El Magreb		2420	3057	7.8450	-20.9348	7.84°NW 20.93°SW
 city	Cassiné	Côte de Saumon		2654	3776	-6.4500	-36.2585	6.45°SE 36.26°SW
 city	Castavera	Askurias		2680	2969	5.2650	-9.2087	5.26°NW 9.21°SW
 city	Castelgulfio	Vicily		3216	3206	-6.3300	0.3227	6.33°SE 0.32°NE
@@ -464,6 +466,7 @@ city	Dragunov	Rudania		3204	1706	16.3500	54.9165	16.35°NW 54.92°NE
 city	Dranne	Ponurvia		1053	2933	30.2100	-84.8971	30.21°NW 84.90°SW
 city	Dräsden	Alemannia		3023	2574	6.0450	14.4399	6.04°NW 14.44°NE
 city	Drayton	Dias		3013	5378	-35.8650	-117.9551	35.86°SE 117.96°SW
+city	Drevanesti	Marskapia		2402	3167	6.4650	-24.7262	6.46°NW 24.73°SW
 city	Drevnygorod	Giathka		3809	1803	5.8200	64.3407	5.82°NW 64.34°NE
 city	Driporus	Slytlia		3337	2377	4.2900	30.2415	4.29°NW 30.24°NE
 city	Druskivik	Skjarnland		2896	2502	9.0300	13.1382	9.03°NW 13.14°NE
@@ -510,6 +513,7 @@ city	Eirosen	Seignid		3930	537	22.9950	136.7226	22.99°NW 136.72°NE
 city	Eisenfeld	Alemannia		2932	2656	6.1800	8.8905	6.18°NW 8.89°NE
 city	Ekantapur	Noradia		3854	4889	-41.1450	-57.1999	41.14°SE 57.20°SW
 city	El Paso del Norte	Auritania		1158	3715	16.9050	-94.4511	16.90°NW 94.45°SW
+city	Elst	Demâruz		3434	2180	5.7900	40.2066	5.79°NW 40.21°NE
 city	Elstenhagen	Hochbrunn-am-Saharameer		3194	3893	-16.3050	-25.6096	16.30°SE 25.61°SW
 city	Elyredon	Ponurvia		1330	2981	25.3350	-68.9353	25.33°NW 68.94°SW
 city	Emerald	E.S.U.		1751	3143	16.5900	-51.1974	16.59°NW 51.20°SW
@@ -525,7 +529,6 @@ city	Ergarn	Ponurvia		1316	2896	26.8200	-67.5214	26.82°NW 67.52°SW
 city	Erias	E.S.U.		1985	3119	13.4400	-39.9922	13.44°NW 39.99°SW
 city	Erpesfurt	Alemannia		3020	2620	5.4000	12.7660	5.40°NW 12.77°NE
 city	Erxel-Stadt	Santee		1581	3037	20.7300	-56.7518	20.73°NW 56.75°SW
-city	Escalera	El Magreb		2480	3075	6.6750	-19.2799	6.67°NW 19.28°SW
 city	Eshkarot	Shivon		3624	3359	-14.7450	9.5077	14.74°SE 9.51°NE
 city	Eshkwiha	Santee		1624	3098	19.1700	-56.1881	19.17°NW 56.19°SW
 city	Estella Gorge	E.S.U.		1865	3242	13.3950	-48.5334	13.39°NW 48.53°SW
@@ -548,13 +551,13 @@ city	Felbâr	Demâruz		3477	2294	3.4350	36.8983	3.43°NW 36.90°NE
 city	Fengzhou	Guandong		3280	550	32.5500	128.3029	32.55°NW 128.30°NE
 city	Fennmearsc	Eivorie		2387	3923	-4.6500	-48.5905	4.65°SE 48.59°SW
 city	Feorrgesæt	Eivorie		2212	3813	-0.3750	-48.2310	0.38°SE 48.23°SW
-city	Fezagona	El Magreb		2493	3070	6.5550	-18.6698	6.55°NW 18.67°SW
 city	Fiord Everesta	Zephran		3951	2264	-3.2250	52.4909	3.22°SE 52.49°NE
 city	Fiorentina	Vicily		2998	2983	0.2850	0.4514	0.28°NW 0.45°NE
 city	Flevens	Alemannia		2899	2662	6.5850	7.6713	6.58°NW 7.67°NE
 city	Flutheim	Neuhollmar		3185	5652	-42.5550	-140.3920	42.55°SE 140.39°SW
 city	Fōfik	Woxza		3309	5244	-38.2950	-101.0444	38.29°SE 101.04°SW
 city	Fönigsfeld	Ponurvia		1134	3136	25.9500	-84.3934	25.95°NW 84.39°SW
+city	Formosa	Marskapia		2467	3079	6.8100	-19.8630	6.81°NW 19.86°SW
 city	Fort Abigail	Salishia		1322	2699	29.6850	-61.6414	29.68°NW 61.64°SW
 city	Fort Freedom	E.S.U.		1913	3171	13.7400	-44.5397	13.74°NW 44.54°SW
 city	Fort George	Hollosend		1476	3448	16.1400	-72.0877	16.14°NW 72.09°SW
@@ -597,6 +600,7 @@ city	Gangi	Nichirin		2462	704	42.5100	99.9495	42.51°NW 99.95°NE
 city	Ganjau	Cahaya		4681	1334	-0.2250	100.6617	0.22°SE 100.66°NE
 city	Ganyun	Furan		3680	581	26.0850	130.9129	26.08°NW 130.91°NE
 city	Gaoxiang	Furan		3512	417	31.0650	141.7918	31.07°NW 141.79°NE
+city	Gardaia	Numidia		2756	3147	1.4550	-11.9228	1.45°NW 11.92°SW
 city	Garovia	Vicilian North Aphirica		2793	3931	-10.8600	-38.8249	10.86°SE 38.82°SW
 city	Gawaka	Seignid		3878	789	19.9950	119.1386	20.00°NW 119.14°NE
 city	Gêmdubân	Demâruz		3561	2163	4.1400	43.9623	4.14°NW 43.96°NE
@@ -734,7 +738,6 @@ city	Hyllburh	Eivorie		2235	3778	-0.1950	-46.3905	0.19°SE 46.39°SW
 city	Hyōtanjima	Nichirin		2981	677	35.1300	113.3734	35.13°NW 113.37°NE
 city	Ichijō	Nichirin		2551	691	41.3700	103.2696	41.37°NW 103.27°NE
 city	Ifira	Napolyon Bonparterre Islands		4348	577	16.1250	137.8234	16.12°NW 137.82°NE
-city	Ighir	El Magreb		2335	3146	7.7850	-26.6338	7.78°NW 26.63°SW
 city	Igorvsk	Giathka		3685	1729	8.7900	65.0314	8.79°NW 65.03°NE
 city	Igyrtsk	Rudania		3038	1078	28.2600	85.7143	28.26°NW 85.71°NE
 city	Iharu	Nichirin		2614	838	38.2200	92.6072	38.22°NW 92.61°NE
@@ -982,7 +985,7 @@ city	Kyzyl-Perovsk	Rudania		3581	1787	9.4800	60.1565	9.48°NW 60.16°NE
 city	L-Għarb	Sehreno		3779	4080	-27.8850	-13.0838	27.88°SE 13.08°SW
 city	L-Imdina	Sehreno		3873	4233	-31.5900	-16.6410	31.59°SE 16.64°SW
 city	L-Isla	Sehreno		3681	4155	-27.5400	-20.4899	27.54°SE 20.49°SW
-city	La Capilla	El Magreb		2546	3072	5.7300	-16.8530	5.73°NW 16.85°SW
+city	La Capilla	Marskapia		2546	3072	5.7300	-16.8530	5.73°NW 16.85°SW
 city	La Torre	Hollosend		1988	3509	7.5450	-49.8053	7.54°NW 49.81°SW
 city	Lạc Giao	Great Ai		4371	865	11.4600	120.5271	11.46°NW 120.53°NE
 city	Lạc Hoàn	Great Ai		4379	1113	7.6200	107.0430	7.62°NW 107.04°NE
@@ -1032,6 +1035,7 @@ city	Łódź	Zephran		3861	2277	-2.0700	48.6387	2.07°SE 48.64°NE
 city	Loidham	Elvester		2834	2681	7.2750	4.9937	7.27°NW 4.99°NE
 city	Longaw	Seignid		3772	679	23.2350	125.0820	23.23°NW 125.08°NE
 city	Longyuan	Furan		3698	474	27.4200	139.0988	27.42°NW 139.10°NE
+city	Lorda	Carestur		2842	2945	3.1950	-3.2037	3.20°NW 3.20°SW
 city	Los Ángeles	Auritania		1220	3898	13.2300	-94.1852	13.23°NW 94.19°SW
 city	Los Ranchos	Auritania		1221	3789	14.8500	-92.2635	14.85°NW 92.26°SW
 city	Lovatogorod	Rudania		3043	2240	10.7550	27.3595	10.75°NW 27.36°NE
@@ -1091,6 +1095,7 @@ city	Maqarqa	Antiqa		1499	4411	1.3500	-88.6904	1.35°NW 88.69°SW
 city	Marakaya	Hollosend		1511	3704	11.7750	-75.6932	11.78°NW 75.69°SW
 city	Maraş	Selmira		3668	3230	-13.4700	15.4528	13.47°SE 15.45°NE
 city	Maravento	Vicilian North Aphirica		2833	3895	-10.9200	-36.2595	10.92°SE 36.26°SW
+city	Mariazuri	Marskapia		2339	3159	7.5300	-26.8461	7.53°NW 26.85°SW
 city	Marienhafen	Kogelland		2107	5187	-19.4100	-117.8071	19.41°SE 117.81°SW
 city	Mariensburg	Alemannia		2999	2398	9.0450	20.0445	9.04°NW 20.04°NE
 city	Marjava	Cortesia		3138	2556	4.5900	18.3983	4.59°NW 18.40°NE
@@ -1172,6 +1177,7 @@ city	Mogeyov	Rudania		3113	2297	8.8500	27.1497	8.85°NW 27.15°NE
 city	Mohonon	Shivon		3654	3466	-16.8000	6.9344	16.80°SE 6.93°NE
 city	Moingona	Santee		1624	2964	21.1800	-52.5719	21.18°NW 52.57°SW
 city	Mokissos	Selmira		3592	3196	-11.8200	13.6761	11.82°SE 13.68°NE
+city	Molina	Marskapia		2448	3108	6.6600	-21.3823	6.66°NW 21.38°SW
 city	Molotovska	Rudania		3060	1892	15.7200	42.4556	15.72°NW 42.46°NE
 city	Montbach	Kogelland		2229	5273	-22.5300	-121.8141	22.53°SE 121.81°SW
 city	Monte Claro	Hollosend		1607	3673	10.8000	-70.4318	10.80°NW 70.43°SW
@@ -1348,6 +1354,7 @@ city	Orense	Askurias		2685	2831	7.2600	-4.7643	7.26°NW 4.76°SW
 city	Orense	Auritania		1129	3816	15.8250	-97.8079	15.82°NW 97.81°SW
 city	Oreslavl	Rudania		3150	2155	10.4250	33.7606	10.43°NW 33.76°NE
 city	Orillas	Askurias		2541	2967	7.3800	-13.9216	7.38°NW 13.92°SW
+city	Orizontu	Marskapia		2356	3089	8.3250	-24.2314	8.32°NW 24.23°SW
 city	Orlovsk	Giathka		3933	1815	3.7800	66.3257	3.78°NW 66.33°NE
 city	Örnstenbrügge	Alemannia		2933	2629	6.5700	9.8382	6.57°NW 9.84°NE
 city	Örnström	Nordstjärneö		1485	2277	33.5700	-37.8947	33.57°NW 37.89°SW
@@ -1372,7 +1379,7 @@ city	Pabžys	Cortesia		3085	2399	7.7400	22.5164	7.74°NW 22.52°NE
 city	Pắc Xế	Great Ai		4311	901	11.8200	117.7667	11.82°NW 117.77°NE
 city	Pacensis	Askurias		2594	2958	6.7200	-11.8012	6.72°NW 11.80°SW
 city	Pacensis	Auritania		1465	4051	7.2600	-84.3872	7.26°NW 84.39°SW
-city	Palos Verdes	El Magreb		2593	3066	5.1150	-15.0451	5.11°NW 15.05°SW
+city	Palos Verdes	Marskapia		2593	3066	5.1150	-15.0451	5.11°NW 15.05°SW
 city	Pamali	Cahaya		4671	1289	0.6000	102.1409	0.60°NW 102.14°NE
 city	Pamananqa	Antiqa		1573	4581	-2.3100	-92.6172	2.31°SE 92.62°SW
 city	Pandavagram	Arunya		3640	4599	-33.5850	-45.8974	33.59°SE 45.90°SW
@@ -1560,7 +1567,6 @@ city	Saint-Georges	South Pelagonia		2577	5263	-27.6000	-116.2212	27.60°SE 116.2
 city	Sakabayashi	Nichirin		2838	539	39.3450	122.5407	39.34°NW 122.54°NE
 city	Sakaimori	Nichirin		2646	685	40.0350	105.9682	40.03°NW 105.97°NE
 city	Sakyū	Nichirin		2652	672	40.1400	107.2202	40.14°NW 107.22°NE
-city	Sala Majorca	El Magreb		2451	3052	7.4550	-19.6584	7.45°NW 19.66°SW
 city	Saladique	Hollosend		1588	3705	10.6050	-71.9932	10.61°NW 71.99°SW
 city	Salamat	Seignid		4054	437	22.6350	144.9699	22.64°NW 144.97°NE
 city	Salish City	Salishia		1320	2625	30.8250	-59.5437	30.82°NW 59.54°SW
@@ -1591,9 +1597,9 @@ city	Santa Alejandra	Auritania		1333	3996	10.0650	-89.9493	10.06°NW 89.95°SW
 city	Santa Gabriella	Vicily		2952	3175	-1.9050	-6.8347	1.90°SE 6.83°SW
 city	Santa Luċija	Sehreno		4007	4355	-35.4300	-17.2183	35.43°SE 17.22°SW
 city	Santa María	Auritania		1527	3900	8.5950	-78.7065	8.60°NW 78.71°SW
-city	Santa Marisol	El Magreb		2367	3076	8.3550	-23.4466	8.36°NW 23.45°SW
 city	Santa Verena	Hollosend		1971	3558	7.0650	-51.6658	7.06°NW 51.67°SW
 city	Santa Virenia	Askurias		2598	2989	6.1950	-12.5971	6.20°NW 12.60°SW
+city	Santaurelia	Marskapia		2470	3132	5.9700	-21.2710	5.97°NW 21.27°SW
 city	Santiago	Auritania		1450	4021	7.9350	-84.5878	7.93°NW 84.59°SW
 city	Santiago del Valle	Hollosend		1617	3658	10.8750	-69.6455	10.87°NW 69.65°SW
 city	Sanzhen	Furan		3576	674	26.2500	122.9082	26.25°NW 122.91°NE
@@ -1760,7 +1766,6 @@ city	Tam Dương	Great Ai		4118	881	15.0150	116.5553	15.01°NW 116.56°NE
 city	Tam Lộ	Great Ai		4329	822	12.7350	122.5510	12.74°NW 122.55°NE
 city	Tambun	Cahaya		4468	1262	4.0500	100.7120	4.05°NW 100.71°NE
 city	Tamiatta	Kemet		3579	3398	-14.6550	6.4862	14.65°SE 6.49°NE
-city	Tánger	El Magreb		2494	3013	7.3950	-16.9639	7.39°NW 16.96°SW
 city	Tanglaoi	Seignid		3889	511	24.0000	138.1909	24.00°NW 138.19°NE
 city	Tangong	Furan		3654	664	25.2300	124.6410	25.23°NW 124.64°NE
 city	Tanikai	Nichirin		2817	652	37.9650	112.3378	37.96°NW 112.34°NE
@@ -1793,6 +1798,7 @@ city	Tenengado	Hollosend		1674	3625	10.5150	-66.2729	10.52°NW 66.27°SW
 city	Tengeres	Cortesia		3235	2579	2.7900	20.3096	2.79°NW 20.31°NE
 city	Tenzato	Nichirin		2529	797	40.1100	93.7342	40.11°NW 93.73°NE
 city	Terao	Nichirin		2879	524	38.9550	124.5666	38.95°NW 124.57°NE
+city	Terki	Demâruz		3540	2163	4.4550	43.4613	4.45°NW 43.46°NE
 city	Terusan Nipah	Cahaya		4462	1017	7.8150	113.1776	7.81°NW 113.18°NE
 city	Tesla Springs	Ponurvia		1399	3035	23.4900	-66.4141	23.49°NW 66.41°SW
 city	Tessano	Vicily		3081	2941	-0.3300	4.2155	0.33°SE 4.22°NE
@@ -1843,6 +1849,7 @@ city	Toyama	Nichirin		2404	746	42.7500	94.7429	42.75°NW 94.74°NE
 city	Toyoda	Nichirin		2668	786	38.1900	98.0776	38.19°NW 98.08°NE
 city	Trailsrise	E.S.U.		1784	3142	16.1100	-49.6224	16.11°NW 49.62°SW
 city	Travemar	Alemannia		2927	2550	7.8450	12.3900	7.84°NW 12.39°NE
+city	Trecemen	Numidia		2617	3062	4.8150	-14.1046	4.81°NW 14.10°SW
 city	Trinacria	Vicily		2995	3040	-0.5250	-1.3579	0.52°SE 1.36°SW
 city	Trioyka	Rudania		2950	1752	19.4700	45.8613	19.47°NW 45.86°NE
 city	Trobletevu	Slytlia		3318	2573	1.6350	22.7635	1.64°NW 22.76°NE
@@ -1893,6 +1900,7 @@ city	Uzuiwa	Nichirin		2299	754	44.2050	91.0907	44.20°NW 91.09°NE
 city	Väärnitsa	Karjania		3003	2072	13.8750	33.0207	13.87°NW 33.02°NE
 city	Vaasugada	Arunya		3626	4623	-33.7350	-47.8432	33.73°SE 47.84°SW
 city	Valden	Hollosend		1859	3733	6.1200	-60.3219	6.12°NW 60.32°SW
+city	Valeaverde	Marskapia		2521	3104	5.6250	-18.6560	5.63°NW 18.66°SW
 city	Valentiane	Arverne		2915	2735	5.2500	5.7345	5.25°NW 5.73°NE
 city	Valentine	Hollosend		1546	3307	17.2050	-65.3163	17.20°NW 65.32°SW
 city	Välivlahti	Karjania		3010	2127	12.9450	30.9402	12.94°NW 30.94°NE
@@ -1908,7 +1916,7 @@ city	Vasco	Askurias		2791	2914	4.4250	-3.8808	4.42°NW 3.88°SW
 city	Vätterna	Skjarnland		2890	2403	10.6050	16.5615	10.61°NW 16.56°NE
 city	Vedapuri	Arunya		3606	4898	-37.5600	-66.5217	37.56°SE 66.52°SW
 city	Velanpur	Arunya		3624	4861	-37.2750	-63.3457	37.27°SE 63.35°SW
-city	Velazquita	Askurias		2760	3024	3.2400	-8.2158	3.24°NW 8.22°SW
+city	Velazquita	Askurias		2772	3020	3.1200	-7.7072	3.12°NW 7.71°SW
 city	Veligandula	Arunya		3783	4797	-38.7000	-53.3684	38.70°SE 53.37°SW
 city	Velikiy Roy	Giathka		3728	1860	6.1800	60.1718	6.18°NW 60.17°NE
 city	Velomagne	Arverne		2883	2756	5.4150	4.0539	5.41°NW 4.05°NE
@@ -1939,6 +1947,7 @@ city	Viseramünde	Alemannia		2892	2603	7.5750	9.4668	7.57°NW 9.47°NE
 city	Visibinsk	Rudania		3070	2268	9.9300	27.0438	9.93°NW 27.04°NE
 city	Vistara Puram	Noradia		3884	4930	-42.2100	-59.0960	42.21°SE 59.10°SW
 city	Vistgarde	Alemannia		2989	2431	8.7000	18.5314	8.70°NW 18.53°NE
+city	Vitoria	Marskapia		2492	3039	7.0350	-17.8015	7.03°NW 17.80°SW
 city	Vivanta	Noradia		3831	4947	-41.6700	-62.3464	41.67°SE 62.35°SW
 city	Vivantapur	Noradia		3801	4926	-40.9050	-61.8698	40.91°SE 61.87°SW
 city	Vladikavkaz	Demâruz		3551	2208	3.6150	41.9760	3.61°NW 41.98°NE
@@ -2122,7 +2131,6 @@ label	East Aphirican Bay		sea	3146	3829	-14.6250	-24.4657	14.62°SE 24.47°SW
 label	EAST ASTRIYA		nation	3289	3159	-6.7200	4.2147	6.72°SE 4.21°NE
 label	EASTERN PANTHALASSAN OCEAN		ocean	4900	2524	-21.3600	93.4615	21.36°SE 93.46°NE
 label	EIVORIE		nation	2275	3818	-1.3950	-47.0188	1.40°SE 47.02°SW
-label	EL MAGREB		colony	2462	3106	6.4800	-20.8190	6.48°NW 20.82°SW
 label	ELVESTER		nation	2784	2658	8.3700	4.1676	8.37°NW 4.17°NE
 label	FOXE SEA		sea	2184	2418	20.9700	-9.1525	20.97°NW 9.15°SW
 label	FREDERIKKA ISLANDS		colony	4486	1604	-1.3500	87.7766	1.35°SE 87.78°NE
@@ -2189,6 +2197,7 @@ label	LOWER TYRSENIAN SEA		sea	3035	3122	-2.3550	-2.6801	2.35°SE 2.68°SW
 label	LUCAYAN SEA		sea	1748	3574	10.1700	-61.7587	10.17°NW 61.76°SW
 label	MALSCHELLSKOBBARNA		colony	3714	2794	-7.6200	30.1529	7.62°SE 30.15°NE
 label	MARE INTERNUM		sea	2883	3036	1.2150	-4.6528	1.21°NW 4.65°SW
+label	MARSKAPIA		nation	2463	3095	6.6300	-20.4678	6.63°NW 20.47°SW
 label	MIDDLE ERYTHREAN SEA		sea	3697	3934	-24.4650	-9.7642	24.46°SE 9.76°SW
 label	NAPOLYON BONPARTERRE ISLANDS		colony	4407	546	15.7050	140.3150	15.70°NW 140.31°NE
 label	NEUHOLLMAR		colony	3179	5638	-42.2550	-139.0575	42.25°SE 139.06°SW

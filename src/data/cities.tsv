@@ -428,17 +428,21 @@ Bordigal	Carestur	644,000	37,201,324,000	57,766	-	Bordeaux	CRS
 Bellecôte	Carestur	469,000	30,818,095,000	65,710	-	Palma	CRS
 Pestelliére	Carestur	339,000	20,871,419,000	61,568	-	Montpellier	CRS
 Martelon	Carestur	291,000	19,328,235,000	66,420	-	Toulon	CRS
+Canas	Carestur	213,000	18,632,403,000	87,476	-	Cannes	CRS
 Tarracon	Carestur	154,000	10,506,164,000	68,222	-	Tarragona	CRS
 Étiencourt	Carestur	181,000	9,796,347,000	54,123	-	Saint-Étienne	CRS
 Ilerde	Carestur	139,000	9,435,538,000	67,882	-	Lleida	CRS
 Geronde	Carestur	123,000	8,296,523,000	67,451	-	Girona	CRS
 Cavares	Carestur	133,000	6,690,557,000	50,305	-	Nîmes	CRS
+Ais-en-Provença	Carestur	82,000	6,557,009,000	79,964	-	Aix-en-Provence	CRS
 Rusćine	Carestur	125,000	6,225,859,000	49,807	-	Perpignan	CRS
+Baiona	Carestur	89,000	5,903,187,000	66,328	-	Bayonne	CRS
 Lusol	Carestur	96,000	5,881,195,000	61,262	-	Pau	CRS
-Carcassona	Carestur	48,000	2,298,336,000	47,882	-	Carcassonne	CRS
-Canas	Carestur	213,000	18,312,917,000	85,976	-	Cannes	CRS
-Avinhon	Carestur	79,000	4,653,716,000	58,908	-	Avignon	CRS
+Avinhon	Carestur	79,000	4,734,905,000	59,936	-	Avignon	CRS
 Versberre	Carestur	70,000	3,981,211,000	56,874	-	Béziers	CRS
+Carcassona	Carestur	48,000	2,338,433,000	48,717	-	Carcassonne	CRS
+Biàrritz	Carestur	26,000	1,877,665,000	72,218	-	Biarritz	CRS
+Lorda	Carestur	14,000	668,343,000	47,739	-	Lourdes	CRS
 Corslawa	Cortesia	2,000,000	239,934,060,000	119,967	-	Warsaw	COR
 Szerencsehely	Cortesia	1,743,000	90,765,847,000	52,074	-	Budapest	COR
 Jelgawa	Cortesia	873,000	52,365,352,000	59,983	-	Katowice	COR
@@ -546,12 +550,14 @@ Khudshel-dûm	Demâruz	139,000	1,988,517,000	14,306	-	Cherkessk	DEM
 Demâriddîn	Demâruz	120,000	1,973,300,000	16,444	-	Yessentuki	DEM
 Ehomgethlar	Demâruz	99,000	1,811,518,000	18,298	-	Ahar	DEM
 Vanadzor	Demâruz	79,000	1,808,367,000	22,891	-	Vanadzor	DEM
+Elst	Demâruz	96,000	1,767,442,000	18,411	-	Elista	DEM
 Mikil-id-Karâk	Demâruz	104,000	1,698,001,000	16,327	-	Nevinnomyssk	DEM
 Dankhul	Demâruz	113,000	1,499,157,000	13,267	-	Derbent	DEM
 Ziringethlar	Demâruz	91,000	1,475,864,000	16,218	-	Mineralnyye Vody	DEM
 Ehomdubân	Demâruz	91,000	1,458,950,000	16,032	-	Yevpatoria	DEM
 Nazran	Demâruz	145,000	1,220,385,000	8,416	-	Nazran	DEM
 Danakh-Khizdîn	Demâruz	113,000	1,129,375,000	9,994	-	Grozny	DEM
+Terki	Demâruz	74,000	961,188,000	12,989	-	Kizlyar	DEM
 Astralis	Dias	948,000	69,949,685,000	73,787	-	Adelaide	DIA
 Port Verran	Dias	168,000	11,009,713,000	65,534	-	Geelong	DIA
 Daston	Dias	106,000	6,271,963,000	59,169	-	Bendigo	DIA
@@ -715,18 +721,6 @@ Ræst	Eivorie	111,000	6,730,000,000	60,631	-	Bondoukou	EIV
 Scīræcer	Eivorie	77,000	6,020,000,000	78,182	-	Adzopa	EIV
 Feorrgesæt	Eivorie	104,000	4,990,000,000	47,981	-	Danana	EIV
 Healfweġ	Eivorie	75,000	620,000,000	8,267	-	Dabou	EIV
-Casamarilla	El Magreb	4,653,000	88,745,739,000	19,073	-	Casablanca	ASK
-Sala Majorca	El Magreb	2,125,000	29,144,673,000	13,715	-	Rabat	ASK
-Tánger	El Magreb	1,319,000	15,983,141,000	12,118	-	Tangier	ASK
-Fezagona	El Magreb	1,460,000	12,352,593,000	8,461	-	Fes	ASK
-Amurkush	El Magreb	1,172,000	9,580,411,000	8,174	-	Marrakesh	ASK
-Escalera	El Magreb	759,000	9,572,633,000	12,612	-	Meknes	ASK
-Ighir	El Magreb	944,000	8,967,925,000	9,500	-	Agadir	ASK
-Palos Verdes	El Magreb	617,000	7,701,576,000	12,482	-	Oujda	ASK
-Aguadulces	El Magreb	265,000	3,170,593,000	11,965	-	Nador	ASK
-Santa Marisol	El Magreb	359,000	2,766,065,000	7,705	-	Safi	ASK
-La Capilla	El Magreb	176,000	2,062,884,000	11,721	-	Taza	ASK
-Arza	El Magreb	96,000	1,091,527,000	11,370	-	Ouarzazate	ASK
 Dunmaris	Elvester	10,470,000	1,141,375,608,000	109,014	-	London, GB	ELV
 Williamsby	Elvester	1,135,000	310,290,352,000	273,384	-	Dublin	ELV
 Manceshire	Elvester	2,556,000	157,937,055,000	61,791	-	Manchester, GB	ELV
@@ -1262,6 +1256,18 @@ Windau	Livonia	33,000	1,357,849,000	41,147	-	Ventspils	LVO
 Wolmar	Livonia	23,000	929,450,000	40,411	-	Valmiera	LVO
 Solhamn	Malschellskobbarna	230,000	8,699,916,000	37,826	-	Male	SKJ
 Ingvarstad	Malschellskobbarna	30,000	1,075,644,000	35,855	-	Victoria, SC	SKJ
+Molina	Marskapia	4,653,000	88,745,739,000	19,073	-	Casablanca	MSK
+Formosa	Marskapia	2,125,000	29,144,673,000	13,715	-	Rabat	MSK
+Vitoria	Marskapia	1,319,000	15,983,141,000	12,118	-	Tangier	MSK
+Valeaverde	Marskapia	1,460,000	12,352,593,000	8,461	-	Fes	MSK
+Santaurelia	Marskapia	1,172,000	9,580,411,000	8,174	-	Marrakesh	MSK
+Carolina	Marskapia	759,000	9,572,633,000	12,612	-	Meknes	MSK
+Mariazuri	Marskapia	944,000	8,967,925,000	9,500	-	Agadir	MSK
+Palos Verdes	Marskapia	617,000	7,701,576,000	12,482	-	Oujda	MSK
+Aguadulces	Marskapia	265,000	3,170,593,000	11,965	-	Nador	MSK
+Orizontu	Marskapia	359,000	2,766,065,000	7,705	-	Safi	MSK
+La Capilla	Marskapia	176,000	2,062,884,000	11,721	-	Taza	MSK
+Drevanesti	Marskapia	96,000	1,091,527,000	11,370	-	Ouarzazate	MSK
 Port-de-Orssier	Napolyon Bonparterre Islands	155,000	10,775,651,000	69,520	-	Noumea	ARV
 Ifira	Napolyon Bonparterre Islands	76,000	311,567,000	4,100	-	Port Vila	ARV
 Wangerhafen	Neuhollmar	1,637,000	99,309,497,000	60,666	-	Auckland	ALE
@@ -1475,10 +1481,12 @@ Kasantina	Numidia	515,000	9,719,541,000	18,873	-	Constantine	CRS
 Hippone	Numidia	478,000	8,987,473,000	18,802	-	Annaba	CRS
 Batman	Numidia	386,000	7,180,619,000	18,603	-	Batna	CRS
 Sitifa	Numidia	374,000	6,945,991,000	18,572	-	Sétif	CRS
+Trecemen	Numidia	297,000	5,629,960,000	18,956	-	Tlemcen	CRS
 Mostagneau	Numidia	237,000	4,302,386,000	18,154	-	Mostaganem	CRS
 Bougie	Numidia	226,000	4,093,371,000	18,112	-	Bejala	CRS
 Bochier	Numidia	204,000	3,675,652,000	18,018	-	Béchar	CRS
 Al-Sabkha	Numidia	184,000	3,297,761,000	17,923	-	Touggourt	CRS
+Gardaia	Numidia	152,000	2,639,768,000	17,367	-	Ghardaia	CRS
 Nouvelle-Havre	Numidia	110,000	1,921,509,000	17,468	-	Adrar	CRS
 Kyakhta	Perovska	2,354,000	120,509,176,000	51,193	-	Almaty	PER
 Kuryk	Perovska	1,464,000	15,222,256,000	10,398	-	Bishkek	PER
@@ -1726,6 +1734,7 @@ Baħrija	Sehreno	151,000	1,326,988,000	8,788	-	Nawabshah	SEH
 L-Għarb	Sehreno	129,000	1,289,871,000	9,999	-	Yarim	SEH
 Tarxien	Sehreno	145,000	1,281,075,000	8,835	-	Shikarpur	SEH
 Qiegħa	Sehreno	126,000	1,208,466,000	9,591	-	Khairpur	SEH
+Bandar Qasim	Sehreno	127,000	1,173,988,000	9,244	-	Bosaso	SEH
 Bormla	Sehreno	102,000	817,428,000	8,014	-	Tando Adam	SEH
 L-Isla	Sehreno	112,000	794,864,000	7,097	-	Harar	SEH
 Żebbuġ	Sehreno	96,000	722,880,000	7,530	-	Galkayo	SEH

@@ -498,10 +498,10 @@
     "size": 8.214389006529778
   },
   {
-    "text": "EL MAGREB",
-    "type": "colony",
-    "x": 2462,
-    "y": 3106,
+    "text": "MARSKAPIA",
+    "type": "nation",
+    "x": 2463,
+    "y": 3095,
     "minZoom": 3.5,
     "maxZoom": 5,
     "tier": 13,

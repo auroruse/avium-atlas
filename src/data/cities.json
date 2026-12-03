@@ -2840,8 +2840,8 @@
     "nativeScript": "",
     "irlParallel": "València, ES",
     "alpha3": "ASK",
-    "x": 2760,
-    "y": 3024
+    "x": 2772,
+    "y": 3020
   },
   {
     "name": "Calé",
@@ -5148,6 +5148,18 @@
     "y": 2887
   },
   {
+    "name": "Canas",
+    "nation": "Carestur",
+    "population": 213000,
+    "gdp": 18632403000,
+    "gdpPerCapita": 87476,
+    "nativeScript": "",
+    "irlParallel": "Cannes",
+    "alpha3": "CRS",
+    "x": 3038,
+    "y": 2877
+  },
+  {
     "name": "Tarracon",
     "nation": "Carestur",
     "population": 154000,
@@ -5208,6 +5220,18 @@
     "y": 2878
   },
   {
+    "name": "Ais-en-Provença",
+    "nation": "Carestur",
+    "population": 82000,
+    "gdp": 6557009000,
+    "gdpPerCapita": 79964,
+    "nativeScript": "",
+    "irlParallel": "Aix-en-Provence",
+    "alpha3": "CRS",
+    "x": 2985,
+    "y": 2881
+  },
+  {
     "name": "Rusćine",
     "nation": "Carestur",
     "population": 125000,
@@ -5218,6 +5242,18 @@
     "alpha3": "CRS",
     "x": 2914,
     "y": 2968
+  },
+  {
+    "name": "Baiona",
+    "nation": "Carestur",
+    "population": 89000,
+    "gdp": 5903187000,
+    "gdpPerCapita": 66328,
+    "nativeScript": "",
+    "irlParallel": "Bayonne",
+    "alpha3": "CRS",
+    "x": 2813,
+    "y": 2909
   },
   {
     "name": "Lusol",
@@ -5232,35 +5268,11 @@
     "y": 2938
   },
   {
-    "name": "Carcassona",
-    "nation": "Carestur",
-    "population": 48000,
-    "gdp": 2298336000,
-    "gdpPerCapita": 47882,
-    "nativeScript": "",
-    "irlParallel": "Carcassonne",
-    "alpha3": "CRS",
-    "x": 2895,
-    "y": 2946
-  },
-  {
-    "name": "Canas",
-    "nation": "Carestur",
-    "population": 213000,
-    "gdp": 18312917000,
-    "gdpPerCapita": 85976,
-    "nativeScript": "",
-    "irlParallel": "Cannes",
-    "alpha3": "CRS",
-    "x": 3038,
-    "y": 2877
-  },
-  {
     "name": "Avinhon",
     "nation": "Carestur",
     "population": 79000,
-    "gdp": 4653716000,
-    "gdpPerCapita": 58908,
+    "gdp": 4734905000,
+    "gdpPerCapita": 59936,
     "nativeScript": "",
     "irlParallel": "Avignon",
     "alpha3": "CRS",
@@ -5278,6 +5290,42 @@
     "alpha3": "CRS",
     "x": 2910,
     "y": 2925
+  },
+  {
+    "name": "Carcassona",
+    "nation": "Carestur",
+    "population": 48000,
+    "gdp": 2338433000,
+    "gdpPerCapita": 48717,
+    "nativeScript": "",
+    "irlParallel": "Carcassonne",
+    "alpha3": "CRS",
+    "x": 2895,
+    "y": 2946
+  },
+  {
+    "name": "Biàrritz",
+    "nation": "Carestur",
+    "population": 26000,
+    "gdp": 1877665000,
+    "gdpPerCapita": 72218,
+    "nativeScript": "",
+    "irlParallel": "Biarritz",
+    "alpha3": "CRS",
+    "x": 2811,
+    "y": 2912
+  },
+  {
+    "name": "Lorda",
+    "nation": "Carestur",
+    "population": 14000,
+    "gdp": 668343000,
+    "gdpPerCapita": 47739,
+    "nativeScript": "",
+    "irlParallel": "Lourdes",
+    "alpha3": "CRS",
+    "x": 2842,
+    "y": 2945
   },
   {
     "name": "Corslawa",
@@ -6564,6 +6612,18 @@
     "y": 2332
   },
   {
+    "name": "Elst",
+    "nation": "Demâruz",
+    "population": 96000,
+    "gdp": 1767442000,
+    "gdpPerCapita": 18411,
+    "nativeScript": "",
+    "irlParallel": "Elista",
+    "alpha3": "DEM",
+    "x": 3434,
+    "y": 2180
+  },
+  {
     "name": "Mikil-id-Karâk",
     "nation": "Demâruz",
     "population": 104000,
@@ -6634,6 +6694,18 @@
     "alpha3": "DEM",
     "x": 3548,
     "y": 2189
+  },
+  {
+    "name": "Terki",
+    "nation": "Demâruz",
+    "population": 74000,
+    "gdp": 961188000,
+    "gdpPerCapita": 12989,
+    "nativeScript": "",
+    "irlParallel": "Kizlyar",
+    "alpha3": "DEM",
+    "x": 3540,
+    "y": 2163
   },
   {
     "name": "Astralis",
@@ -7197,7 +7269,7 @@
     "irlParallel": "St. Louis (East of River)",
     "alpha3": "ESU",
     "x": 1724,
-    "y": 3190
+    "y": 3191
   },
   {
     "name": "Pulzind",
@@ -8590,150 +8662,6 @@
     "alpha3": "EIV",
     "x": 2179,
     "y": 3719
-  },
-  {
-    "name": "Casamarilla",
-    "nation": "El Magreb",
-    "population": 4653000,
-    "gdp": 88745739000,
-    "gdpPerCapita": 19073,
-    "nativeScript": "",
-    "irlParallel": "Casablanca",
-    "alpha3": "ASK",
-    "x": 2420,
-    "y": 3057
-  },
-  {
-    "name": "Sala Majorca",
-    "nation": "El Magreb",
-    "population": 2125000,
-    "gdp": 29144673000,
-    "gdpPerCapita": 13715,
-    "nativeScript": "",
-    "irlParallel": "Rabat",
-    "alpha3": "ASK",
-    "x": 2451,
-    "y": 3052
-  },
-  {
-    "name": "Tánger",
-    "nation": "El Magreb",
-    "population": 1319000,
-    "gdp": 15983141000,
-    "gdpPerCapita": 12118,
-    "nativeScript": "",
-    "irlParallel": "Tangier",
-    "alpha3": "ASK",
-    "x": 2494,
-    "y": 3013
-  },
-  {
-    "name": "Fezagona",
-    "nation": "El Magreb",
-    "population": 1460000,
-    "gdp": 12352593000,
-    "gdpPerCapita": 8461,
-    "nativeScript": "",
-    "irlParallel": "Fes",
-    "alpha3": "ASK",
-    "x": 2493,
-    "y": 3070
-  },
-  {
-    "name": "Amurkush",
-    "nation": "El Magreb",
-    "population": 1172000,
-    "gdp": 9580411000,
-    "gdpPerCapita": 8174,
-    "nativeScript": "",
-    "irlParallel": "Marrakesh",
-    "alpha3": "ASK",
-    "x": 2406,
-    "y": 3111
-  },
-  {
-    "name": "Escalera",
-    "nation": "El Magreb",
-    "population": 759000,
-    "gdp": 9572633000,
-    "gdpPerCapita": 12612,
-    "nativeScript": "",
-    "irlParallel": "Meknes",
-    "alpha3": "ASK",
-    "x": 2480,
-    "y": 3075
-  },
-  {
-    "name": "Ighir",
-    "nation": "El Magreb",
-    "population": 944000,
-    "gdp": 8967925000,
-    "gdpPerCapita": 9500,
-    "nativeScript": "",
-    "irlParallel": "Agadir",
-    "alpha3": "ASK",
-    "x": 2335,
-    "y": 3146
-  },
-  {
-    "name": "Palos Verdes",
-    "nation": "El Magreb",
-    "population": 617000,
-    "gdp": 7701576000,
-    "gdpPerCapita": 12482,
-    "nativeScript": "",
-    "irlParallel": "Oujda",
-    "alpha3": "ASK",
-    "x": 2593,
-    "y": 3066
-  },
-  {
-    "name": "Aguadulces",
-    "nation": "El Magreb",
-    "population": 265000,
-    "gdp": 3170593000,
-    "gdpPerCapita": 11965,
-    "nativeScript": "",
-    "irlParallel": "Nador",
-    "alpha3": "ASK",
-    "x": 2571,
-    "y": 3044
-  },
-  {
-    "name": "Santa Marisol",
-    "nation": "El Magreb",
-    "population": 359000,
-    "gdp": 2766065000,
-    "gdpPerCapita": 7705,
-    "nativeScript": "",
-    "irlParallel": "Safi",
-    "alpha3": "ASK",
-    "x": 2367,
-    "y": 3076
-  },
-  {
-    "name": "La Capilla",
-    "nation": "El Magreb",
-    "population": 176000,
-    "gdp": 2062884000,
-    "gdpPerCapita": 11721,
-    "nativeScript": "",
-    "irlParallel": "Taza",
-    "alpha3": "ASK",
-    "x": 2546,
-    "y": 3072
-  },
-  {
-    "name": "Arza",
-    "nation": "El Magreb",
-    "population": 96000,
-    "gdp": 1091527000,
-    "gdpPerCapita": 11370,
-    "nativeScript": "",
-    "irlParallel": "Ouarzazate",
-    "alpha3": "ASK",
-    "x": 2438,
-    "y": 3174
   },
   {
     "name": "Dunmaris",
@@ -12332,7 +12260,7 @@
     "nativeScript": "",
     "irlParallel": "St. Louis (West of River)",
     "alpha3": "HOL",
-    "x": 1717,
+    "x": 1716,
     "y": 3191
   },
   {
@@ -15156,6 +15084,150 @@
     "y": 2740
   },
   {
+    "name": "Molina",
+    "nation": "Marskapia",
+    "population": 4653000,
+    "gdp": 88745739000,
+    "gdpPerCapita": 19073,
+    "nativeScript": "",
+    "irlParallel": "Casablanca",
+    "alpha3": "MSK",
+    "x": 2448,
+    "y": 3108
+  },
+  {
+    "name": "Formosa",
+    "nation": "Marskapia",
+    "population": 2125000,
+    "gdp": 29144673000,
+    "gdpPerCapita": 13715,
+    "nativeScript": "",
+    "irlParallel": "Rabat",
+    "alpha3": "MSK",
+    "x": 2467,
+    "y": 3079
+  },
+  {
+    "name": "Vitoria",
+    "nation": "Marskapia",
+    "population": 1319000,
+    "gdp": 15983141000,
+    "gdpPerCapita": 12118,
+    "nativeScript": "",
+    "irlParallel": "Tangier",
+    "alpha3": "MSK",
+    "x": 2492,
+    "y": 3039
+  },
+  {
+    "name": "Valeaverde",
+    "nation": "Marskapia",
+    "population": 1460000,
+    "gdp": 12352593000,
+    "gdpPerCapita": 8461,
+    "nativeScript": "",
+    "irlParallel": "Fes",
+    "alpha3": "MSK",
+    "x": 2521,
+    "y": 3104
+  },
+  {
+    "name": "Santaurelia",
+    "nation": "Marskapia",
+    "population": 1172000,
+    "gdp": 9580411000,
+    "gdpPerCapita": 8174,
+    "nativeScript": "",
+    "irlParallel": "Marrakesh",
+    "alpha3": "MSK",
+    "x": 2470,
+    "y": 3132
+  },
+  {
+    "name": "Carolina",
+    "nation": "Marskapia",
+    "population": 759000,
+    "gdp": 9572633000,
+    "gdpPerCapita": 12612,
+    "nativeScript": "",
+    "irlParallel": "Meknes",
+    "alpha3": "MSK",
+    "x": 2380,
+    "y": 3132
+  },
+  {
+    "name": "Mariazuri",
+    "nation": "Marskapia",
+    "population": 944000,
+    "gdp": 8967925000,
+    "gdpPerCapita": 9500,
+    "nativeScript": "",
+    "irlParallel": "Agadir",
+    "alpha3": "MSK",
+    "x": 2339,
+    "y": 3159
+  },
+  {
+    "name": "Palos Verdes",
+    "nation": "Marskapia",
+    "population": 617000,
+    "gdp": 7701576000,
+    "gdpPerCapita": 12482,
+    "nativeScript": "",
+    "irlParallel": "Oujda",
+    "alpha3": "MSK",
+    "x": 2593,
+    "y": 3066
+  },
+  {
+    "name": "Aguadulces",
+    "nation": "Marskapia",
+    "population": 265000,
+    "gdp": 3170593000,
+    "gdpPerCapita": 11965,
+    "nativeScript": "",
+    "irlParallel": "Nador",
+    "alpha3": "MSK",
+    "x": 2571,
+    "y": 3044
+  },
+  {
+    "name": "Orizontu",
+    "nation": "Marskapia",
+    "population": 359000,
+    "gdp": 2766065000,
+    "gdpPerCapita": 7705,
+    "nativeScript": "",
+    "irlParallel": "Safi",
+    "alpha3": "MSK",
+    "x": 2356,
+    "y": 3089
+  },
+  {
+    "name": "La Capilla",
+    "nation": "Marskapia",
+    "population": 176000,
+    "gdp": 2062884000,
+    "gdpPerCapita": 11721,
+    "nativeScript": "",
+    "irlParallel": "Taza",
+    "alpha3": "MSK",
+    "x": 2546,
+    "y": 3072
+  },
+  {
+    "name": "Drevanesti",
+    "nation": "Marskapia",
+    "population": 96000,
+    "gdp": 1091527000,
+    "gdpPerCapita": 11370,
+    "nativeScript": "",
+    "irlParallel": "Ouarzazate",
+    "alpha3": "MSK",
+    "x": 2402,
+    "y": 3167
+  },
+  {
     "name": "Port-de-Orssier",
     "nation": "Napolyon Bonparterre Islands",
     "population": 155000,
@@ -17712,6 +17784,18 @@
     "y": 3077
   },
   {
+    "name": "Trecemen",
+    "nation": "Numidia",
+    "population": 297000,
+    "gdp": 5629960000,
+    "gdpPerCapita": 18956,
+    "nativeScript": "",
+    "irlParallel": "Tlemcen",
+    "alpha3": "CRS",
+    "x": 2617,
+    "y": 3062
+  },
+  {
     "name": "Mostagneau",
     "nation": "Numidia",
     "population": 237000,
@@ -17758,6 +17842,18 @@
     "alpha3": "CRS",
     "x": 2810,
     "y": 3137
+  },
+  {
+    "name": "Gardaia",
+    "nation": "Numidia",
+    "population": 152000,
+    "gdp": 2639768000,
+    "gdpPerCapita": 17367,
+    "nativeScript": "",
+    "irlParallel": "Ghardaia",
+    "alpha3": "CRS",
+    "x": 2756,
+    "y": 3147
   },
   {
     "name": "Nouvelle-Havre",
@@ -20722,6 +20818,18 @@
     "alpha3": "SEH",
     "x": 3935,
     "y": 4337
+  },
+  {
+    "name": "Bandar Qasim",
+    "nation": "Sehreno",
+    "population": 127000,
+    "gdp": 1173988000,
+    "gdpPerCapita": 9244,
+    "nativeScript": "",
+    "irlParallel": "Bosaso",
+    "alpha3": "SEH",
+    "x": 3858,
+    "y": 4118
   },
   {
     "name": "Bormla",
