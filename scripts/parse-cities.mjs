@@ -3,7 +3,7 @@ import { readFileSync, writeFileSync, mkdirSync } from 'fs'
 import { resolve, dirname } from 'path'
 
 const root = resolve(import.meta.dirname, '..')
-const tsvPath = process.argv[2] || resolve(root, '../../Avium/Roleplay IC/Reference/World/Cities.tsv')
+const tsvPath = process.argv[2] || resolve(root, '../../avium/reference/world/cities.tsv')
 const outPath = resolve(root, 'src/data/cities.json')
 
 const tsv = readFileSync(tsvPath, 'utf-8')

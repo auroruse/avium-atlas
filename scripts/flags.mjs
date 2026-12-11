@@ -4,7 +4,7 @@
 // that is clicked, so one file serves both and has to be large enough for the
 // second.
 //
-// The flags are the Talopedia's (../The Talopedia/public/assets/flags), found by
+// The flags are the Talopedia's (../the-talopedia/public/assets/flags), found by
 // the nation's name as the Talopedia spells its files. Run this again when the
 // Talopedia gains or changes one:  node scripts/flags.mjs
 //
@@ -17,7 +17,7 @@ import { dirname, join, resolve } from 'path'
 import { fileURLToPath } from 'url'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
-const TALOPEDIA = resolve(root, '../The Talopedia/public/assets/flags')
+const TALOPEDIA = resolve(root, '../the-talopedia/public/assets/flags')
 const OUT = join(root, 'src/assets/flags')
 const WIDTH = 1200
 
