@@ -2,7 +2,7 @@
 
 The map and the statistics of the world built for [Avium](https://www.nationstates.net/page=dispatch/id=1815726). Leaflet.js with tiled layers, zero backend.
 
-**[Live App](https://auroruse.github.io/avium-map/)** | **[Discord](https://discord.gg/zVhxZXFea4)**
+**[Live App](https://auroruse.github.io/avium-atlas/)** | **[Discord](https://discord.gg/zVhxZXFea4)**
 
 ## Features
 

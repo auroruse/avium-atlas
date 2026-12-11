@@ -3913,11 +3913,11 @@ const exportLabel = document.querySelector('.bs-btn[data-view="export"] .bs-btn-
 const exportCircle = document.querySelector('.bs-btn[data-view="export"] .bs-circle') as HTMLElement
 
 // Named after whatever the view is about, so a folder of these reads as
-// something other than avium-map (7).png
+// something other than avium-atlas (7).png
 function exportName(): string {
   const subject = openCityName ?? openNationName
   const slug = subject?.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
-  return `avium-${slug || 'map'}.png`
+  return `avium-${slug || 'atlas'}.png`
 }
 
 let exporting = false
@@ -6286,3 +6286,23 @@ halfSwitch.addEventListener('click', e => {
 
 if (DEV) syncSaveCount()
 if (toesApi.wantedAtLoad) showHalf('toes', toesApi.wantedAtLoad)
+
+// --- Edit Mode switch (localhost only) ---
+// On a local server the sidebar carries a switch between the reader's Atlas and
+// the editor's (?dev). The deployed site never shows it.
+if (['localhost', '127.0.0.1', '[::1]'].includes(location.hostname) || location.hostname.endsWith('.localhost')) {
+  const sw = document.createElement('button')
+  sw.className = 'edit-switch' + (DEV ? ' on' : '')
+  sw.type = 'button'
+  sw.innerHTML = `<span>Edit Mode</span><i aria-hidden="true"></i>`
+  sw.setAttribute('role', 'switch')
+  sw.setAttribute('aria-checked', String(DEV))
+  sw.addEventListener('click', () => {
+    const q = new URLSearchParams(location.search)
+    if (DEV) q.delete('dev')
+    else q.set('dev', '')
+    const search = q.toString().replace(/=(&|$)/g, '$1')
+    location.href = location.pathname + (search ? '?' + search : '') + location.hash
+  })
+  ;(DEV ? document.querySelector('#place-rail .pp-foot') : document.getElementById('bottom-sheet'))?.appendChild(sw)
+}
