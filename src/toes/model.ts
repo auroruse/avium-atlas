@@ -1,0 +1,191 @@
+// TOES data: the sheets as the Atlas holds them in memory, read from
+// src/data/toes/ and written back there by Save. See scripts/toes.mjs for the
+// file formats and for what is generated from them.
+import sheetsJson from '../data/toes/sheets.json'
+import { talopediaSlug } from '../data/talopedia'
+
+export type ColType = 'text' | 'number' | 'money' | 'percent' | 'select' | 'link' | 'computed' | 'donor'
+
+export interface Col {
+  key: string
+  label: string
+  type: ColType
+  group: string
+  width: number
+  decimals?: number
+  options?: string
+  sheet?: string
+  compute?: 'urban' | 'cityCount' | 'perCapita'
+  format?: 'number' | 'money' | 'percent'
+  picture?: 'flag' | 'photo'
+  go?: 'nation' | 'city' | 'capital'
+  align?: 'left' | 'right'
+  // what an empty cell says to a viewer, in grey (native script: "N/A")
+  none?: string
+}
+
+export interface Option { value: string; color: string; icon: string }
+// sort: the order the sheet opens in (user, 12 Dec 2026: GDP PPP, descending)
+export interface SheetDef { key: string; title: string; columns: Col[]; sort?: { key: string; asc: boolean } }
+
+export type Row = Record<string, string> & { id: string }
+
+// b bold, i italic, m dimmed (a dependency's row), a alignment
+export interface CellStyle { b?: 1; i?: 1; m?: 1; a?: 'l' | 'c' | 'r' }
+export interface Rule { when: string; op: 'is' | 'is not' | 'above' | 'below' | 'contains'; value: string; apply: string[]; style: CellStyle }
+export interface Format {
+  order?: string[]                       // column keys, display order
+  widths?: Record<string, number>        // column key -> px
+  heights?: Record<string, number>       // row id -> px
+  cells?: Record<string, CellStyle>      // "rowId:colKey" -> style
+  cols?: Record<string, { type?: 'number' | 'money' | 'percent'; decimals?: number; a?: 'l' | 'c' | 'r' }>
+  rules?: Rule[]
+}
+
+export const OPTIONS = (sheetsJson as { options: Record<string, Option[]> }).options
+export const DEFS = (sheetsJson as { sheets: SheetDef[] }).sheets
+
+const rawTsv = import.meta.glob('../data/toes/*.tsv', { eager: true, query: '?raw', import: 'default' }) as Record<string, string>
+const rawFmt = import.meta.glob('../data/toes/*.format.json', { eager: true, import: 'default' }) as Record<string, Format>
+
+export class Sheet {
+  def: SheetDef
+  head: string[]          // the TSV's columns, in file order
+  rows: Row[]
+  fmt: Format
+  saved: string           // what is on disk, to tell whether anything changed
+  savedFmt: string
+
+  constructor(def: SheetDef) {
+    this.def = def
+    const text = rawTsv[`../data/toes/${def.key}.tsv`] ?? 'id\n'
+    const lines = text.replace(/\r/g, '').split('\n').filter(l => l.length)
+    this.head = lines[0].split('\t')
+    this.rows = lines.slice(1).map(l => {
+      const v = l.split('\t')
+      return Object.fromEntries(this.head.map((h, i) => [h, v[i] ?? ''])) as Row
+    })
+    this.fmt = structuredClone(rawFmt[`../data/toes/${def.key}.format.json`] ?? {})
+    this.saved = this.tsv()
+    this.savedFmt = JSON.stringify(this.fmt)
+  }
+
+  get key() { return this.def.key }
+  get title() { return this.def.title }
+
+  // Display order: the format's order, then any column it does not know yet
+  get cols(): Col[] {
+    const by = new Map(this.def.columns.map(c => [c.key, c]))
+    const out: Col[] = []
+    for (const k of this.fmt.order ?? []) { const c = by.get(k); if (c) { out.push(c); by.delete(k) } }
+    for (const c of this.def.columns) if (by.has(c.key)) out.push(c)
+    return out
+  }
+
+  width(c: Col) { return this.fmt.widths?.[c.key] ?? c.width }
+
+  tsv(): string {
+    const clean = (v: string | undefined) => String(v ?? '').replace(/[\t\r\n]+/g, ' ')
+    return [this.head.join('\t'), ...this.rows.map(r => this.head.map(h => clean(r[h])).join('\t'))].join('\n') + '\n'
+  }
+
+  fmtJson(): string { return JSON.stringify(this.fmt, null, 2) + '\n' }
+  get dirtyData() { return this.tsv() !== this.saved }
+  get dirtyFmt() { return JSON.stringify(this.fmt) !== this.savedFmt }
+
+  nextId(): string { return String(this.rows.reduce((m, r) => Math.max(m, Number(r.id) || 0), 0) + 1) }
+
+  byId(id: string) { return this.rows.find(r => r.id === id) }
+}
+
+export const sheets: Sheet[] = DEFS.map(d => new Sheet(d))
+export const sheet = (key: string) => sheets.find(s => s.key === key)!
+
+// --- values ---
+
+export const num = (s: string | undefined) => (s === '' || s == null ? NaN : Number(s))
+
+// Calculated columns are worked out from the stored ones every time they are
+// read, never stored, so they cannot fall behind the numbers they come from
+export function computed(s: Sheet, c: Col, r: Row): number {
+  if (c.compute === 'perCapita') return num(r.gdp) / num(r.population)
+  const cities = sheet('cities').rows
+  if (c.compute === 'cityCount') return cities.filter(x => x.nation === r.id).length
+  if (c.compute === 'urban') return cities.reduce((t, x) => t + (x.nation === r.id ? num(x.population) || 0 : 0), 0)
+  return NaN
+}
+
+export function colType(s: Sheet, c: Col): ColType | 'number' | 'money' | 'percent' {
+  if (c.type === 'computed') return s.fmt.cols?.[c.key]?.type ?? c.format ?? 'number'
+  if (c.type === 'number' || c.type === 'money' || c.type === 'percent') return s.fmt.cols?.[c.key]?.type ?? c.type
+  return c.type
+}
+
+export function decimals(s: Sheet, c: Col): number {
+  return s.fmt.cols?.[c.key]?.decimals ?? c.decimals ?? 0
+}
+
+export function isNumeric(s: Sheet, c: Col) {
+  const t = colType(s, c)
+  return t === 'number' || t === 'money' || t === 'percent'
+}
+
+// The value a column sorts and filters on
+export function sortValue(s: Sheet, c: Col, r: Row): number | string {
+  if (c.type === 'computed') return computed(s, c, r)
+  if (c.type === 'link') return linkName(c, r[c.key])
+  // a cell that shows the column's word for none sorts as that, when it is a number
+  if (isNumeric(s, c)) { const v = num(r[c.key]); return isNaN(v) && c.none && !isNaN(Number(c.none)) ? Number(c.none) : v }
+  return r[c.key] ?? ''
+}
+
+export function linkName(c: Col, id: string | undefined): string {
+  if (!c.sheet || !id) return ''
+  return sheet(c.sheet).byId(id)?.name ?? ''
+}
+
+export function formatNumber(v: number, type: string, dec: number): string {
+  if (!isFinite(v)) return ''
+  const s = v.toLocaleString('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec })
+  return type === 'money' ? '$' + s : type === 'percent' ? s + '%' : s
+}
+
+// What a person typed into a number cell, as the plain value the TSV keeps:
+// "160,210,000", "$9.7", "92.7%" all become digits. NaN means it was not a number.
+export function parseNumber(text: string): number {
+  const t = text.trim().replace(/[$,%\s]/g, '')
+  if (t === '') return NaN
+  return /^-?\d*\.?\d+(e-?\d+)?$/i.test(t) ? Number(t) : NaN
+}
+
+// --- pictures ---
+
+const flagUrls = new Map<string, string>()
+for (const [p, url] of Object.entries(import.meta.glob('../assets/flags/*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>))
+  flagUrls.set(p.slice(p.lastIndexOf('/') + 1, -5), url)
+
+const fold = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
+const photoUrls = new Map<string, string>()
+for (const [p, url] of Object.entries(import.meta.glob('../assets/city-cards/*.jpg', { eager: true, query: '?url', import: 'default' }) as Record<string, string>))
+  photoUrls.set(fold(p.slice(p.lastIndexOf('/') + 1).replace(/\.[^.]+$/, '')), url)
+
+// A nation's own flag, or its overlord's: the row that shares its Alpha-3 code
+// and is not a colony. ELV is shared by Elvester and Noradia; Thule and New
+// Celyddon fly Elvester's (user, 12 Dec 2026), written here so that row order
+// never decides it.
+export function flagOf(nationId: string | undefined): string | undefined {
+  if (!nationId) return
+  const nations = sheet('nations').rows
+  const n = nations.find(r => r.id === nationId)
+  if (!n) return
+  const own = flagUrls.get(talopediaSlug(n.name))
+  if (own) return own
+  const lord = nations.find(r => r.alpha3 === n.alpha3 && r.status !== 'Colony' && (n.alpha3 !== 'ELV' || r.name === 'Elvester'))
+  return lord ? flagUrls.get(talopediaSlug(lord.name)) : undefined
+}
+
+export function photoOf(name: string): string | undefined {
+  return photoUrls.get(fold(name))
+}
+
+export { fold }

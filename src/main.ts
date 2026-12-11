@@ -17,6 +17,13 @@ import areasData from './data/areas.json'
 import zonesData from './data/zones.json'
 import { icAt as icAtReal, icNow, rateNow, realAt } from './ictime'
 import { talopedia, talopediaSlug, talopediaUrl, type TalopediaEntry } from './data/talopedia'
+import { initToes, type Toes } from './toes/toes'
+import { transition } from './vt'
+import { startIntro } from './intro'
+import { renderMap, exportScale } from './export'
+
+// The entrance starts at once, before the map is built under it
+const intro = startIntro()
 
 // --- Dev mode ---
 
@@ -359,6 +366,8 @@ function tiledLayer(
 }
 
 const baseLayer = tiledLayer('base', 'tilePane').addTo(map)
+// the entrance opens on the map once its first tiles are in
+baseLayer.once('load', () => intro?.ready())
 
 // Where the world stops. The ocean tile and the page behind it are both dark, so
 // without this the map has no visible edge at all when zoomed out.
@@ -1024,6 +1033,13 @@ function wireLabelEdit(def: LabelDef, m: L.Marker) {
   m.on('dragend', () => {
     ;[def.x, def.y] = toPx(m.getLatLng())
     commit(`${def.text} → [${def.x}, ${def.y}]`)
+    touched(def)
+    if (tab === 'labels') selectLabel(def, false)
+  })
+  // In the Label Placer a name on the map is picked by clicking it, where it is
+  m.on('click', () => {
+    if (tab !== 'labels') setTab('labels', false)
+    selectLabel(def, false)
   })
 
   const el = m.getElement()
@@ -1134,6 +1150,9 @@ function updateLabels() {
 // --- Cities ---
 
 interface City {
+  // The city's permanent number in TOES (src/data/toes/cities.tsv). Placements
+  // are saved against it, so renaming a city never unplaces it.
+  id: number
   name: string
   nation: string
   population: number
@@ -2144,8 +2163,17 @@ function updateCities(panOnly = false) {
       // once is a thousand concurrent animations, which is the cost it was
       // meant to soften.
       const fade = !batched && isNewSet && !prevPlaced.has(p.c)
-      const marker = new FlatMarker(px(p.c.x!, p.c.y!), { icon: cityIcon(p, fade) })
-      marker.on('click', () => openCityPanel(p.c))
+      const marker = new FlatMarker(px(p.c.x!, p.c.y!), { icon: cityIcon(p, fade), draggable: DEV })
+      marker.on('click', () => (DEV ? devPickCity(p.c, false) : openCityPanel(p.c)))
+      // The editor nudges a city by dragging its dot, the way a label is moved
+      if (DEV) marker.on('dragend', () => {
+        ;[p.c.x, p.c.y] = toPx(marker.getLatLng())
+        saveProgress()
+        touched(p.c)
+        invalidatePlacements()
+        updateCities()
+        devPickCity(p.c, false)
+      })
       cityLayer.addLayer(marker)
       shownCities.set(p.c, { marker, key })
     }
@@ -2821,11 +2849,12 @@ const LABEL_KEY = 'avium-label-coords'
 
 function saveLabelProgress() {
   markDirty()
-  const saved: Record<string, Partial<LabelDef>> = {}
+  // maxZoom null means uncapped, kept apart from absent in older sessions
+  const saved: Record<string, Record<string, unknown>> = {}
   for (const d of labelDefs) {
     // A resized label may never have been dragged, so span alone is enough
     if (d.x == null && d.span == null) continue
-    saved[`${d.type}:${d.text}`] = { x: d.x, y: d.y, tier: d.tier, span: d.span, size: d.size }
+    saved[`${d.type}:${d.text}`] = { x: d.x, y: d.y, tier: d.tier, span: d.span, size: d.size, minZoom: d.minZoom, maxZoom: d.maxZoom ?? null }
   }
   localStorage.setItem(LABEL_KEY, JSON.stringify(saved))
 }
@@ -2845,6 +2874,8 @@ function loadLabelProgress() {
     if (v.tier != null) d.tier = v.tier
     if (v.size != null) d.size = v.size
     if (v.span != null) d.span = v.span
+    if (v.minZoom != null) d.minZoom = v.minZoom
+    if (v.maxZoom !== undefined) { if (v.maxZoom == null) delete d.maxZoom; else d.maxZoom = v.maxZoom }
   }
 }
 
@@ -2878,7 +2909,7 @@ const placeRail = document.getElementById('place-rail')!
 // The rail buttons are an icon and a label, so writing textContent on one wipes
 // the icon. Every state change goes through here instead.
 function navLabel(btn: HTMLElement, text: string) {
-  const span = btn.querySelector('span:last-child')
+  const span = btn.querySelector('.pp-lbl') ?? btn.querySelector('span:last-child')
   if (span) span.textContent = text
 }
 const searchInput = document.getElementById('place-search') as HTMLInputElement
@@ -2959,6 +2990,7 @@ for (const [btn, px] of [
   btn.addEventListener('click', () => {
     if (!spanTarget || !sizedLabel(spanTarget)) return
     spanTarget.size = px
+    touched(spanTarget)
     updateLabels()
     syncSpanRow()
     // Same four steps wireLabelEdit's commit does; that one is scoped to a marker
@@ -2987,6 +3019,7 @@ spanInput.addEventListener('input', () => {
 
 spanInput.addEventListener('change', () => {
   if (!spanTarget?.span) return
+  touched(spanTarget)
   saveLabelProgress()
   invalidatePlacements()
   updateCities()
@@ -3061,203 +3094,192 @@ function matchRank(c: City, q: string): number {
   return MISS
 }
 
-// One nation's cities at a time. Each option carries how many are left, so the
-// drop-down doubles as the worklist of which nations still need work.
-const nationSelect = document.getElementById('place-nation') as HTMLSelectElement
-
+// One nation's cities at a time, picked from a list of flags. Each nation shows
+// how many of its cities are still to place, so the picker is the worklist too.
+let toesApi: Toes | null = null
+const nationBtn = document.getElementById('place-nation') as HTMLButtonElement
+const placeMenu = document.getElementById('place-menu') as HTMLElement
+const addMenu = document.getElementById('add-menu') as HTMLElement
+const kindsSeg = document.getElementById('place-kinds') as HTMLElement
+const addBtn = document.getElementById('place-add') as HTMLButtonElement
+let placeNation = ''
+let labelKind = 'all'
+const escH = (s: string) => s.replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[ch]!)
+const CARET = '<svg class="pp-caret" width="9" height="9" viewBox="0 0 10 10"><path d="M5 8L1 2h8z" fill="currentColor"/></svg>'
+function flagHtml(name: string): string {
+  const n = nationByName.get(norm(name))
+  const f = n ? flagFor(n) : null
+  return f ? `<span class="pp-flg" style="background-image:url('${f.url}')"></span>` : ''
+}
 function syncNationFilter() {
+  nationBtn.innerHTML = (placeNation ? flagHtml(placeNation) + `<span>${escH(placeNation)}</span>` : '<span>All Nations</span>') + CARET
+}
+function openPlaceMenu(anchor: HTMLElement, el: HTMLElement, alignRight = false) {
+  const r = anchor.getBoundingClientRect()
+  el.hidden = false
+  el.style.minWidth = (alignRight ? 180 : r.width) + 'px'
+  el.style.left = (alignRight ? r.right - el.offsetWidth : r.left) + 'px'
+  el.style.top = r.bottom + 4 + 'px'
+}
+function closePlaceMenu() {
+  placeMenu.hidden = true
+  addMenu.hidden = true
+}
+nationBtn.addEventListener('click', () => {
+  if (!placeMenu.hidden) return closePlaceMenu()
   const left = new Map<string, number>()
   for (const c of cities) left.set(c.nation, (left.get(c.nation) ?? 0) + (c.x == null ? 1 : 0))
-  const keep = nationSelect.value
-  nationSelect.innerHTML = ''
-  nationSelect.add(new Option('All nations', ''))
-  for (const n of [...left.keys()].sort((a, b) => a.localeCompare(b))) {
-    const k = left.get(n)!
-    nationSelect.add(new Option(k ? `${n} (${k} left)` : n, n))
-  }
-  nationSelect.value = keep
-}
+  placeMenu.innerHTML = `<button data-n="">All Nations</button>` + [...left.keys()].sort((a, b) => a.localeCompare(b)).map(n =>
+    `<button data-n="${escH(n)}">${flagHtml(n)}<span>${escH(n)}</span>${left.get(n) ? `<span class="pp-mn">${left.get(n)}</span>` : ''}</button>`).join('')
+  openPlaceMenu(nationBtn, placeMenu)
+})
+placeMenu.addEventListener('click', e => {
+  const b = (e.target as HTMLElement).closest('[data-n]') as HTMLElement | null
+  if (!b) return
+  placeNation = b.dataset.n!
+  closePlaceMenu()
+  syncNationFilter()
+  renderResults()
+})
+addBtn.addEventListener('click', () => (addMenu.hidden ? openPlaceMenu(addBtn, addMenu, true) : closePlaceMenu()))
+addMenu.addEventListener('click', closePlaceMenu)
+document.addEventListener('mousedown', e => {
+  const t = e.target as HTMLElement
+  if (!t.closest('#place-menu, #add-menu, #place-nation, #place-add')) closePlaceMenu()
+})
+kindsSeg.addEventListener('click', e => {
+  const b = (e.target as HTMLElement).closest('[data-k]') as HTMLElement | null
+  if (!b) return
+  labelKind = b.dataset.k!
+  for (const x of kindsSeg.querySelectorAll('button')) x.classList.toggle('on', x === b)
+  renderResults()
+})
 
-syncNationFilter()
-nationSelect.addEventListener('change', renderResults)
+const compactPop = (n: number) => (n >= 1e6 ? (n / 1e6).toFixed(n >= 1e7 ? 1 : 2) + 'M' : n >= 1e3 ? Math.round(n / 1e3) + 'K' : String(n))
+const LABEL_GROUPS: [string, string][] = [
+  ['nation', 'Nations'], ['colony', 'Colonies'], ['continent', 'Continents'], ['ocean', 'Oceans'], ['sea', 'Seas'], ['station', 'Stations'],
+]
 
+// The list never stands empty: with nothing typed it is the whole of the
+// chosen nation (or every city), the ones still to place first, then by size
 function renderResults() {
   const q = norm(searchInput.value.trim())
+  const top = resultsList.scrollTop
   resultsList.innerHTML = ''
-  nationSelect.hidden = tab !== 'cities'
-  // An empty box browses rather than sitting blank. On labels that is all of
-  // them, a hundred or so. On cities it is the ones still to place, biggest
-  // first — the work queue, which is what the tab is opened to do. All 1763 is
-  // not a list anybody reads. With a nation picked it is that whole nation,
-  // unplaced first, which is short enough to read.
-  const browsing = !q
-  if (!browsing && q.length < 2) return
-  const nation = tab === 'cities' ? nationSelect.value : ''
-  const pool = nation ? cities.filter(c => c.nation === nation) : cities
-
-  const matches =
-    tab !== 'cities'
-      ? []
-      : browsing
-        ? nation
-          ? sortUnplacedFirst([...pool].sort((a, b) => b.population - a.population), c => c.x != null)
-          : pool
-              .filter(c => c.x == null)
-              .sort((a, b) => b.population - a.population)
-              .slice(0, PLACE_MAX)
-        : pool
-            .filter(c => matchRank(c, q) < MISS)
-            .sort((a, b) => matchRank(a, q) - matchRank(b, q) || b.population - a.population)
-            .slice(0, nation ? 400 : PLACE_MAX)
-
-  for (const c of matches) {
+  nationBtn.hidden = tab !== 'cities'
+  kindsSeg.hidden = tab !== 'labels'
+  addBtn.hidden = tab !== 'labels'
+  const frag = document.createDocumentFragment()
+  const row = (placed: boolean, name: string, sub: string, val: string, on: boolean, pick: () => void) => {
     const li = document.createElement('li')
-    const placed = c.x != null
-    if (c === selectedCity) li.classList.add('is-selected')
-    // The parallel is always on the row, placed or not. It is how a city is
-    // recognised when the Avium name is the thing that will not come — and it is
-    // what a search for "fukuoka" matched on, so a row that showed it only
-    // sometimes read as a row that had matched nothing.
-    const par = c.irlParallel ? ` &middot; ${c.irlParallel}` : ''
-    li.innerHTML = `<span class="result-name">${c.name}</span>` +
-      `<span class="result-meta">${c.nation}${par} &middot; ${(c.population / 1e6).toFixed(2)}M${placed ? ' ✓' : ''}</span>`
-    if (placed) li.classList.add('placed')
-    li.addEventListener('click', () => selectCity(c))
-    resultsList.appendChild(li)
+    li.className = 'pp-row' + (on ? ' is-selected' : '')
+    li.innerHTML = `<span class="pp-st${placed ? '' : ' un'}"></span><span class="pp-nm"><b>${escH(name)}</b>${sub ? `<span>${escH(sub)}</span>` : ''}</span><span class="pp-v">${val}</span>`
+    li.addEventListener('click', pick)
+    frag.appendChild(li)
   }
-
-  const labelMatches = tab === 'labels'
-    ? sortUnplacedFirst(
-        labelDefs.filter(d => !q || norm(d.text).includes(q)),
+  const head = (title: string) => {
+    const li = document.createElement('li')
+    li.className = 'pp-grp'
+    li.textContent = title
+    frag.appendChild(li)
+  }
+  if (tab === 'cities') {
+    let pool = placeNation ? cities.filter(c => c.nation === placeNation) : cities
+    pool = q
+      ? pool.filter(c => matchRank(c, q) < MISS).sort((a, b) => matchRank(a, q) - matchRank(b, q) || b.population - a.population)
+      : sortUnplacedFirst([...pool].sort((a, b) => b.population - a.population), c => c.x != null)
+    for (const c of pool) row(c.x != null, c.name, placeNation ? c.irlParallel : c.nation, compactPop(c.population), c === selectedCity, () => selectCity(c))
+  } else {
+    const want = (t: string) => labelKind === 'all' || labelKind === t || (labelKind === 'water' && (t === 'ocean' || t === 'sea'))
+    for (const [t, title] of LABEL_GROUPS) {
+      if (!want(t)) continue
+      if (t === 'station') {
+        const st = sortUnplacedFirst(stations.filter(p => !q || norm(p.name).includes(q)), p => p.x != null)
+        if (!st.length) continue
+        head(title)
+        for (const p of st) row(p.x != null, p.name, '', '', p === selectedStation, () => selectStation(p))
+        continue
+      }
+      const defs = sortUnplacedFirst(
+        labelDefs.filter(d => d.type === t && (!q || norm(d.text).includes(q))).sort((a, b) => a.text.localeCompare(b.text)),
         d => labelPos(d) != null
-      ).slice(0, browsing ? 400 : PLACE_MAX)
-    : []
-
-  for (const d of labelMatches) {
-    const li = document.createElement('li')
-    const placed = d.x != null
-    li.innerHTML = `<span class="result-name">${d.text}</span>` +
-      `<span class="result-meta">${d.type.toUpperCase()}${placed ? ' ✓' : ''}</span>`
-    if (placed) li.classList.add('placed')
-    li.addEventListener('click', () => selectLabel(d))
-    resultsList.appendChild(li)
+      )
+      if (!defs.length) continue
+      head(title)
+      for (const d of defs) row(labelPos(d) != null, titleCase(d.text), '', '', d === selectedLabel, () => selectLabel(d))
+    }
   }
-
-  const stationMatches = tab === 'labels'
-    ? sortUnplacedFirst(
-        stations.filter(p => !q || norm(p.name).includes(q)),
-        p => p.x != null
-      ).slice(0, browsing ? 400 : PLACE_MAX)
-    : []
-
-  for (const p of stationMatches) {
-    const li = document.createElement('li')
-    const placed = p.x != null
-    li.innerHTML = `<span class="result-name">${p.name}</span>` +
-      `<span class="result-meta">STATION${placed ? ' ✓' : ''}</span>`
-    if (placed) li.classList.add('placed')
-    li.addEventListener('click', () => selectStation(p))
-    resultsList.appendChild(li)
-  }
+  resultsList.appendChild(frag)
+  resultsList.scrollTop = top
 }
 
 searchInput.addEventListener('input', renderResults)
 
-function selectCity(c: City) {
+// Place arms the next click on the map; something with no position yet is
+// armed as soon as it is picked. While armed, nothing already on the map
+// catches the click.
+let placing = false
+function setPlacing(on: boolean) {
+  placing = on
+  document.getElementById('map')!.classList.toggle('placing-cities', on)
+  syncEditRow()
+}
+
+function devPickCity(c: City, fly = true) {
+  if (tab !== 'cities') setTab('cities', false)
+  selectCity(c, fly)
+}
+
+// fly: a pick from the list brings the map to it; a pick on the map leaves it be
+function selectCity(c: City, fly = true) {
   selectedCity = c
   selectedLabel = null
   selectedStation = null
   setSpanTarget(null)
-  syncEditRow()
-  // The search and the list stay as they were, with this row lit, so the next
-  // city is one click away once this one lands
+  focusedCity = c
+  setPlacing(c.x == null)
   renderResults()
-  statusEl.textContent = `Click the map to place ${c.name}`
-  statusEl.className = 'status-active'
-
-  if (c.x != null && c.y != null) focusOn(c.x, c.y, Math.max(map.getZoom(), 4))
+  updateCities()
+  if (fly && c.x != null && c.y != null) focusOn(c.x, c.y, Math.max(map.getZoom(), 4))
 }
 
-function selectLabel(d: LabelDef) {
+function selectLabel(d: LabelDef, fly = true) {
   selectedLabel = d
   selectedCity = null
   selectedStation = null
   setSpanTarget(d)
-  syncEditRow()
-  resultsList.innerHTML = ''
-  searchInput.value = d.text
-  statusEl.className = 'status-active'
-  statusEl.textContent = `Click the map to place ${d.text} (${d.type})`
-
-  if (d.x != null && d.y != null) focusOn(d.x, d.y, map.getZoom())
+  setPlacing(labelPos(d) == null)
+  renderResults()
+  const at = labelPos(d)
+  if (fly && at) focusOn(at[0], at[1], map.getZoom())
 }
 
 map.on('click', (e: L.LeafletMouseEvent) => {
+  if (!DEV || !placing) return
   const [x, y] = toPx(e.latlng)
-
   if (selectedStation) {
     selectedStation.x = x
     selectedStation.y = y
     saveStationProgress()
     updateStations()
     markDirty()
-    statusEl.textContent = `${selectedStation.name} → [${x}, ${y}]`
-    statusEl.className = 'status-done'
-    // Stays selected: a station is placed and then usually named, and dropping
-    // the selection here would close the rename field the moment it is needed
-    syncEditRow()
-    return
-  }
-
-  if (selectedLabel) {
+  } else if (selectedLabel) {
     selectedLabel.x = x
     selectedLabel.y = y
     refreshLabel(selectedLabel)
     saveLabelProgress()
     updateCount()
-
-    statusEl.textContent = `${selectedLabel.text} → [${x}, ${y}]`
-    statusEl.className = 'status-done'
-
-    selectedLabel = null
-    searchInput.value = ''
-    searchInput.focus()
-    return
-  }
-
-  if (selectedCity) {
+  } else if (selectedCity) {
     selectedCity.x = x
     selectedCity.y = y
-
-    if (placedMarker) {
-      map.removeLayer(placedMarker)
-    }
-    placedMarker = L.circleMarker(e.latlng, {
-      radius: 6,
-      fillColor: '#0f0',
-      fillOpacity: 0.8,
-      color: '#fff',
-      weight: 2,
-    }).addTo(map)
-
-    statusEl.textContent = `${selectedCity.name} → [${x}, ${y}]`
-    statusEl.className = 'status-done'
     updateCount()
     invalidatePlacements()
-    updateCities()
     saveProgress()
-
-    selectedCity = null
-    syncNationFilter()
-    renderResults()
-
-    setTimeout(() => {
-      if (placedMarker) {
-        map.removeLayer(placedMarker)
-        placedMarker = null
-      }
-    }, 1500)
-  }
+    updateCities()
+  } else return
+  touched(selectedStation ?? selectedLabel ?? selectedCity)
+  setPlacing(false)
+  renderResults()
 })
 
 if (DEV) {
@@ -3725,7 +3747,7 @@ bsFilter.addEventListener('input', () => rebuildList(false))
 
 // The rail stays on screen beside an open list, so it has to say which one is
 // open. Cities is the button labelled 'all' in the markup.
-function markNavOpen(view: 'all' | 'nations' | 'measure' | 'explore' | 'time' | null) {
+function markNavOpen(view: 'all' | 'nations' | 'measure' | 'explore' | 'time' | 'export' | null) {
   for (const b of document.querySelectorAll<HTMLElement>('.bs-btn')) {
     // Explore is a mode rather than a column, so it stays lit while it is on
     b.classList.toggle('is-on', (!!view && b.dataset.view === view) || (exploring && b.dataset.view === 'explore'))
@@ -3739,7 +3761,7 @@ function markNavOpen(view: 'all' | 'nations' | 'measure' | 'explore' | 'time' | 
 function openColumn(
   title: string,
   controls: boolean,
-  nav: 'all' | 'nations' | 'measure' | 'explore' | 'time' | null
+  nav: 'all' | 'nations' | 'measure' | 'explore' | 'time' | 'export' | null
 ) {
   // Another tab taking the column is leaving Explore
   if (nav !== 'explore') endExplore()
@@ -3789,11 +3811,14 @@ function navTab(view: string, open: () => void) {
   })
 }
 
-navTab('all', () => openListView('cities'))
-navTab('nations', () => openListView('nations'))
-navTab('measure', () => openMeasureMenu())
-navTab('time', () => openTimeView())
-document.querySelector('.bs-btn[data-view="export"]')!.addEventListener('click', () => exportView())
+// The sidebar's three sections: Time is a page of its own; Map and TOES each
+// open out to their own rows, and whichever is not in use folds into its button
+for (const b of document.querySelectorAll<HTMLElement>('.bs-sect[data-half]'))
+  b.addEventListener('click', () => switchHalf(b.dataset.half as 'map' | 'toes'))
+// Measure and Export work from a bar floating over the map, so the whole of it
+// stays in view; nothing opens in the sidebar
+document.querySelector('.bs-btn[data-view="measure"]')!.addEventListener('click', () => (measuring ? endMeasure() : startMeasure(measureMode)))
+document.querySelector('.bs-btn[data-view="export"]')!.addEventListener('click', () => (exportBar.hidden ? openExportBar() : closeExportBar()))
 
 // --- Measure tab ---
 //
@@ -3802,25 +3827,13 @@ document.querySelector('.bs-btn[data-view="export"]')!.addEventListener('click',
 // exists and a third one would be the slide-out and the bottom sheet written
 // twice more to say something this short.
 
-const MEASURE_MODES: [MeasureMode, string, string][] = [
-  ['distance', 'Distance', 'Great-circle length along a path'],
-  ['area', 'Area', 'Close a shape for its land and sea area'],
-]
 
-function openMeasureMenu() {
-  openColumn('Measure', false, 'measure')
-  bsItems.innerHTML = MEASURE_MODES.map(
-    ([mode, title, sub]) =>
-      `<li class="pick-row" data-measure="${mode}">` +
-      `<span class="pick-title">${title}</span><span class="pick-sub">${sub}</span></li>`
-  ).join('')
-}
-
-// Delegated, because the rows are rewritten every time the tab opens. The list's
-// own rows attach their handlers individually, so this only ever sees these two.
-bsItems.addEventListener('click', e => {
-  const row = (e.target as HTMLElement).closest('[data-measure]') as HTMLElement | null
-  if (row) startMeasure(row.dataset.measure as MeasureMode)
+const measureModes = document.getElementById('measure-modes')!
+measureModes.addEventListener('click', e => {
+  const b = (e.target as HTMLElement).closest('[data-mm]') as HTMLElement | null
+  if (!b || b.dataset.mm === measureMode) return
+  // a new kind of measurement starts from no points
+  startMeasure(b.dataset.mm as MeasureMode)
 })
 
 // --- Applying the settings ---
@@ -3881,6 +3894,7 @@ let openCityName: string | null = null
 let openNationName: string | null = null
 
 function syncHash() {
+  if (toesApi?.isOpen()) return
   let h: string
   if (openCityName) {
     h = 'city=' + encodeURIComponent(openCityName)
@@ -3908,49 +3922,97 @@ function exportName(): string {
 
 let exporting = false
 
-async function exportView() {
+// Export draws the map again at several times the screen's resolution, as it is
+// shown: its mode, its layers and its names (src/export.ts). This View is the
+// part of the map in view, beside the sidebar; Whole World frames all of Avium
+// the same way for a moment and puts the view back. Chosen from a bar over the
+// map, so the area being exported stays in sight.
+const EXPORT_K = 4
+const exportBar = document.getElementById('export-bar')!
+const fmtPx = (n: number) => Math.round(n).toLocaleString('en-US')
+function viewArea() {
+  const { x: w, y: h } = map.getSize()
+  const left = Math.min(sidebarWidth(), w - 1)
+  return { x: left, y: 0, w: w - left, h }
+}
+function openExportBar() {
+  if (measuring) endMeasure()
+  closeCityPanel()
+  closeSheetList()
+  const k = exportScale(map, EXPORT_K)
+  const v = viewArea()
+  document.getElementById('export-view-size')!.textContent = `${fmtPx(v.w * k)} × ${fmtPx(v.h * k)}`
+  document.getElementById('export-world-size')!.textContent = `${fmtPx(CONTENT)} × ${fmtPx(CONTENT)}`
+  document.querySelector('.bs-btn[data-view="export"]')?.classList.add('is-on')
+  exportBar.hidden = false
+}
+function closeExportBar() {
+  exportBar.hidden = true
+  document.querySelector('.bs-btn[data-view="export"]')?.classList.remove('is-on')
+}
+exportBar.addEventListener('click', e => {
+  const b = (e.target as HTMLElement).closest('[data-export]') as HTMLElement | null
+  if (b) exportView(b.dataset.export as 'view' | 'world')
+})
+document.getElementById('export-close')!.addEventListener('click', closeExportBar)
+
+const nextFrames = (n: number) => new Promise<void>(r => { const f = () => (--n <= 0 ? r() : requestAnimationFrame(f)); requestAnimationFrame(f) })
+
+async function exportView(area: 'view' | 'world' = 'view') {
   if (exporting) return
   exporting = true
   flashExport('Rendering…', 0)
+  // the bar says what is happening on the button that was pressed
+  const note = exportBar.querySelector(`[data-export="${area}"] span`) as HTMLElement | null
+  const size = note?.textContent ?? ''
+  if (note) note.textContent = 'Rendering…'
+  const keepCenter = map.getCenter(), keepZoom = map.getZoom(), keepBearing = bearing
   try {
-    // Half the size of Leaflet itself, for a button most sessions never press.
-    // Importing it here keeps it out of the initial load — Vite gives it its own
-    // chunk, fetched on the first click and cached after.
-    const { default: html2canvas } = await import('html2canvas')
-    const canvas = await html2canvas(mapEl, {
-      // #map's own background, which is what shows outside the world bounds.
-      // html2canvas fills with white otherwise. Read rather than hardcoded, so
-      // the Time Zones map's black page comes through.
-      backgroundColor: getComputedStyle(mapEl).backgroundColor,
-      // The label text is re-rendered at this scale and comes out crisp. The
-      // tiles are only upscaled, since past z5 there is no more detail to draw
-      // — 2 is where the file size stops buying anything on a 3x display.
-      scale: Math.min(window.devicePixelRatio || 1, 2),
-      logging: false,
-      // Rotated, the container is an oversized square carrying a rotate(). The
-      // clone is a separate document, so dropping the transform there exports
-      // the view upright without the live map flinching. What lands in frame is
-      // that square: everything on screen, plus the corners the rotation filled.
-      onclone: (_doc, el) => {
-        el.style.transform = ''
-      },
-    })
+    // drawn upright: the export is placed from the map's own projection
+    if (bearing) setBearing(0)
+    let k = exportScale(map, EXPORT_K)
+    const v = viewArea()
+    let crop: { x: number; y: number; w: number; h: number } | null = v.x > 0 ? { x: v.x * k, y: 0, w: v.w * k, h: v.h * k } : null
+    if (area === 'world') {
+      // the world framed in the window, the way the map draws it at that zoom,
+      // then drawn at the size that puts the world at its full 6000px
+      map.fitBounds(contentBounds, { animate: false, padding: [0, 0] })
+      await nextFrames(3)
+      await new Promise(r => setTimeout(r, 450)) // names are placed a beat after a zoom
+      const a = map.latLngToContainerPoint(contentBounds.getNorthWest()), b = map.latLngToContainerPoint(contentBounds.getSouthEast())
+      const ww = b.x - a.x, wh = b.y - a.y
+      k = exportScale(map, CONTENT / ww)
+      crop = { x: a.x * k, y: a.y * k, w: ww * k, h: wh * k }
+    }
+    let canvas = await renderMap(map, k)
+    if (crop) {
+      const out = document.createElement('canvas')
+      out.width = Math.round(crop.w)
+      out.height = Math.round(crop.h)
+      out.getContext('2d')!.drawImage(canvas, -crop.x, -crop.y)
+      canvas = out
+    }
     const blob = await new Promise<Blob | null>(res => canvas.toBlob(res, 'image/png'))
     if (!blob) throw new Error('canvas.toBlob returned null')
     const url = URL.createObjectURL(blob)
     const a = document.createElement('a')
     a.href = url
-    a.download = exportName()
+    a.download = area === 'world' ? 'avium-world.png' : exportName()
     a.click()
     // Revoking in the same tick has been known to cancel the download before it
     // starts. Nothing else holds the blob, so a beat is enough.
     setTimeout(() => URL.revokeObjectURL(url), 1000)
     replayAnim(exportCircle, 'bs-bounce')
     flashExport('Saved')
+    if (note) note.textContent = 'Saved'
   } catch (err) {
     console.error('export failed', err)
-    flashExport('Export failed')
+    flashExport('Export Failed')
+    if (note) note.textContent = 'Export Failed'
   } finally {
+    if (note) setTimeout(() => (note.textContent = size), 1600)
+    if (area === 'world') map.setView(keepCenter, keepZoom, { animate: false })
+    if (keepBearing) setBearing(keepBearing)
     exporting = false
   }
 }
@@ -4115,11 +4177,13 @@ function measurePx(ll: L.LatLng): [number, number] {
   return [(ll.lng * TILE_GRID) / U, (-ll.lat * TILE_GRID) / U]
 }
 
-function setReadout(main: string, sub = '') {
+// hint: an instruction rather than a reading, set in grey capitals
+function setReadout(main: string, sub = '', hint = false) {
   measureTotal.innerHTML = sub
     ? `<span class="mt-main">${main}</span><span class="mt-sub">${sub}</span>`
     : main
   measureTotal.classList.toggle('mt-wide', !!sub)
+  measureTotal.classList.toggle('mt-hint', hint)
   replayAnim(measureTotal, 'bs-label-pop')
 }
 
@@ -4130,12 +4194,13 @@ function syncDistance() {
     const [bx, by] = measurePx(measurePts[i])
     km += geoKm(toGeo(ax, ay), toGeo(bx, by))
   }
-  setReadout(measurePts.length < 2 ? 'Click the map' : fmtKm(km))
+  if (measurePts.length < 2) setReadout('Click the map', '', true)
+  else setReadout(fmtKm(km))
 }
 
 function syncArea() {
   if (measurePts.length < 3) {
-    setReadout(measurePts.length ? 'Three points to close a shape' : 'Click the map')
+    setReadout(measurePts.length ? 'Three points to close a shape' : 'Click the map', '', true)
     return
   }
   const a = polygonArea(measurePts.map(measurePx))
@@ -4195,9 +4260,12 @@ function startMeasure(mode: MeasureMode) {
   measureShape = null
   measureLayer.clearLayers()
   measureLayer.addTo(map)
+  closeExportBar()
+  for (const b of measureModes.querySelectorAll<HTMLElement>('[data-mm]')) b.classList.toggle('on', b.dataset.mm === mode)
+  document.querySelector('.bs-btn[data-view="measure"]')?.classList.add('is-on')
   measureBar.classList.remove('mb-closing')
   measureBar.hidden = false
-  setReadout('Click the map')
+  setReadout('Click the map', '', true)
   mapEl.classList.add('measure-mode')
   // Kicked off now rather than on the third click, so the shape usually closes
   // onto an answer that is already there
@@ -4224,6 +4292,7 @@ function endMeasure() {
     if (!measuring) measureBar.hidden = true
   }, { once: true })
   mapEl.classList.remove('measure-mode')
+  document.querySelector('.bs-btn[data-view="measure"]')?.classList.remove('is-on')
   showSheet()
 }
 
@@ -4507,6 +4576,7 @@ function updateStations() {
         const [nx, ny] = toPx(m.getLatLng())
         station.x = nx
         station.y = ny
+        touched(station)
         saveStationProgress()
         updateStations()
         statusEl.textContent = `${station.name} → ${nx}, ${ny}`
@@ -4546,9 +4616,8 @@ map.on('zoomend', updateStations)
 
 let dirty = false
 
-const editRow = document.getElementById('edit-row') as HTMLElement
 const renameInput = document.getElementById('place-rename') as HTMLInputElement
-const kindSelect = document.getElementById('place-kind') as HTMLSelectElement
+const kindSelect = document.getElementById('place-kind') as HTMLElement
 const deleteBtn = document.getElementById('place-delete') as HTMLButtonElement
 const saveBtn = document.getElementById('place-save') as HTMLButtonElement
 
@@ -4576,40 +4645,157 @@ function setLabelType(def: LabelDef, type: string) {
   else def.maxZoom = band.maxZoom
 }
 
+// Every city, label and station changed since the last save, counted once each
+const changedItems = new Set<object>()
 function markDirty() {
   dirty = true
-  navLabel(saveBtn, 'Save •')
-  saveBtn.classList.add('pp-dirty')
+  syncSaveCount()
+}
+function touched(item: object | null | undefined) {
+  if (item) changedItems.add(item)
+  markDirty()
+}
+// The number beside Save: things changed on the map, plus the TOES files changed
+function syncSaveCount() {
+  const n = (dirty ? Math.max(1, changedItems.size) : 0) + (toesApi?.dirtyCount() ?? 0)
+  document.getElementById('save-count')!.textContent = n ? String(n) : ''
+  saveBtn.classList.toggle('pp-dirty', n > 0)
 }
 
-// The edit row serves labels and stations both. A station has no type to choose,
-// so the kind selector is hidden for one and populated for the other.
+const editorEl = document.getElementById('place-editor')!
+const goBtn = document.getElementById('place-go') as HTMLButtonElement
+const clearBtn = document.getElementById('place-clear') as HTMLButtonElement
+const zoomEl = document.getElementById('pe-zoom')!
+const sizeSeg = document.getElementById('size-seg')!
+
+// The editor at the foot of the panel: what is selected, and what can be done to it
 function syncEditRow() {
-  const target = selectedLabel ?? selectedStation
-  // Never leave the button armed across a change of selection
   disarmDelete()
-  editRow.hidden = !target
-  if (!target) return
-  const isLabel = selectedLabel != null
-  renameInput.value = isLabel ? selectedLabel!.text : selectedStation!.name
-  kindSelect.hidden = !isLabel
-  if (isLabel) {
-    kindSelect.innerHTML = LABEL_KINDS.map(
-      k => `<option value="${k}"${k === selectedLabel!.type ? ' selected' : ''}>${k}</option>`
-    ).join('')
+  disarmClear()
+  const kind = selectedCity ? 'city' : selectedLabel ? 'label' : selectedStation ? 'station' : null
+  editorEl.hidden = !kind
+  if (!kind) return
+  for (const el of editorEl.querySelectorAll<HTMLElement>('[data-for]')) el.hidden = !el.dataset.for!.split(' ').includes(kind)
+  const title = document.getElementById('pe-title')!
+  const sub = document.getElementById('pe-sub')!
+  sub.innerHTML = ''
+  if (selectedCity) {
+    const c = selectedCity
+    title.textContent = c.name
+    sub.innerHTML = flagHtml(c.nation) + `<span>${escH(c.nation)}</span>`
+    document.getElementById('pe-coords')!.textContent = c.x != null && c.y != null ? fmtGeo(toGeo(c.x, c.y), 2) : 'None'
+    document.getElementById('pe-pop')!.textContent = c.population.toLocaleString('en-US')
+  } else if (selectedLabel) {
+    const d = selectedLabel
+    title.textContent = titleCase(d.text)
+    if (document.activeElement !== renameInput) renameInput.value = d.text
+    for (const b of kindSelect.querySelectorAll<HTMLElement>('[data-k]')) b.classList.toggle('on', b.dataset.k === d.type)
+    syncSpanRow()
+    const sized = sizedLabel(d)
+    sizeSeg.hidden = !sized
+    spanInput.hidden = sized
+    spanLabel.textContent = sized ? 'Size' : 'Span'
+    syncZoom()
+  } else if (selectedStation) {
+    title.textContent = selectedStation.name
+    if (document.activeElement !== renameInput) renameInput.value = selectedStation.name
   }
+  goBtn.classList.toggle('is-armed', placing)
+  goBtn.querySelector('.txt')!.textContent = placing ? 'Placing' : 'Place'
 }
+
+goBtn.addEventListener('click', () => setPlacing(!placing))
+
+document.getElementById('place-toes')!.addEventListener('click', () => {
+  if (selectedCity) switchHalf('toes', 'cities', String(selectedCity.id))
+})
+
+// Clear and Delete arm first: the label turns into "Confirm ..." for a moment
+// and only a second click acts
+let clearArmed = false
+let clearTimer = 0
+function disarmClear() {
+  clearArmed = false
+  clearTimeout(clearTimer)
+  clearBtn.classList.remove('is-armed')
+  clearBtn.querySelector('.txt')!.textContent = 'Clear Position'
+}
+clearBtn.addEventListener('click', () => {
+  const c = selectedCity
+  if (!c) return
+  if (!clearArmed) {
+    clearArmed = true
+    clearBtn.classList.add('is-armed')
+    clearBtn.querySelector('.txt')!.textContent = 'Confirm Clear'
+    clearTimer = window.setTimeout(disarmClear, 3000)
+    return
+  }
+  disarmClear()
+  c.x = null
+  c.y = null
+  touched(c)
+  saveProgress()
+  invalidatePlacements()
+  updateCities()
+  updateCount()
+  syncEditRow()
+  renderResults()
+})
+
+// A label's zoom range, on the user's own zoom scale (0 to 12, half an internal
+// level a step), with the map's present zoom marked on it
+const userZoom = (z: number) => (z - 2) * 2
+function syncZoom() {
+  const d = selectedLabel
+  if (!d || zoomEl.hidden) return
+  const w = zoomEl.clientWidth - 12
+  const at = (z: number) => 6 + (Math.max(0, Math.min(12, userZoom(z))) / 12) * w
+  const lo = at(d.minZoom)
+  const hi = at(d.maxZoom ?? MAX_ZOOM)
+  ;(zoomEl.querySelector('[data-h=lo]') as HTMLElement).style.left = lo + 'px'
+  ;(zoomEl.querySelector('[data-h=hi]') as HTMLElement).style.left = hi + 'px'
+  const fill = zoomEl.querySelector('.pz-fill') as HTMLElement
+  fill.style.left = lo + 'px'
+  fill.style.width = hi - lo + 'px'
+  ;(zoomEl.querySelector('.pz-now') as HTMLElement).style.left = at(map.getZoom()) + 'px'
+}
+map.on('zoomend', () => { if (DEV) syncZoom() })
+zoomEl.addEventListener('mousedown', e => {
+  const h = (e.target as HTMLElement).closest('.pz-h') as HTMLElement | null
+  const d = selectedLabel
+  if (!h || !d) return
+  e.preventDefault()
+  const before = `${d.minZoom}/${d.maxZoom}`
+  const move = (ev: MouseEvent) => {
+    const r = zoomEl.getBoundingClientRect()
+    const step = Math.max(0, Math.min(12, Math.round(((ev.clientX - r.left - 6) / (r.width - 12)) * 12)))
+    const z = 2 + step / 2
+    if (h.dataset.h === 'lo') d.minZoom = Math.min(z, (d.maxZoom ?? MAX_ZOOM) - 0.5)
+    else if (z >= MAX_ZOOM) delete d.maxZoom
+    else d.maxZoom = Math.max(z, d.minZoom + 0.5)
+    syncZoom()
+    updateLabels()
+  }
+  const up = () => {
+    window.removeEventListener('mousemove', move)
+    window.removeEventListener('mouseup', up)
+    if (`${d.minZoom}/${d.maxZoom}` === before) return
+    saveLabelProgress()
+    touched(d)
+    invalidatePlacements()
+    updateCities()
+  }
+  window.addEventListener('mousemove', move)
+  window.addEventListener('mouseup', up)
+})
 
 function selectStation(p: Station) {
   selectedStation = p
   selectedLabel = null
   selectedCity = null
   setSpanTarget(null)
-  resultsList.innerHTML = ''
-  searchInput.value = p.name
-  statusEl.className = 'status-active'
-  statusEl.textContent = `Click the map to place ${p.name}`
-  syncEditRow()
+  setPlacing(p.x == null)
+  renderResults()
   if (p.x != null && p.y != null) focusOn(p.x, p.y, Math.max(map.getZoom(), STATION_MIN_ZOOM))
 }
 
@@ -4626,16 +4812,21 @@ renameInput.addEventListener('input', () => {
   } else {
     return
   }
-  markDirty()
+  touched(selectedLabel ?? selectedStation)
   updateCount()
+  syncEditRow()
+  renderResults()
 })
 
-kindSelect.addEventListener('change', () => {
-  if (!selectedLabel) return
-  setLabelType(selectedLabel, kindSelect.value)
+kindSelect.addEventListener('click', e => {
+  const b = (e.target as HTMLElement).closest('[data-k]') as HTMLElement | null
+  if (!b || !selectedLabel) return
+  setLabelType(selectedLabel, b.dataset.k!)
   refreshLabel(selectedLabel)
   saveLabelProgress()
-  markDirty()
+  touched(selectedLabel)
+  syncEditRow()
+  renderResults()
 })
 
 // Two clicks on the button itself rather than a native confirm(). A browser that
@@ -4673,7 +4864,7 @@ dropLocalBtn.addEventListener('click', () => {
     // thing that is not safe, because it clears exactly that store and then
     // reloads. Said plainly here, because "Sure?" is not: an edit session was
     // lost to this, and the button gave no sign it was about to happen.
-    navLabel(dropLocalBtn, dirty ? 'Lose edits?' : 'Reset — sure?')
+    navLabel(dropLocalBtn, 'Confirm Reset')
     dropLocalBtn.classList.add('is-armed')
     if (dirty) {
       statusEl.textContent = 'Unsaved placements will be lost — Save first to keep them'
@@ -4684,6 +4875,7 @@ dropLocalBtn.addEventListener('click', () => {
   }
   disarmDrop()
   for (const k of [SAVE_KEY, LABEL_KEY, STATION_KEY]) localStorage.removeItem(k)
+  toesApi?.revert()
   // Reload rather than re-read: the coordinates are already spread across the
   // city array, the markers and the placement cache, and putting the files back
   // over all of that is exactly what a fresh load does.
@@ -4693,7 +4885,7 @@ dropLocalBtn.addEventListener('click', () => {
 function disarmDelete() {
   armed = false
   clearTimeout(armedTimer)
-  deleteBtn.textContent = 'Delete'
+  deleteBtn.querySelector('.txt')!.textContent = 'Delete'
   deleteBtn.classList.remove('is-armed')
 }
 
@@ -4707,7 +4899,7 @@ deleteBtn.addEventListener('click', () => {
 
   if (!armed) {
     armed = true
-    deleteBtn.textContent = 'Sure?'
+    deleteBtn.querySelector('.txt')!.textContent = 'Confirm Delete'
     deleteBtn.classList.add('is-armed')
     // Disarms itself, so a stray first click can't leave the button primed for
     // a real delete minutes later
@@ -4733,10 +4925,12 @@ deleteBtn.addEventListener('click', () => {
     updateStations()
   }
   setSpanTarget(null)
-  syncEditRow()
+  setPlacing(false)
   markDirty()
+  changedItems.add({ deleted: name })
+  syncSaveCount()
   updateCount()
-  searchInput.value = ''
+  renderResults()
   statusEl.textContent = `Deleted ${name}`
   statusEl.className = 'status-done'
 })
@@ -4747,7 +4941,8 @@ document.getElementById('place-add-label')!.addEventListener('click', () => {
   const def: LabelDef = { text: 'New Label', type: 'nation', x: null, y: null, minZoom: 0 }
   setLabelType(def, 'nation')
   labelDefs.push(def)
-  markDirty()
+  if (tab !== 'labels') setTab('labels', false)
+  touched(def)
   updateCount()
   selectLabel(def)
   renameInput.focus()
@@ -4757,7 +4952,8 @@ document.getElementById('place-add-label')!.addEventListener('click', () => {
 document.getElementById('place-add-station')!.addEventListener('click', () => {
   const station: Station = { name: 'New Station', continent: '', x: null, y: null }
   stations.push(station)
-  markDirty()
+  if (tab !== 'labels') setTab('labels', false)
+  touched(station)
   selectStation(station)
   renameInput.focus()
   renameInput.select()
@@ -4775,12 +4971,12 @@ function download(name: string, data: unknown) {
 // Straight into src/data via the dev server, so a save is done when the button
 // says it is. The download path is the fallback for a built preview, where the
 // middleware does not exist — better a file in Downloads than a silent no-op.
-async function writeData(file: string, data: unknown): Promise<boolean> {
+async function writeData(file: string, data: unknown, text?: string): Promise<boolean> {
   try {
     const res = await fetch('/__save', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ file, data }),
+      body: JSON.stringify(text === undefined ? { file, data } : { file, text }),
     })
     return res.ok
   } catch {
@@ -4790,26 +4986,45 @@ async function writeData(file: string, data: unknown): Promise<boolean> {
 
 saveBtn.addEventListener('click', async () => {
   saveBtn.disabled = true
-  statusEl.textContent = 'Saving…'
-  statusEl.className = 'status-active'
-
-  const files: [string, unknown][] = [
-    ['cities.json', cities],
-    ['labels.json', labelDefs],
-    ['stations.json', stations],
+  // Where each city stands, by its TOES id, one a line. cities.json itself is
+  // written from this and the TOES sheets by the dev server after every save.
+  const places = cities.filter(c => c.x != null && c.y != null).map(c => ({ id: c.id, x: c.x, y: c.y }))
+  const placesText = '[\n' + places.map(p => '  ' + JSON.stringify(p)).join(',\n') + '\n]\n'
+  const files = [
+    ...(toesApi?.pending() ?? []),
+    { file: 'places.json', text: placesText },
+    { file: 'labels.json', data: labelDefs },
+    { file: 'stations.json', data: stations },
   ]
-  const written = await Promise.all(files.map(([f, d]) => writeData(f, d)))
-  const failed = files.filter((_, i) => !written[i])
-  for (const [f, d] of failed) download(f, d)
-
-  saveBtn.disabled = false
+  // Everything goes in one request: each file the server writes reloads the page,
+  // so a save sent in pieces could be cut off by its own first reload. The
+  // unsaved-changes guard and the TOES journals stand down while it is out.
+  const wasDirty = dirty
   dirty = false
+  toesApi?.beforeSave()
+  let ok = false
+  try {
+    const res = await fetch('/__save', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ files }),
+    })
+    ok = res.ok
+  } catch {
+    ok = false
+  }
+  toesApi?.afterSave(ok)
+  saveBtn.disabled = false
+  if (!ok) {
+    dirty = wasDirty
+    // a built preview has no dev server to write through; the map's files come
+    // down as downloads instead, and TOES keeps its edits for a real save
+    for (const f of files) if (!f.file.startsWith('toes/')) download(f.file, 'data' in f ? f.data : JSON.parse(f.text!))
+    return
+  }
+  changedItems.clear()
   navLabel(saveBtn, 'Save')
-  saveBtn.classList.remove('pp-dirty')
-  statusEl.className = 'status-done'
-  statusEl.textContent = failed.length
-    ? `Downloaded ${failed.map(f => f[0]).join(', ')} — dev server not writing`
-    : `Saved ${files.length} files to src/data`
+  syncSaveCount()
 })
 
 // Losing an edit session to a stray refresh is the one thing localStorage cannot
@@ -4835,37 +5050,38 @@ const tabButtons = [...document.querySelectorAll<HTMLButtonElement>('.pp-tab[dat
 function setTab(next: PlacerTab, focus = true) {
   tab = next
   for (const b of tabButtons) b.classList.toggle('is-on', b.dataset.tab === next)
-  const tools = [...document.querySelectorAll<HTMLElement>('.pp-toolbar [data-for]')]
-  for (const el of tools) el.hidden = el.dataset.for !== next
-  // With nothing left for the cities tab, the toolbar is a border-top and a gap
-  // — a divider under the results marking off an empty strip
-  const toolbar = document.querySelector('.pp-toolbar') as HTMLElement
-  toolbar.hidden = !tools.some(el => !el.hidden)
-  searchInput.placeholder = 'Search'
-  // Only in dev: on the public map these markers are the whole point of clicking
-  mapEl.classList.toggle('placing-cities', DEV && next === 'cities')
-  // Clearing is the honest move: a selection made on the other tab is no longer
-  // reachable, and leaving it live means the next map click places something the
-  // panel is no longer showing
+  // Cities step back while the labels are being worked, and the other way round
+  document.body.classList.toggle('placer-labels', DEV && next === 'labels')
   selectedCity = null
   selectedLabel = null
   selectedStation = null
+  focusedCity = null
   setSpanTarget(null)
-  syncEditRow()
+  setPlacing(false)
+  closePlaceMenu()
   searchInput.value = ''
+  syncNationFilter()
   renderResults()
-  statusEl.textContent = ''
-  statusEl.className = ''
+  updateCities()
   if (focus) searchInput.focus()
 }
 
 for (const b of tabButtons) {
-  b.addEventListener('click', () => setTab(b.dataset.tab as PlacerTab))
+  b.addEventListener('click', () => {
+    if (toesApi?.isOpen()) transition('half', () => { showHalf('map'); setTab(b.dataset.tab as PlacerTab) })
+    else setTab(b.dataset.tab as PlacerTab)
+  })
 }
 
 // No focus on the initial call: the panel is hidden outside ?dev, and focusing
 // an input inside it would take the caret away from the page for everyone else
-setTab('cities', false)
+if (DEV) setTab('cities', false)
+
+// The editor's rail folds to its icons
+document.getElementById('rail-collapse')!.addEventListener('click', () => {
+  document.body.classList.toggle('rail-collapsed')
+  map.invalidateSize()
+})
 
 // --- Explore ---
 //
@@ -5627,7 +5843,7 @@ function syncIrpDate(ms = icNow()) {
     `<span>${WEEKDAYS_LONG[d.getUTCDay()]} · ${two(d.getUTCHours())}:${two(d.getUTCMinutes())} UTC</span>`
 }
 syncIrpDate()
-irpDate.addEventListener('click', () => (navOpen() === 'time' ? closeSheetList() : openTimeView()))
+irpDate.addEventListener('click', () => switchHalf(timePageOpen() ? 'map' : 'time'))
 
 function duration(ms: number): string {
   const t = Math.max(0, Math.round(ms / 1000))
@@ -5673,12 +5889,40 @@ let timeView: HTMLElement | null = null
 let timeRaf = 0
 let lastTvSec = -1
 
-function openTimeView() {
-  openColumn('Time', false, 'time')
+// Time has a page of its own, beside the sidebar, the way TOES does
+const timePage = document.createElement('div')
+timePage.id = 'time-page'
+timePage.hidden = true
+timePage.innerHTML = `<button class="tp-back" type="button">${'<svg width="9" height="9" viewBox="0 0 10 10" style="transform:rotate(90deg)"><path d="M5 8L1 2h8z" fill="currentColor"/></svg>'}Map</button><ul class="tp-items"></ul>`
+document.body.appendChild(timePage)
+const timeItems = timePage.querySelector('.tp-items') as HTMLElement
+timePage.querySelector('.tp-back')!.addEventListener('click', () => switchHalf('map'))
+const timePageOpen = () => !timePage.hidden
+
+function openTimePage() {
+  endExplore()
+  dismissPanel()
+  irpDate.classList.add('is-on')
+  timePage.hidden = false
+  document.body.classList.add('time-open')
+  markNavOpen('time')
+  openTimeView(timeItems)
+}
+function closeTimePage() {
+  if (timePage.hidden) return
+  timePage.hidden = true
+  irpDate.classList.remove('is-on')
+  document.body.classList.remove('time-open')
+  timeView = null
+  markNavOpen(null)
+}
+
+function openTimeView(target: HTMLElement = bsItems) {
+  if (target === bsItems) openColumn('Time', false, 'time')
   const now = new Date()
   const off = -now.getTimezoneOffset() / 60
   const ic = new Date(icNow())
-  bsItems.innerHTML =
+  target.innerHTML =
     `<li class="tv">` +
     `<div class="tv-clock"><div class="tv-top"><span class="tv-date"></span>` +
     `<span class="tv-rate" title="In-RP seconds per real second">×${rateNow().mult.toFixed(2)}</span></div>` +
@@ -5698,7 +5942,7 @@ function openTimeView() {
     `<label>Time<input type="time" data-k="it" value="${two(ic.getUTCHours())}:${two(ic.getUTCMinutes())}"></label></div>` +
     `<div class="tv-result" aria-live="polite"></div>` +
     `</div></li>`
-  timeView = bsItems.querySelector('.tv')
+  timeView = target.querySelector('.tv')
   lastTvSec = -1
   convertTime()
   cancelAnimationFrame(timeRaf)
@@ -5708,7 +5952,8 @@ function openTimeView() {
 // rAF while the tab is open, but the DOM only changes when the IC second does,
 // about seven times a real second at 52 days a year
 function tickTimeView() {
-  if (!timeView || !timeView.isConnected || navOpen() !== 'time') {
+  // open as the sidebar column (navOpen) or as its own page
+  if (!timeView || !timeView.isConnected || (navOpen() !== 'time' && timePage.hidden)) {
     timeView = null
     return
   }
@@ -5762,7 +6007,7 @@ function convertTime() {
   }
 }
 
-bsItems.addEventListener('click', e => {
+function onTimeClick(e: Event) {
   if (!timeView) return
   const t = e.target as HTMLElement
   const seg = t.closest<HTMLElement>('.tv-seg button')
@@ -5778,8 +6023,11 @@ bsItems.addEventListener('click', e => {
     set('ro', String(-now.getTimezoneOffset() / 60))
     convertTime()
   }
-})
+}
+bsItems.addEventListener('click', onTimeClick)
 bsItems.addEventListener('input', () => convertTime())
+timeItems.addEventListener('click', onTimeClick)
+timeItems.addEventListener('input', () => convertTime())
 
 // One tick a real second; the work only happens when the IC minute turns, which
 // is about every eight seconds at 52 days a year.
@@ -5949,3 +6197,92 @@ setInterval(() => {
 }
 
 applySettings()
+
+// --- TOES ---
+//
+// The spreadsheet half. Editors reach it from the switch in their rail, where
+// its sheets take the place of the placers; everyone else from the Cities and
+// Nations buttons, which open its sheets in place of the old lists.
+
+const toesNav = document.getElementById('toes-nav')!
+const halfSwitch = document.getElementById('half-switch')!
+
+toesApi = initToes({
+  editor: DEV,
+  banner: bannerUrl,
+  navHost: DEV ? toesNav : (document.getElementById('toes-pub-nav') as HTMLElement),
+  goCity(name, nation) {
+    const c = cities.find(x => x.name === name && x.nation === nation) ?? cities.find(x => norm(x.name) === norm(name))
+    transition('half', () => {
+      showHalf('map')
+      if (!c) return
+      if (DEV) devPickCity(c)
+      else {
+        openCityPanel(c)
+        focusCity(c)
+      }
+    })
+  },
+  goNation(name) {
+    const n = nationByName.get(norm(name))
+    transition('half', () => {
+      showHalf('map')
+      if (!n) return
+      if (!DEV) return flyToNation(n)
+      const pts = mapAggFor(n).pts
+      if (pts.length) map.flyToBounds(L.latLngBounds(pts).pad(0.2), { maxZoom: 5, duration: 0.8, paddingTopLeft: [sidebarWidth(), 0] })
+    })
+  },
+  toMap() {
+    switchHalf('map')
+  },
+  reopen() {
+    showHalf('toes')
+  },
+  changed() {
+    if (DEV) syncSaveCount()
+  },
+})
+
+// Leaving the map closes what was open on it (a place panel, a list, Measure,
+// Export, Explore), so coming back to it from a sheet opens the place fresh
+function closeMapTools() {
+  if (measuring) endMeasure()
+  closeExportBar()
+  endExplore()
+  closeSheetList()
+  // at once, not with its closing animation: that would still be running, out of
+  // sight, when a jump back from a sheet opens the next place
+  dismissPanel()
+}
+
+// Time, Map or TOES. The section in use shows its rows; the others fold into
+// their buttons.
+function showHalf(h: 'time' | 'map' | 'toes', key?: string, rowId?: string) {
+  if (h !== 'map') closeMapTools()
+  if (h !== 'time') closeTimePage()
+  if (h === 'toes') toesApi!.open(key, rowId)
+  else if (toesApi!.isOpen()) {
+    toesApi!.close()
+    syncHash()
+  }
+  if (h === 'time') openTimePage()
+  for (const b of document.querySelectorAll<HTMLElement>('[data-half]')) b.classList.toggle('is-sect-on', b.dataset.half === h)
+  for (const sub of document.querySelectorAll<HTMLElement>('.bs-sub[data-sub]')) sub.hidden = sub.dataset.sub !== h
+  document.getElementById('map-nav')!.hidden = h !== 'map'
+  toesNav.hidden = h !== 'toes'
+}
+
+// A switch the reader makes is animated; one the page makes for itself (the
+// link it was opened at) is not
+function switchHalf(h: 'time' | 'map' | 'toes', key?: string, rowId?: string) {
+  transition('half', () => showHalf(h, key, rowId))
+}
+
+halfSwitch.addEventListener('click', e => {
+  const b = (e.target as HTMLElement).closest('.pp-sect[data-half]') as HTMLElement | null
+  if (b) switchHalf(b.dataset.half as 'map' | 'toes')
+})
+
+if (DEV) syncSaveCount()
+if (toesApi.wantedAtLoad) showHalf('toes', toesApi.wantedAtLoad)

@@ -1485,7 +1485,8 @@ body.hybridmap .label-sea span {
 
 /* Measure toolbar */
 #measure-bar,
-#explore-bar {
+#explore-bar,
+#export-bar {
   position: fixed;
   bottom: 16px;
   left: 50%;
@@ -1506,7 +1507,8 @@ body.hybridmap .label-sea span {
 }
 
 #measure-bar[hidden],
-#explore-bar[hidden] {
+#explore-bar[hidden],
+#export-bar[hidden] {
   display: none;
 }
 
@@ -1553,7 +1555,8 @@ body.hybridmap .label-sea span {
 }
 
 #measure-bar button,
-#explore-bar button {
+#explore-bar button,
+#export-bar button {
   background: rgba(255,255,255,0.08);
   border: 1px solid rgba(255,255,255,0.09);
   border-radius: 8px;
@@ -1567,7 +1570,8 @@ body.hybridmap .label-sea span {
 }
 
 #measure-bar button:hover,
-#explore-bar button:hover {
+#explore-bar button:hover,
+#export-bar button:hover {
   background: rgba(255,255,255,0.15);
 }
 
@@ -1723,7 +1727,8 @@ body.hybridmap .label-sea span {
   }
 
   #measure-bar,
-  #explore-bar {
+  #explore-bar,
+  #export-bar {
     bottom: calc(16px + env(safe-area-inset-bottom));
     max-width: calc(100vw - 24px);
     flex-wrap: wrap;
@@ -2523,7 +2528,8 @@ body.hybridmap .label-sea span {
      The placer is not in this list: it is the left edge in dev rather than
      something floating over the middle rather than the left edge itself. */
   #measure-bar,
-  #explore-bar {
+  #explore-bar,
+  #export-bar {
     left: calc(50% + var(--rail) / 2);
     transition: left 0.24s cubic-bezier(0.32, 0.72, 0, 1);
   }
@@ -2531,7 +2537,8 @@ body.hybridmap .label-sea span {
   /* With the place column open the map is narrower still, so anything centred
      over it has to shift again or it sits half underneath. */
   body.panel-open #measure-bar,
-  body.panel-open #explore-bar {
+  body.panel-open #explore-bar,
+  body.panel-open #export-bar {
     left: calc(50% + (var(--rail) + var(--panel)) / 2);
   }
 }
@@ -3570,4 +3577,577 @@ body.col-moving #bottom-sheet {
     margin: 8px 10px;
     background: rgba(255, 255, 255, 0.1);
   }
+}
+
+/* ============================================================
+   The editor's rail and the placers (Avium Atlas, 12 Dec 2026)
+   ============================================================
+   The rail: wordmark, how much is placed, the Map / TOES switch, the half's own
+   rows, then Save and Reset at the foot. It folds to its icons. The panel beside
+   it is a search, a list that never stands empty, and an editor for whatever is
+   picked. */
+#place-rail { display: flex; flex-direction: column; }
+.pp-top { display: flex; align-items: center; gap: 8px; }
+.pp-top #place-banner { flex: 1; min-width: 0; width: auto; }
+.pp-collapse {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border: none;
+  border-radius: 7px;
+  background: rgba(255,255,255,0.07);
+  color: #8b9096;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+.pp-collapse:hover { color: #fff; background: rgba(255,255,255,0.12); }
+.pp-seg {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  padding: 2px;
+  border-radius: 9px;
+  background: rgba(255,255,255,0.07);
+}
+.pp-seg button {
+  border: none;
+  background: none;
+  color: #c6cacd;
+  font: 600 12px/1 inherit;
+  font-family: inherit;
+  padding: 7px 0;
+  border-radius: 7px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.pp-seg button.on, .pp-seg button.is-on { background: rgba(255,255,255,0.16); color: #fff; box-shadow: 0 1px 3px rgba(0,0,0,0.35); }
+.pp-switch { margin-top: 14px; }
+.pp-switch button { font-size: 12.5px; }
+#place-rail .pp-nav { margin-top: 14px; }
+#place-rail .pp-nav[hidden] { display: none; }
+.pp-nav .pp-tab.is-on { background: rgba(255,255,255,0.12); color: #fff; }
+.pp-foot { margin-top: auto; padding-top: 10px; border-top: 1px solid rgba(255,255,255,0.08); display: flex; flex-direction: column; gap: 1px; }
+.pp-foot .pp-n { margin-left: auto; color: #0a84ff; font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; }
+#place-save .pp-ico { color: #0a84ff; }
+
+body.rail-collapsed { --rail: 60px; }
+body.rail-collapsed #place-rail { padding: 18px 9px 14px; }
+body.rail-collapsed #place-banner,
+body.rail-collapsed #place-count,
+body.rail-collapsed #place-rail .pp-tab > span:not(.pp-ico),
+body.rail-collapsed #place-rail .tz-sheet > span:not(.tz-ico) { display: none; }
+body.rail-collapsed .pp-top { justify-content: center; }
+body.rail-collapsed .pp-collapse svg { transform: rotate(180deg); }
+body.rail-collapsed .pp-switch { grid-auto-flow: row; }
+body.rail-collapsed .pp-switch button { font-size: 10px; }
+body.rail-collapsed #place-rail .pp-tab,
+body.rail-collapsed #place-rail .tz-sheet { justify-content: center; padding: 9px 0; }
+
+/* panel */
+#place-panel { padding: 0; }
+.pp-head { flex: none; display: flex; flex-direction: column; gap: 8px; padding: 16px 16px 10px; }
+.pp-head [hidden] { display: none !important; }
+.pp-search-row { display: flex; gap: 8px; margin: 0; }
+#place-search { flex: 1; width: 0; min-width: 0; height: 32px; padding: 0 10px; font-size: 13px; }
+.pp-iconbtn {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  border: 1px solid rgba(255,255,255,0.12);
+  background: rgba(255,255,255,0.05);
+  color: #c6cacd;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+.pp-iconbtn:hover { color: #fff; background: rgba(255,255,255,0.1); }
+.pp-picker {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  padding: 0 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(255,255,255,0.12);
+  background: rgba(255,255,255,0.05);
+  color: #fff;
+  font: 13px inherit;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.pp-picker .pp-caret { margin-left: auto; color: #8b9096; }
+.pp-flg { flex: none; display: inline-block; width: 20px; height: 14px; border-radius: 2px; background: center / cover; box-shadow: 0 0 0 1px rgba(255,255,255,0.14); }
+#place-kinds button { font-size: 11.5px; padding: 6px 0; }
+
+#place-results { flex: 1; min-height: 0; border-top: 1px solid rgba(255,255,255,0.08); }
+#place-results li.pp-row {
+  display: grid;
+  grid-template-columns: 14px 1fr auto;
+  align-items: center;
+  gap: 10px;
+  height: 42px;
+  padding: 0 16px;
+  border-radius: 0;
+}
+#place-results li.pp-row:hover { background: rgba(255,255,255,0.05); }
+#place-results li.pp-row.is-selected { background: rgba(10,132,255,0.22); }
+.pp-st { justify-self: center; width: 9px; height: 9px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 1.5px rgba(0,0,0,0.5); }
+.pp-st.un { background: none; box-shadow: inset 0 0 0 1.5px #ffd60a; }
+.pp-nm { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.pp-nm b { font-weight: 500; font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pp-nm span { font-size: 11.5px; color: #8b9096; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pp-v { font-size: 12.5px; color: #c6cacd; font-variant-numeric: tabular-nums; }
+#place-results li.pp-grp {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: block;
+  padding: 10px 16px 6px;
+  border-radius: 0;
+  background: #1a1d1f;
+  color: #8b9096;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: default;
+}
+
+/* editor */
+#place-editor { flex: none; display: flex; flex-direction: column; gap: 12px; padding: 14px 16px 16px; border-top: 1px solid rgba(255,255,255,0.14); background: #1d2023; }
+#place-editor[hidden], #place-editor [hidden] { display: none !important; }
+.pe-title { font: 700 18px/1.15 -apple-system, 'SF Pro Display', system-ui, sans-serif; letter-spacing: -0.02em; }
+.pe-sub { display: flex; align-items: center; gap: 7px; margin-top: -6px; color: #c6cacd; font-size: 12.5px; }
+.pe-sub:empty { display: none; }
+.pe-fields { display: grid; grid-template-columns: 84px 1fr; gap: 8px 10px; align-items: center; font-size: 12.5px; }
+.pe-l { color: #8b9096; }
+.pe-input,
+#place-editor #place-span {
+  width: 100%;
+  height: 30px;
+  box-sizing: border-box;
+  border-radius: 8px;
+  border: 1px solid rgba(255,255,255,0.12);
+  background: rgba(255,255,255,0.05);
+  color: #fff;
+  padding: 0 9px;
+  font: 13px inherit;
+  font-family: inherit;
+  outline: none;
+}
+.pe-input:focus { border-color: #0a84ff; }
+.pe-ro { color: #c6cacd; font-variant-numeric: tabular-nums; }
+.pe-span { display: block; }
+#place-kind button, #size-seg button { font-size: 11.5px; padding: 6px 0; }
+.pe-zoom { position: relative; height: 34px; }
+.pz-track { position: absolute; left: 6px; right: 6px; top: 10px; height: 4px; border-radius: 2px; background: rgba(255,255,255,0.12); }
+.pz-fill { position: absolute; top: 10px; height: 4px; border-radius: 2px; background: #0a84ff; }
+.pz-h { position: absolute; top: 4px; width: 16px; height: 16px; margin-left: -8px; border-radius: 50%; background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,0.5); cursor: ew-resize; }
+.pz-now { position: absolute; top: 2px; width: 2px; height: 20px; margin-left: -1px; background: #ffd60a; }
+.pz-ticks { position: absolute; left: 6px; right: 6px; top: 22px; display: flex; justify-content: space-between; font-size: 10px; color: #8b9096; font-variant-numeric: tabular-nums; }
+.pe-acts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.pe-act {
+  height: 34px;
+  border-radius: 8px;
+  border: 1px solid rgba(255,255,255,0.12);
+  background: rgba(255,255,255,0.05);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  font: 500 12.5px inherit;
+  font-family: inherit;
+  cursor: pointer;
+}
+.pe-act:hover { background: rgba(255,255,255,0.1); }
+.pe-prime { background: #0a84ff; border-color: #0a84ff; }
+.pe-prime:hover { background: #2b95ff; }
+.pe-prime.is-armed { background: rgba(10,132,255,0.2); color: #9fcbff; }
+.pe-danger { color: #ff6961; }
+.pe-danger.is-armed { background: #ff453a; border-color: #ff453a; color: #fff; }
+
+.pp-menu {
+  position: fixed;
+  z-index: 2000;
+  max-height: 360px;
+  overflow-y: auto;
+  padding: 5px;
+  border-radius: 10px;
+  background: rgba(36,40,44,0.98);
+  border: 1px solid rgba(255,255,255,0.14);
+  box-shadow: 0 14px 40px rgba(0,0,0,0.55);
+  font-size: 13px;
+  box-sizing: border-box;
+}
+.pp-menu[hidden] { display: none; }
+.pp-menu button {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  padding: 7px 9px;
+  border: none;
+  border-radius: 6px;
+  background: none;
+  color: #fff;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.pp-menu button:hover { background: rgba(255,255,255,0.09); }
+.pp-mn { margin-left: auto; color: #ffd60a; font-size: 12px; font-variant-numeric: tabular-nums; }
+
+/* placing: the map takes the click, wherever it falls */
+#map.placing-cities.leaflet-container,
+#map.placing-cities.leaflet-grab { cursor: crosshair; }
+body.placer-labels .city-icon { opacity: 0.45; }
+
+/* keyboard focus, for every control in the rail, the placers and TOES */
+#place-rail button:focus-visible,
+#place-panel button:focus-visible,
+.pp-menu button:focus-visible,
+.tz-root button:focus-visible,
+.tz-back:focus-visible { outline: 2px solid #0a84ff; outline-offset: 1px; }
+.tz-wrap:focus-visible { outline: none; }
+
+/* Time's own page: the clock large and centred in the upper part of the
+   screen, the countdowns and the converter side by side beneath it. The view's
+   own markup is the sidebar column's, laid out afresh here. */
+#time-page {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: var(--rail, 220px);
+  z-index: 1450;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  background: radial-gradient(120% 70% at 50% 0%, #1b1d33 0%, #121416 62%);
+  color: #fff;
+  font-family: -apple-system, 'SF Pro Text', 'Inter', system-ui, sans-serif;
+}
+#time-page[hidden] { display: none; }
+.tp-back { display: none; align-self: flex-start; align-items: center; gap: 4px; height: 30px; margin: 14px 0 0 14px; padding: 0 10px 0 6px; border: none; border-radius: 15px; background: rgba(255,255,255,0.1); color: #fff; font: 600 13px inherit; font-family: inherit; cursor: pointer; }
+.tp-items { flex: 1; display: flex; list-style: none; margin: 0; padding: 0; }
+#time-page li.tv {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-rows: 1fr auto auto;
+  column-gap: 24px;
+  width: 100%;
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 0 40px 48px;
+  box-sizing: border-box;
+}
+/* the clock takes the free height above the cards and sits in its middle */
+#time-page .tv-clock {
+  grid-column: 1 / -1;
+  align-self: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 48px 0 40px;
+  text-align: center;
+}
+#time-page .tv-top { flex-direction: column; gap: 10px; order: 2; margin-top: 18px; }
+#time-page .tv-date { font-size: clamp(17px, 1.6vw, 24px); font-weight: 500; color: #c7ccd1; }
+#time-page .tv-rate { padding: 0; background: none; color: #8e8e93; font-size: 14px; font-weight: 500; }
+#time-page .tv-time {
+  order: 1;
+  font-size: clamp(96px, 13vw, 210px);
+  font-weight: 100;
+  letter-spacing: -0.04em;
+}
+#time-page .tv-time span { font-size: 0.42em; font-weight: 200; }
+/* Next and Converter: headings in the second row, cards in the third */
+#time-page li.tv > .cp-section:nth-child(2) { grid-column: 1; grid-row: 2; }
+#time-page li.tv > .cp-card:nth-child(3) { grid-column: 1; grid-row: 3; }
+#time-page li.tv > .cp-section:nth-child(4) { grid-column: 2; grid-row: 2; }
+#time-page li.tv > .cp-card:nth-child(5) { grid-column: 2; grid-row: 3; align-self: start; }
+#time-page .cp-section { margin: 0 0 8px 4px; }
+#time-page .cp-card { margin: 0; }
+#time-page .tv-row { padding: 13px 16px 12px; }
+#time-page .tv-conv { padding: 14px 16px 16px; }
+@media (max-width: 899px) {
+  #time-page { left: 0; z-index: 2100; }
+  .tp-back { display: inline-flex; }
+  #time-page li.tv { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; padding: 0 16px 32px; }
+  #time-page li.tv > * { grid-column: 1 !important; grid-row: auto !important; }
+  #time-page li.tv > .cp-section:nth-child(4) { margin-top: 20px; }
+  #time-page .tv-clock { padding: 24px 0 28px; }
+  #time-page .tv-time { font-size: 84px; }
+}
+/* lit while its page is open; a shadow rather than padding, so nothing moves */
+#irp-date.is-on { border-radius: 5px; background: rgba(255,255,255,0.1); box-shadow: 0 0 0 5px rgba(255,255,255,0.1); }
+
+/* ============================================================
+   Sidebar sections (public and editor), 12 Dec 2026
+   ============================================================
+   Map and TOES are section rows: a coloured tile, the name, and a chevron that
+   turns down when the section is open. An open section's rows hang off a thin
+   guide line that drops from the middle of its tile; the row in use is lit in
+   the section's colour. The section not in use folds to its one row. */
+.bs-sect { background: none; border: none; padding: 0; color: #fff; display: flex; flex-direction: column; align-items: center; gap: 6px; cursor: pointer; font-family: inherit; }
+.bs-sub[hidden] { display: none !important; }
+.bs-sect[data-half="map"], .bs-sub[data-sub="map"], #map-nav, .pp-sect[data-half="map"] { --acc: #0a84ff; }
+.bs-sect[data-half="toes"], .bs-sub[data-sub="toes"], #toes-nav, .pp-sect[data-half="toes"] { --acc: #ff9f0a; }
+.sb-chev { display: none; }
+
+@media (min-width: 900px) {
+  .bs-buttons { gap: 4px; }
+  /* section rows */
+  .bs-sect,
+  #place-rail .pp-sect {
+    position: relative;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 12px;
+    width: 100%;
+    height: 44px;
+    padding: 0 10px 0 8px;
+    border: none;
+    border-radius: 11px;
+    background: none;
+    color: #c6cacd;
+    font-family: inherit;
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+  }
+  .bs-sect:hover, #place-rail .pp-sect:hover { background: rgba(255,255,255,0.06); color: #fff; }
+  .bs-sect.is-sect-on, #place-rail .pp-sect.is-sect-on { color: #fff; }
+  .bs-sect .bs-circle,
+  #place-rail .pp-sect .pp-ico {
+    flex: none;
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    background: var(--acc) !important;
+    color: #fff;
+    display: grid;
+    place-items: center;
+    box-shadow: inset 0 0 0 0.5px rgba(255,255,255,0.25), 0 1px 3px rgba(0,0,0,0.35);
+    transition: filter 0.15s;
+  }
+  .bs-sect:not(.is-sect-on) .bs-circle,
+  #place-rail .pp-sect:not(.is-sect-on) .pp-ico { filter: saturate(0.55) brightness(0.85); }
+  .bs-sect:hover .bs-circle, #place-rail .pp-sect:hover .pp-ico { filter: none; }
+  .bs-sect .bs-circle svg, #place-rail .pp-sect .pp-ico svg { width: 16px; height: 16px; }
+  .bs-sect .bs-btn-label,
+  #place-rail .pp-sect > span:not(.pp-ico) { font-size: 16px; font-weight: 600; letter-spacing: -0.01em; color: inherit; }
+  .sb-chev { display: block; margin-left: auto; color: #6f757b; transition: transform 0.2s ease; }
+  .is-sect-on > .sb-chev { transform: rotate(90deg); color: #c6cacd; }
+
+  /* rows inside an open section */
+  .bs-sub,
+  #place-rail .pp-sub {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    margin: 2px 0 10px 22px;
+    padding: 0 0 0 10px;
+    border-left: 1px solid rgba(255,255,255,0.11);
+  }
+  .bs-sub .bs-btn,
+  .bs-sub .tz-sheet,
+  #place-rail .pp-sub .pp-tab,
+  #place-rail .pp-sub .tz-sheet {
+    position: relative;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 10px;
+    width: 100%;
+    height: 34px;
+    padding: 0 10px;
+    border-radius: 8px;
+    background: none;
+    color: #aab0b5;
+    font: 500 14.5px/1 -apple-system, 'SF Pro Text', 'Inter', system-ui, sans-serif;
+    letter-spacing: -0.01em;
+    transition: background 0.15s, color 0.15s;
+  }
+  .bs-sub .bs-btn:hover, .bs-sub .tz-sheet:hover,
+  #place-rail .pp-sub .pp-tab:hover, #place-rail .pp-sub .tz-sheet:hover { background: rgba(255,255,255,0.06); color: #fff; }
+  .bs-sub .bs-btn.is-on, .bs-sub .tz-sheet.on,
+  #place-rail .pp-sub .pp-tab.is-on, #place-rail .pp-sub .tz-sheet.on { background: rgba(255,255,255,0.1); color: #fff; }
+  /* the old rail's white bar marker belongs to the old rows */
+  .bs-sub .bs-btn.is-on::before, #place-rail .pp-sub .pp-tab.is-on::before { display: none; }
+  .bs-sub .bs-btn .bs-btn-label { font: inherit; color: inherit; }
+  .bs-sub .bs-btn.is-on .bs-btn-label { font-weight: 600; }
+  .bs-sub .bs-circle,
+  .bs-sub .tz-sheet .tz-ico,
+  #place-rail .pp-sub .pp-ico,
+  #place-rail .pp-sub .tz-sheet .tz-ico {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    border-radius: 0;
+    background: none !important;
+    color: #7d8389;
+    display: grid;
+    place-items: center;
+    transition: color 0.15s;
+  }
+  .bs-sub .bs-circle svg { stroke: currentColor; width: 17px; height: 17px; }
+  .bs-sub .tz-sheet .tz-ico svg, #place-rail .pp-sub .pp-ico svg, #place-rail .pp-sub .tz-sheet .tz-ico svg { width: 17px; height: 17px; }
+  .bs-sub .bs-btn:hover .bs-circle, .bs-sub .tz-sheet:hover .tz-ico,
+  #place-rail .pp-sub .pp-tab:hover .pp-ico, #place-rail .pp-sub .tz-sheet:hover .tz-ico { color: #fff; }
+  .bs-sub .bs-btn.is-on .bs-circle, .bs-sub .tz-sheet.on .tz-ico,
+  #place-rail .pp-sub .pp-tab.is-on .pp-ico, #place-rail .pp-sub .tz-sheet.on .tz-ico { color: var(--acc); }
+  .bs-sub .tz-sheet .tz-n, #place-rail .pp-sub .tz-sheet .tz-n { margin-left: auto; color: #6f757b; font-size: 12px; font-weight: 500; }
+  .bs-sub .tz-sheet.on .tz-n, #place-rail .pp-sub .tz-sheet.on .tz-n { color: #9aa0a6; }
+  /* the explore and measure buttons bounce their circle on press; not here */
+  .bs-sub .bs-circle.bs-bounce { animation: none; }
+}
+
+@media (max-width: 899px) {
+  /* the sheet keeps its row of round buttons: Map is where a phone already is,
+     and TOES brings its own sheet tabs */
+  .bs-sub { display: contents; }
+  .bs-sect[data-half="map"], .bs-sub[data-sub="toes"] { display: none !important; }
+}
+
+/* the editor's rail folds to its icons */
+#place-rail .pp-sects { margin-top: 14px; }
+#place-rail .pp-sub[hidden] { display: none !important; }
+body.rail-collapsed #place-rail .pp-sub { margin-left: 0; padding-left: 0; border-left: none; }
+body.rail-collapsed #place-rail .pp-sect { justify-content: center; padding: 0; }
+body.rail-collapsed .sb-chev { display: none; }
+
+/* Save and Reset at the foot of the editor's rail: the same rows as the rest of
+   the rail. The count beside Save says there is unsaved work, so the old amber
+   label is retired. */
+#place-rail .pp-foot .pp-tab {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 9px 10px;
+  border: none;
+  border-radius: 9px;
+  background: none;
+  color: #c6cacd;
+  font: 500 13.5px/1 -apple-system, 'SF Pro Text', 'Inter', system-ui, sans-serif;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+#place-rail .pp-foot .pp-tab:hover { background: rgba(255,255,255,0.09); color: #fff; }
+#place-rail .pp-foot .pp-ico { flex: none; display: grid; place-items: center; width: 20px; height: 20px; color: #b9bfc4; }
+#place-rail #place-save.pp-dirty { color: #fff !important; font-weight: 500; }
+#place-rail #place-save .pp-ico,
+#place-rail #place-save.pp-dirty .pp-ico { color: #0a84ff; }
+body.rail-collapsed #place-rail .pp-foot .pp-tab { justify-content: center; padding: 9px 0; }
+
+/* The placers' menus sit on the body (so the panel's backdrop filter does not
+   become their frame), which puts them outside the panel's font: they carry
+   their own, and a solid ground so the list behind never shows through */
+.pp-menu {
+  background: #24282c;
+  font-family: -apple-system, 'SF Pro Text', 'Inter', system-ui, sans-serif;
+  font-size: 13px;
+  letter-spacing: -0.01em;
+  color: #fff;
+}
+.pp-menu button { font: 500 13px/1.2 -apple-system, 'SF Pro Text', 'Inter', system-ui, sans-serif; }
+
+/* ============================================================
+   Moving between views (src/vt.ts), after the Avium Anthology
+   ============================================================
+   The sidebar stays where it is. Between Map, TOES and Time the old view fades
+   back a little and the new one rises into place; between TOES's sheets the
+   sheet slides the way the list runs. The curve is the Anthology's. */
+#bottom-sheet, #place-rail { view-transition-name: sidebar; }
+.tz-main { view-transition-name: toes-main; }
+::view-transition-group(sidebar) { animation: none; }
+::view-transition-old(sidebar) { animation: 0.14s ease-in both vt-fade-out; }
+::view-transition-new(sidebar) { animation: 0.22s ease-out both vt-fade-in; }
+
+/* The whole page only fades: moved or scaled, it uncovered a strip of the
+   window behind it (a white line along the top). The sheet's own area rises. */
+html { background: #121416; }
+html[data-vt="half"]::view-transition-old(root) { animation: 0.2s ease-in both vt-fade-out; }
+html[data-vt="half"]::view-transition-new(root) { animation: 0.36s ease-out 0.06s both vt-fade-in; }
+html[data-vt="half"]::view-transition-old(toes-main) { animation: 0.2s ease-in both vt-back; }
+html[data-vt="half"]::view-transition-new(toes-main) { animation: 0.42s cubic-bezier(0.2, 0.8, 0.2, 1) 0.08s both vt-rise; }
+html[data-vt="half"]::view-transition-group(toes-main) { animation: none; }
+
+html[data-vt="sheet-down"]::view-transition-group(toes-main),
+html[data-vt="sheet-up"]::view-transition-group(toes-main) { animation: none; }
+html[data-vt="sheet-down"]::view-transition-old(toes-main) { animation: 0.18s ease-in both vt-out-up; }
+html[data-vt="sheet-down"]::view-transition-new(toes-main) { animation: 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) 0.06s both vt-in-up; }
+html[data-vt="sheet-up"]::view-transition-old(toes-main) { animation: 0.18s ease-in both vt-out-down; }
+html[data-vt="sheet-up"]::view-transition-new(toes-main) { animation: 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) 0.06s both vt-in-down; }
+html[data-vt^="sheet"]::view-transition-old(root),
+html[data-vt^="sheet"]::view-transition-new(root) { animation: none; }
+
+@keyframes vt-fade-out { to { opacity: 0; } }
+@keyframes vt-fade-in { from { opacity: 0; } }
+@keyframes vt-back { to { opacity: 0; transform: scale(0.985); } }
+@keyframes vt-rise { from { opacity: 0; transform: translateY(14px) scale(1.005); } }
+@keyframes vt-out-up { to { opacity: 0; transform: translateY(-18px); } }
+@keyframes vt-in-up { from { opacity: 0; transform: translateY(22px); } }
+@keyframes vt-out-down { to { opacity: 0; transform: translateY(18px); } }
+@keyframes vt-in-down { from { opacity: 0; transform: translateY(-22px); } }
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+}
+
+/* The entrance (src/intro.ts), as the Avium Anthology's: a black veil with a
+   hole in it that opens, the wordmark, and the frame's line */
+html.intro { overflow: hidden; }
+.intro-ui { display: grid; place-items: center; position: fixed; inset: 0; z-index: 5000; }
+html:not(.intro) .intro-ui { display: none; }
+.intro-ui .veil { position: absolute; inset: 0; background: #000; }
+.intro-ui .logo { position: relative; display: block; width: min(440px, 72vw); aspect-ratio: 1980 / 191; pointer-events: none; }
+/* the whole wordmark is one picture, wiped on left to right under one soft edge (--p, in percent) */
+.intro-ui .logo img {
+  position: absolute; inset: 0; width: 100%; height: 100%; --p: 0; opacity: 0;
+  -webkit-mask-image: linear-gradient(90deg, #000 calc(var(--p) * 1% - 14%), #0000 calc(var(--p) * 1%));
+  mask-image: linear-gradient(90deg, #000 calc(var(--p) * 1% - 14%), #0000 calc(var(--p) * 1%));
+}
+.intro-ui .frame { position: absolute; box-sizing: border-box; width: 0; height: 1px; border: 1px solid #ffffffb8; opacity: 0; pointer-events: none; }
+
+/* The floating bars' own controls: Measure's kind, Export's two areas */
+.fb-seg { display: grid; grid-auto-flow: column; padding: 2px; border-radius: 8px; background: rgba(255,255,255,0.07); }
+#measure-bar .fb-seg button { border: none; background: none; padding: 4px 10px; font-size: 11px; font-weight: 600; color: #c6cacd; border-radius: 6px; }
+#measure-bar .fb-seg button.on { background: rgba(255,255,255,0.18); color: #fff; }
+#export-bar .fb-pick { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 6px 12px; }
+#export-bar .fb-pick b { font-size: 12.5px; font-weight: 600; }
+#export-bar .fb-pick span { font-size: 11px; color: #9aa0a6; font-variant-numeric: tabular-nums; }
+#export-bar #export-close { align-self: stretch; }
+#export-bar { animation: cp-in 0.32s cubic-bezier(0.32, 0.72, 0, 1); }
+#export-bar button:active { transform: scale(0.94); }
+
+/* The bars are centred by a shift of half their width. The panels' slide-in
+   ends on no transform at all, so on a bar it ended half a bar to the right and
+   then jumped back left; the bars get their own, which keeps the shift. */
+@keyframes fb-in {
+  from { opacity: 0; transform: translateX(-50%) translateY(18px) scale(0.96); }
+  to { opacity: 1; transform: translateX(-50%); }
+}
+@keyframes fb-out {
+  from { opacity: 1; transform: translateX(-50%); }
+  to { opacity: 0; transform: translateX(-50%) translateY(18px) scale(0.96); }
+}
+#measure-bar, #export-bar { animation: fb-in 0.32s cubic-bezier(0.32, 0.72, 0, 1); }
+/* Explore's bar is centred the same way on a desktop; on a phone it rides the top with its own */
+@media (min-width: 900px) { #explore-bar { animation: fb-in 0.32s cubic-bezier(0.32, 0.72, 0, 1); } }
+#measure-bar.mb-closing { animation: fb-out 0.22s cubic-bezier(0.32, 0.72, 0, 1) forwards; }
+
+/* Measure's instructions read as grey capitals; its readings stay white */
+#measure-total.mt-hint { text-transform: uppercase; letter-spacing: 0.06em; font-size: 11px; color: #8e949a; }
+
+/* The way back to a sheet centres on the map beside the sidebar, like the bars */
+@media (min-width: 900px) {
+  .tz-back { left: calc(50% + var(--rail) / 2); transition: left 0.24s cubic-bezier(0.32, 0.72, 0, 1); }
+  body.panel-open .tz-back { left: calc(50% + (var(--rail) + var(--panel)) / 2); }
 }

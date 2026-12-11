@@ -1,8 +1,8 @@
 import { defineConfig, type Plugin } from 'vite'
-import { readFileSync, writeFileSync } from 'fs'
+import { readFileSync, writeFileSync, renameSync } from 'fs'
 import { join, resolve } from 'path'
 // @ts-expect-error plain Node script, no types
-import { writeCoords } from './scripts/coords.mjs'
+import { writeExports } from './scripts/toes.mjs'
 
 // The placer's Save button writes straight into src/data instead of pushing three
 // downloads through the browser. A page cannot write to disk on its own, so the
@@ -12,7 +12,13 @@ import { writeCoords } from './scripts/coords.mjs'
 // in the deployed site. The filename is checked against a fixed list rather than
 // joined straight onto a path, because the body of a POST is not something to
 // hand to the filesystem on trust.
-const SAVEABLE = new Set(['cities.json', 'labels.json', 'stations.json'])
+// TOES writes its sheets (toes/<sheet>.tsv, sent as text) and their formatting;
+// the placers write where things stand. cities.json, nations.tsv, cities.tsv and
+// coordinates.tsv are not on the list: they are written from these, below.
+const SAVEABLE = new Set([
+  'places.json', 'labels.json', 'stations.json',
+  'toes/nations.tsv', 'toes/cities.tsv', 'toes/nations.format.json', 'toes/cities.format.json',
+])
 
 function placerSave(): Plugin {
   const dir = resolve(import.meta.dirname, 'src/data')
@@ -29,14 +35,29 @@ function placerSave(): Plugin {
         req.on('data', chunk => (body += chunk))
         req.on('end', () => {
           try {
-            const { file, data } = JSON.parse(body) as { file: string; data: unknown }
-            if (!SAVEABLE.has(file)) throw new Error(`refusing to write ${file}`)
-            writeFileSync(join(dir, file), JSON.stringify(data, null, 2) + '\n')
-            // coordinates.tsv is derived from these, so it is rewritten here
-            // rather than left for someone to remember
-            writeCoords(dir)
+            // One Save is one request carrying every file. Each file written makes
+            // Vite reload the page, so a save sent a file at a time could be cut off
+            // by its own first reload with the rest still unsent.
+            type Item = { file: string; data?: unknown; text?: string }
+            const parsed = JSON.parse(body) as Item | { files: Item[] }
+            const items = 'files' in parsed ? parsed.files : [parsed]
+            for (const it of items) if (!SAVEABLE.has(it.file)) throw new Error(`refusing to write ${it.file}`)
+            // every file goes beside its target and is checked before any is renamed
+            // over the data, so a failure leaves all of them as they were
+            const staged = items.map(it => {
+              const out = typeof it.text === 'string' ? it.text : JSON.stringify(it.data, null, 2) + '\n'
+              const path = join(dir, it.file)
+              writeFileSync(path + '.tmp', out)
+              if (readFileSync(path + '.tmp', 'utf8') !== out) throw new Error(`could not verify ${it.file}`)
+              return path
+            })
+            for (const path of staged) renameSync(path + '.tmp', path)
+            // nations.tsv, cities.tsv, cities.json and coordinates.tsv are written
+            // from TOES and the placements, so they follow every save here rather
+            // than being left for someone to remember
+            writeExports(dir)
             res.setHeader('content-type', 'application/json')
-            res.end(JSON.stringify({ ok: true, file }))
+            res.end(JSON.stringify({ ok: true, files: items.map(it => it.file) }))
           } catch (err) {
             res.statusCode = 400
             res.end(String(err))
@@ -59,7 +80,7 @@ function publishPlaces(): Plugin {
     name: 'avium-publish-places',
     apply: 'build',
     generateBundle() {
-      writeCoords(dir)
+      writeExports(dir)
       for (const fileName of ['coordinates.tsv', 'tiles.json', 'cities.json'])
         this.emitFile({ type: 'asset', fileName, source: readFileSync(join(dir, fileName), 'utf8') })
     },

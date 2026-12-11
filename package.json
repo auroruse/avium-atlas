@@ -1,5 +1,5 @@
 {
-  "name": "avium-map",
+  "name": "avium-atlas",
   "private": true,
   "version": "1.0.0",
   "type": "module",
@@ -10,10 +10,9 @@
     "thumbs": "node scripts/thumbs.mjs",
     "coords": "node scripts/coords.mjs",
     "areas": "node --max-old-space-size=4096 scripts/areas.mjs",
+    "exports": "node scripts/toes.mjs",
     "zones": "node --max-old-space-size=6144 scripts/zones.mjs",
-    "tile": "node scripts/tile.mjs",
-    "merge": "node scripts/merge-tsv.mjs",
-    "parse-cities": "node scripts/parse-cities.mjs"
+    "tile": "node scripts/tile.mjs"
   },
   "dependencies": {
     "html2canvas": "^1.4.1",

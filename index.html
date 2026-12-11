@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Avium Maps</title>
+  <title>Avium Atlas</title>
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -14,89 +14,125 @@
        Leaflet's controls in the normal flow, every panel stacked down the page.
        A link in the head blocks the first paint until the styles are there. -->
   <link rel="stylesheet" href="/src/style.css">
+  <!-- The entrance (src/intro.ts) is decided before the first paint, so the map
+       never shows before the black. Not under ?dev, where every Save reloads. -->
+  <script>if (!/[?&]dev\b/.test(location.search)) document.documentElement.classList.add('intro')</script>
 </head>
 <body>
   <div id="map"></div>
   <div id="place-rail">
-    <img id="place-banner" alt="Avium Maps">
+    <div class="pp-top">
+      <img id="place-banner" alt="Avium Atlas">
+      <button id="rail-collapse" class="pp-collapse" title="Collapse"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg></button>
+    </div>
     <div id="place-count" class="pp-count"></div>
-    <div class="pp-nav">
+    <div class="pp-nav pp-sects" id="half-switch">
+      <button class="pp-tab pp-sect is-sect-on" data-half="map">
+        <span class="pp-ico"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4.5l-5 2v13l5-2 6 2 5-2v-13l-5 2z"/><path d="M9 4.5v13M15 6.5v13"/></svg></span>
+        <span>Map</span>
+        <svg class="sb-chev" width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 1.5L7 5 3.5 8.5"/></svg>
+      </button>
+    <div class="pp-nav pp-sub" id="map-nav">
       <button class="pp-tab is-on" data-tab="cities">
-        <span class="pp-ico"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg></span>
-        <span>Cities</span>
+        <span class="pp-ico"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M12 21s-6.5-6.2-6.5-11a6.5 6.5 0 0 1 13 0c0 4.8-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg></span>
+        <span>City Placer</span>
       </button>
       <button class="pp-tab" data-tab="labels">
-        <span class="pp-ico"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h9"/><path d="M4 12h13"/><path d="M4 17h7"/><circle cx="19" cy="7" r="1.6"/></svg></span>
-        <span>Labels</span>
+        <span class="pp-ico"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18L9.5 5h1L16 18"/><path d="M6.3 13h7.4"/><path d="M18 9v9"/></svg></span>
+        <span>Label Placer</span>
       </button>
-      <button id="place-save" class="pp-tab pp-act" title="Write cities.json, labels.json and stations.json">
-        <span class="pp-ico"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h11l3 3v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1Z"/><path d="M8 4v5h7V4"/><path d="M8 20v-6h8v6"/></svg></span>
-        <span>Save</span>
+    </div>
+      <button class="pp-tab pp-sect" data-half="toes">
+        <span class="pp-ico"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M3.5 9.5h17M3.5 14.5h17M9.5 9.5v10"/></svg></span>
+        <span>T.O.E.S.</span>
+        <svg class="sb-chev" width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 1.5L7 5 3.5 8.5"/></svg>
       </button>
-      <button id="place-drop-local" class="pp-tab pp-act pp-danger-nav" title="Throw away the browser's copy of every placement and reload from the files on disk">
-        <span class="pp-ico"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11A8 8 0 1 0 18 17"/><path d="M20 5v6h-6"/></svg></span>
-        <span>Reset</span>
+    <div class="pp-nav pp-sub" id="toes-nav" hidden></div>
+    </div>
+    <div class="pp-foot">
+      <button id="place-save" class="pp-tab pp-act" title="Save">
+        <span class="pp-ico"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h11l3 3v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1Z"/><path d="M8 4v5h7V4"/><path d="M8 20v-6h8v6"/></svg></span>
+        <span class="pp-lbl">Save</span><span class="pp-n" id="save-count"></span>
+      </button>
+      <button id="place-drop-local" class="pp-tab pp-act pp-danger-nav" title="Reset">
+        <span class="pp-ico"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11A8 8 0 1 0 18 17"/><path d="M20 5v6h-6"/></svg></span>
+        <span class="pp-lbl">Reset</span>
       </button>
     </div>
   </div>
   <div id="place-panel">
-    <div class="pp-search-row">
-      <input id="place-search" type="text" autocomplete="off">
-      <select id="place-nation" title="Only this nation's cities"></select>
+    <div class="pp-head">
+      <div class="pp-search-row">
+        <input id="place-search" type="text" placeholder="Search" autocomplete="off">
+        <button id="place-add" class="pp-iconbtn" title="New Label"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+      </div>
+      <button id="place-nation" class="pp-picker"></button>
+      <div class="pp-seg" id="place-kinds"><button data-k="all" class="on">All</button><button data-k="nation">Nations</button><button data-k="colony">Colonies</button><button data-k="water">Water</button><button data-k="station">Stations</button></div>
     </div>
     <ul id="place-results"></ul>
-    <div class="pp-edit-row" id="edit-row" hidden>
-      <input id="place-rename" type="text" placeholder="Name" autocomplete="off">
-      <select id="place-kind"></select>
-      <button id="place-delete" class="pp-danger" title="Delete this label or station">Delete</button>
+    <div id="place-editor" hidden>
+      <div class="pe-title" id="pe-title"></div>
+      <div class="pe-sub" id="pe-sub"></div>
+      <div class="pe-fields">
+        <label class="pe-l" data-for="label station">Name</label><input id="place-rename" class="pe-input" data-for="label station" type="text" autocomplete="off">
+        <label class="pe-l" data-for="label">Type</label><div class="pp-seg" id="place-kind" data-for="label"><button data-k="nation">Nation</button><button data-k="colony">Colony</button><button data-k="sea">Sea</button><button data-k="ocean">Ocean</button></div>
+        <label class="pe-l" id="span-label" data-for="label">Size</label>
+        <div class="pe-span" id="span-row" data-for="label">
+          <div class="pp-seg" id="size-seg"><button id="size-major">Major</button><button id="size-minor">Minor</button><button id="size-islet">Islet</button></div>
+          <input id="place-span" class="pe-input" type="number" min="1" step="10">
+          <span id="span-readout" hidden></span>
+        </div>
+        <label class="pe-l" data-for="label">Zoom</label>
+        <div class="pe-zoom" id="pe-zoom" data-for="label"><div class="pz-track"></div><div class="pz-fill"></div><div class="pz-now"></div><div class="pz-h" data-h="lo"></div><div class="pz-h" data-h="hi"></div><div class="pz-ticks"><span>0</span><span>2</span><span>4</span><span>6</span><span>8</span><span>10</span><span>12</span></div></div>
+        <label class="pe-l" data-for="city">Coordinates</label><div class="pe-ro" id="pe-coords" data-for="city"></div>
+        <label class="pe-l" data-for="city">Population</label><div class="pe-ro" id="pe-pop" data-for="city"></div>
+      </div>
+      <button id="place-go" class="pe-act pe-prime"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="7"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg><span class="txt">Place</span></button>
+      <div class="pe-acts">
+        <button id="place-toes" class="pe-act" data-for="city"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M3.5 9.5h17M9.5 9.5v10"/></svg><span class="txt">Open In T.O.E.S.</span></button>
+        <button id="place-clear" class="pe-act pe-danger" data-for="city"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13"/></svg><span class="txt">Clear Position</span></button>
+        <button id="place-delete" class="pe-act pe-danger" data-for="label station"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13"/></svg><span class="txt">Delete</span></button>
+      </div>
     </div>
-    <div class="pp-span-row" id="span-row" hidden>
-      <label for="place-span" id="span-label">Span</label>
-      <input id="place-span" type="number" min="1" step="10">
-      <button class="pp-preset" id="size-major" hidden>Major</button>
-      <button class="pp-preset" id="size-minor" hidden>Minor</button>
-      <button class="pp-preset" id="size-islet" hidden>Islet</button>
-      <span id="span-readout"></span>
-    </div>
-    <div id="place-status"></div>
-    <div class="pp-toolbar">
-      <button id="place-add-label" data-for="labels" title="Add a territory label">+ Label</button>
-      <button id="place-add-station" data-for="labels" title="Add a research station">+ Station</button>
-    </div>
+    <div id="place-status" hidden></div>
   </div>
+  <!-- the placers' menus sit on the body: inside the panel, its backdrop filter
+       would make it the frame they are positioned against -->
+  <div class="pp-menu" id="place-menu" hidden></div>
+  <div class="pp-menu" id="add-menu" hidden><button id="place-add-label">New Label</button><button id="place-add-station">New Station</button></div>
   <div id="ui-left">
   <div id="bottom-sheet">
-    <img id="bs-banner" alt="Avium">
+    <img id="bs-banner" alt="Avium Atlas">
     <button id="irp-date" type="button" title="Time"></button>
     <div id="bs-home">
       <input id="bs-search" type="search" placeholder="Search Avium" autocomplete="off">
       <ul id="bs-results"></ul>
       <div class="bs-buttons">
-        <button class="bs-btn" data-view="all">
-          <span class="bs-circle bs-blue"><svg viewBox="0 0 24 24" width="20" height="20" fill="#fff"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg></span>
-          <span class="bs-btn-label">Cities</span>
+        <button class="bs-sect is-sect-on" data-half="map">
+          <span class="bs-circle bs-blue"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4.5l-5 2v13l5-2 6 2 5-2v-13l-5 2z"/><path d="M9 4.5v13M15 6.5v13"/></svg></span>
+          <span class="bs-btn-label">Map</span>
+          <svg class="sb-chev" width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 1.5L7 5 3.5 8.5"/></svg>
         </button>
-        <button class="bs-btn" data-view="nations">
-          <span class="bs-circle bs-orange"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M6 3v18" stroke="#fff" stroke-width="2" stroke-linecap="round"/><path d="M8 4h9l-2.5 3.5L17 11H8z" fill="#fff"/></svg></span>
-          <span class="bs-btn-label">Nations</span>
+        <div class="bs-sub" data-sub="map">
+          <button class="bs-btn" data-view="explore">
+            <span class="bs-circle bs-pink"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.5"/><path d="M21 16l-5-5-11 8"/></svg></span>
+            <span class="bs-btn-label">Explore</span>
+          </button>
+          <button class="bs-btn" data-view="measure">
+            <span class="bs-circle bs-purple"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><rect x="3" y="9" width="18" height="6.5" rx="1.5"/><path d="M7.5 9v3M12 9v3M16.5 9v3"/></svg></span>
+            <span class="bs-btn-label">Measure</span>
+          </button>
+          <button class="bs-btn" data-view="export">
+            <span class="bs-circle bs-green"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="M8.5 11.5 12 15l3.5-3.5"/><path d="M7 11H6a1 1 0 0 0-1 1v7a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-7a1 1 0 0 0-1-1h-1"/></svg></span>
+            <span class="bs-btn-label">Export</span>
+          </button>
+        </div>
+        <button class="bs-sect" data-half="toes">
+          <span class="bs-circle bs-orange"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M3.5 9.5h17M3.5 14.5h17M9.5 9.5v10"/></svg></span>
+          <span class="bs-btn-label">T.O.E.S.</span>
+          <svg class="sb-chev" width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 1.5L7 5 3.5 8.5"/></svg>
         </button>
-        <button class="bs-btn" data-view="explore">
-          <span class="bs-circle bs-pink"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.5"/><path d="M21 16l-5-5-11 8"/></svg></span>
-          <span class="bs-btn-label">Explore</span>
-        </button>
-        <div class="bs-sep" role="separator"></div>
-        <button class="bs-btn" data-view="time">
-          <span class="bs-circle bs-indigo"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></span>
-          <span class="bs-btn-label">Time</span>
-        </button>
-        <button class="bs-btn" data-view="measure">
-          <span class="bs-circle bs-purple"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><rect x="3" y="9" width="18" height="6.5" rx="1.5"/><path d="M7.5 9v3M12 9v3M16.5 9v3"/></svg></span>
-          <span class="bs-btn-label">Measure</span>
-        </button>
-        <button class="bs-btn" data-view="export">
-          <span class="bs-circle bs-green"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="M8.5 11.5 12 15l3.5-3.5"/><path d="M7 11H6a1 1 0 0 0-1 1v7a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-7a1 1 0 0 0-1-1h-1"/></svg></span>
-          <span class="bs-btn-label">Export</span>
-        </button>
+        <div class="bs-sub" data-sub="toes" id="toes-pub-nav" hidden></div>
       </div>
     </div>
   </div>
@@ -118,10 +154,16 @@
   </div>
   </div>
   <div id="measure-bar" hidden>
+    <div class="fb-seg" id="measure-modes"><button data-mm="distance" class="on">Distance</button><button data-mm="area">Area</button></div>
     <span id="measure-total">Click the map</span>
     <button id="measure-undo">Undo</button>
     <button id="measure-clear">Clear</button>
     <button id="measure-done">Done</button>
+  </div>
+  <div id="export-bar" hidden>
+    <button class="fb-pick" data-export="view"><b>This View</b><span id="export-view-size"></span></button>
+    <button class="fb-pick" data-export="world"><b>Whole World</b><span id="export-world-size"></span></button>
+    <button id="export-close">Done</button>
   </div>
   <div id="explore-bar" hidden>
     <button id="xb-prev" aria-label="Previous city">&#8249;</button>

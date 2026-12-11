@@ -1,0 +1,16 @@
+{
+  "rules": [
+    {
+      "when": "status",
+      "op": "is",
+      "value": "Colony",
+      "apply": [
+        "name",
+        "official"
+      ],
+      "style": {
+        "m": 1
+      }
+    }
+  ]
+}

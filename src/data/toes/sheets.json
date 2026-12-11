@@ -1,0 +1,267 @@
+{
+  "options": {
+    "status": [
+      {
+        "value": "Active",
+        "color": "#30d158",
+        "icon": "check"
+      },
+      {
+        "value": "Pending",
+        "color": "#0a84ff",
+        "icon": "clock"
+      },
+      {
+        "value": "Admin Control",
+        "color": "#ff453a",
+        "icon": "shield"
+      },
+      {
+        "value": "NPC",
+        "color": "#ffd60a",
+        "icon": "chip"
+      },
+      {
+        "value": "Colony",
+        "color": "#f2f2f7",
+        "icon": "flag"
+      }
+    ],
+    "continent": [
+      {
+        "value": "Evria",
+        "color": "#0a84ff",
+        "icon": "castle"
+      },
+      {
+        "value": "Valtheria",
+        "color": "#ff9f0a",
+        "icon": "pagoda"
+      },
+      {
+        "value": "Elysia",
+        "color": "#ff453a",
+        "icon": "torch"
+      },
+      {
+        "value": "Pelagonia",
+        "color": "#30d158",
+        "icon": "palm"
+      },
+      {
+        "value": "Hyperborea",
+        "color": "#64d2ff",
+        "icon": "snowflake"
+      },
+      {
+        "value": "Tartarus",
+        "color": "#c0394f",
+        "icon": "penguin"
+      }
+    ]
+  },
+  "sheets": [
+    {
+      "key": "nations",
+      "title": "Nations",
+      "columns": [
+        {
+          "key": "name",
+          "label": "Common Name",
+          "type": "text",
+          "group": "Nation",
+          "width": 200,
+          "picture": "flag",
+          "go": "nation"
+        },
+        {
+          "key": "capital",
+          "label": "Capital",
+          "type": "text",
+          "group": "Nation",
+          "width": 150,
+          "go": "capital"
+        },
+        {
+          "key": "continent",
+          "label": "Continent",
+          "type": "select",
+          "options": "continent",
+          "group": "Nation",
+          "width": 132
+        },
+        {
+          "key": "alpha3",
+          "label": "Alpha-3",
+          "type": "text",
+          "group": "Nation",
+          "width": 76
+        },
+        {
+          "key": "population",
+          "label": "Population",
+          "type": "number",
+          "group": "Demographics",
+          "width": 128
+        },
+        {
+          "key": "urban",
+          "label": "Urban Population",
+          "type": "computed",
+          "compute": "urban",
+          "format": "number",
+          "group": "Demographics",
+          "width": 136
+        },
+        {
+          "key": "city_count",
+          "label": "Cities",
+          "type": "computed",
+          "compute": "cityCount",
+          "format": "number",
+          "group": "Demographics",
+          "width": 72
+        },
+        {
+          "key": "gdp",
+          "label": "GDP PPP",
+          "type": "money",
+          "group": "Economy",
+          "width": 182
+        },
+        {
+          "key": "gdp_pc",
+          "label": "Real GDP P/C",
+          "type": "computed",
+          "compute": "perCapita",
+          "format": "money",
+          "group": "Economy",
+          "width": 118
+        },
+        {
+          "key": "hdi",
+          "label": "HDI",
+          "type": "number",
+          "decimals": 3,
+          "group": "Development",
+          "width": 72
+        },
+        {
+          "key": "life_expectancy",
+          "label": "Life Expectancy",
+          "type": "number",
+          "decimals": 1,
+          "group": "Development",
+          "width": 118
+        },
+        {
+          "key": "literacy",
+          "label": "Literacy Rate",
+          "type": "percent",
+          "decimals": 1,
+          "group": "Development",
+          "width": 108
+        },
+        {
+          "key": "official",
+          "label": "Official Name",
+          "type": "text",
+          "group": "Roleplay",
+          "width": 280
+        },
+        {
+          "key": "status",
+          "label": "Status",
+          "type": "select",
+          "options": "status",
+          "group": "Roleplay",
+          "width": 150
+        },
+        {
+          "key": "expansion_points",
+          "label": "Expansion Points",
+          "type": "number",
+          "group": "Roleplay",
+          "width": 126,
+          "none": "0"
+        }
+      ],
+      "sort": {
+        "key": "gdp",
+        "asc": false
+      }
+    },
+    {
+      "key": "cities",
+      "title": "Cities",
+      "columns": [
+        {
+          "key": "name",
+          "label": "City",
+          "type": "text",
+          "group": "City",
+          "width": 200,
+          "picture": "photo",
+          "go": "city"
+        },
+        {
+          "key": "nation",
+          "label": "Nation",
+          "type": "link",
+          "sheet": "nations",
+          "group": "City",
+          "width": 190
+        },
+        {
+          "key": "alpha3",
+          "label": "Alpha-3",
+          "type": "text",
+          "group": "City",
+          "width": 76
+        },
+        {
+          "key": "population",
+          "label": "Population",
+          "type": "number",
+          "group": "Demographics",
+          "width": 124
+        },
+        {
+          "key": "gdp",
+          "label": "GRDP PPP",
+          "type": "money",
+          "group": "Economy",
+          "width": 172
+        },
+        {
+          "key": "gdp_pc",
+          "label": "Real GRDP P/C",
+          "type": "computed",
+          "compute": "perCapita",
+          "format": "money",
+          "group": "Economy",
+          "width": 122
+        },
+        {
+          "key": "native_script",
+          "label": "Native Script",
+          "type": "text",
+          "group": "Source",
+          "width": 150,
+          "none": "N/A"
+        },
+        {
+          "key": "stat_donor",
+          "label": "Stat Donor",
+          "type": "donor",
+          "group": "Source",
+          "width": 210
+        }
+      ],
+      "sort": {
+        "key": "gdp",
+        "asc": false
+      }
+    }
+  ]
+}
