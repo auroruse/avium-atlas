@@ -756,12 +756,12 @@ Bixby	Elvester	68,000	4,549,183,000	66,900	-	Inverness	ELV
 Calgaich	Elvester	70,000	3,842,599,000	54,894	-	Derry	ELV
 Kingsmouth	Elvester	21,000	1,564,769,000	74,513	-	Akureyri	ELV
 Shompolahti	Frederikka Islands	6,000	54,948,000	9,158	-	Campbell Bay	KAR
-Nongcheng	Jiang	9,760,000	984,444,009,000	100,865	农城	Taipei	JIA
+Qibao	Jiang	9,760,000	984,444,009,000	100,865	七宝	Taipei	JIA
 Nanxun	Jiang	8,077,000	444,307,378,000	55,009	南浔	Nanjing	JIA
 Hanyang	Furan	8,177,000	412,947,424,000	50,501	汉扬	Wuhan	FUR
 Zhuozhengyuan	Jiang	6,226,000	357,202,776,000	57,373	拙政园	Hangzhou-Shaoxing	JIA
-Dadun	Jiang	2,316,000	217,390,342,000	93,865	大敦	Taichung	JIA
-Gaoxiang	Jiang	2,299,000	215,714,007,000	93,829	高翔	Kaohsiung	JIA
+Xinchang	Jiang	2,316,000	217,390,342,000	93,865	新场	Taichung	JIA
+Shaxi	Jiang	2,299,000	215,714,007,000	93,829	沙溪	Kaohsiung	JIA
 Rongzhou	Furan	5,463,000	198,034,534,000	36,250	荣州	Chengdu	FUR
 Shizilin	Jiang	2,935,000	180,514,869,000	61,504	狮子林	Ningbo-Zhoushan	JIA
 Chang'an	Furan	5,212,000	174,543,560,000	33,489	长安	Xi'an	FUR
@@ -770,13 +770,13 @@ Yinlin	Furan	2,857,000	158,186,743,000	55,368	银临	Fuzhou	FUR
 Qingyang	Furan	3,195,000	152,378,284,000	47,693	倾阳	Changsha	FUR
 Hongzhou	Furan	3,617,000	140,654,080,000	38,887	鸿洲	Nanchang	FUR
 Wuzhen	Jiang	3,782,000	123,685,988,000	32,704	乌镇	Wenzhou	JIA
-Mengshan	Furan	2,175,000	97,316,079,000	44,743	梦山	Wuhu	FUR
-Anxing	Jiang	1,007,000	90,666,898,000	90,037	安兴	Tainan	JIA
+Zhuji	Jiang	2,175,000	97,316,079,000	44,743	诸暨	Wuhu	JIA
+Qiandeng	Jiang	1,007,000	90,666,898,000	90,037	千灯	Tainan	JIA
 Xinghua	Furan	2,502,000	89,230,522,000	35,664	兴华	Putian	FUR
 Yijia	Furan	1,599,000	83,224,249,000	52,048	宜家	Yichang	FUR
 Hesheng	Furan	2,689,000	67,430,994,000	25,077	河升	Lanzhou	FUR
 Changzhou	Furan	1,524,000	60,153,459,000	39,471	昶州	Zhangzhou	FUR
-Puyuan	Jiang	2,356,000	60,079,713,000	25,501	浦原	Taoyuan	JIA
+Yanguan	Jiang	2,356,000	60,079,713,000	25,501	盐官	Taoyuan	JIA
 Canglangting	Jiang	1,364,000	44,581,246,000	32,684	沧浪亭	Taizhou, ZJ	JIA
 Tongli	Jiang	1,214,000	34,950,735,000	28,790	同里	Jinhua	JIA
 Mianling	Furan	1,937,000	34,524,521,000	17,824	冕凌	Nanchong	FUR
@@ -800,7 +800,7 @@ Yuling	Furan	628,000	14,883,094,000	23,699	玉岭	Chenzhou	FUR
 Yalin	Furan	408,000	14,800,473,000	36,276	雅林	Yanan	FUR
 Ximen	Furan	516,000	14,110,691,000	27,346	西门	Mianyang	FUR
 Jingxi	Furan	610,000	13,176,813,000	21,601	靖夕	Jingzhou	FUR
-Cicheng	Jiang	466,000	12,634,448,000	27,113	茨城	Jingde	JIA
+Shengze	Jiang	466,000	12,634,448,000	27,113	盛泽	Jingde	JIA
 Anyi	Furan	356,000	11,964,274,000	33,608	安易	Tongling	FUR
 Yongguan	Furan	241,000	11,199,630,000	46,471	咏馆	Sanming	FUR
 Tangong	Furan	297,000	10,747,748,000	36,188	檀宫	Xiangtan	FUR
@@ -815,11 +815,11 @@ Lijiakou	Furan	212,000	5,457,665,000	25,744	李家口	Ruijin	FUR
 Danfeng	Furan	157,000	5,000,663,000	31,851	丹峰	Jingmen	FUR
 Bolao	Furan	116,000	4,766,656,000	41,092	波涝	Shaowu	FUR
 Xia'an	Furan	226,000	4,004,879,000	17,721	夏安	Linxia	FUR
-Bandaoguan	Jiang	94,000	3,821,581,000	40,655	半岛关	Fuding	JIA
+Fengjing	Jiang	94,000	3,821,581,000	40,655	枫泾	Fuding	JIA
 Huangdun	Furan	103,000	2,557,111,000	24,826	黄墩	Fenyi	FUR
 Yongkang	Furan	160,000	2,323,531,000	14,522	庸抗	Zhangjiajie	FUR
-Zhenlang	Jiang	56,000	1,865,352,000	33,310	镇浪	Miyakojima	JIA
-Yangkou	Furan	50,000	1,656,082,000	33,122	阳口	Ishigaki	FUR
+Lili	Jiang	56,000	1,865,352,000	33,310	黎里	Miyakojima	JIA
+Xinshi	Jiang	50,000	1,656,082,000	33,122	新市	Ishigaki	JIA
 Yueyang	Furan	12,000	260,000,000	21,667	跃阳	Lanyue	FUR
 Svyatogorsk	Giathka	5,406,000	68,423,463,000	12,657	-	Mashhad	GIA
 Milovsk	Giathka	1,268,000	62,936,575,000	49,635		Shymkent	GIA
@@ -994,7 +994,7 @@ Xingzhou	Guandong	770,000	15,739,164,000	20,440	兴州	Xingtai	GUA
 Jingshui	Guandong	756,000	15,438,255,000	20,421	静水	Hengshui	GUA
 Yongping	Guandong	698,000	15,406,159,000	22,072	永平	Yuncheng	GUA
 Tushan	Guandong	727,000	14,922,565,000	20,526	秃山	Jiaozuo	GUA
-Huakai	Jiang	451,000	13,671,253,000	30,313	花开	Heze	JIA
+Zhenze	Jiang	451,000	13,671,253,000	30,313	震泽	Heze	JIA
 Deqiang	Guandong	444,000	13,447,930,000	30,288	德强	Dezhou	GUA
 Riluo	Guandong	442,000	13,384,564,000	30,282	日落	Rizhao	GUA
 Cangyuan	Guandong	640,000	12,960,775,000	20,251	苍原	Cangzhou	GUA

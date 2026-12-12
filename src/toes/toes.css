@@ -172,6 +172,9 @@ body.toes-open #place-panel { display: none; }
 
 /* grid */
 .tz-wrap { flex: 1; overflow: auto; border-top: 1px solid var(--tz-line); outline: none; position: relative; }
+/* the sheet scrolls by trackpad and wheel; no scroll bars drawn over the rows */
+.tz-wrap { scrollbar-width: none; }
+.tz-wrap::-webkit-scrollbar { display: none; }
 .tz-grid { border-collapse: separate; border-spacing: 0; table-layout: fixed; font-size: 13px; }
 .tz-grid td.tz-r, .tz-grid td.tz-comp, .tz-input.tz-r { font-variant-numeric: tabular-nums; }
 .tz-edit .tz-grid { user-select: none; -webkit-user-select: none; }
@@ -200,28 +203,14 @@ body.toes-open #place-panel { display: none; }
 .tz-grp th { top: 0; height: 26px; color: var(--tz-ink3); font-size: 11px; border-bottom: none; }
 .tz-head th { top: 26px; height: 34px; cursor: pointer; }
 .tz-head th:hover { color: #fff; }
-.tz-head th.tz-r { text-align: right; }
-.tz-head th.tz-comp { color: var(--tz-ink3); }
+.tz-edit .tz-head th.tz-comp { color: var(--tz-ink3); }
 .tz-head th.tz-cs { background: #24405f; color: #fff; }
 .tz-hl { pointer-events: none; }
 .tz-car { margin-left: 5px; color: #fff; flex: none; }
+.tz-hl { position: relative; }
+.tz-hl > .tz-car { position: absolute; top: 50%; left: 100%; margin: 0 0 0 4px; transform: translateY(-50%); }
+/* every header label sits at the left, whatever its column's alignment, so the caret always has room after it */
 .tz-car.tz-left { transform: rotate(90deg); margin: 0 6px 0 0; }
-.tz-hm {
-  display: none;
-  position: absolute;
-  right: 6px;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 20px;
-  height: 20px;
-  border: none;
-  border-radius: 5px;
-  background: rgba(255, 255, 255, 0.12);
-  color: #fff;
-  padding: 0;
-  cursor: pointer;
-}
-.tz-edit .tz-head th:hover .tz-hm { display: grid; place-items: center; }
 .tz-cr { position: absolute; top: 0; right: -3px; bottom: 0; width: 7px; cursor: col-resize; z-index: 2; }
 .tz-root:not(.tz-edit) .tz-cr { display: none; }
 
@@ -251,7 +240,9 @@ td.tz-name { font-weight: 500; }
 td.tz-pic::before {
   content: '';
   position: absolute;
-  inset: 1px 0 1px 30%;
+  /* the same width in every column, so a wide column does not blow the picture up */
+  inset: 1px 0 1px auto;
+  width: min(70%, 140px);
   background: var(--pic) center / cover;
   opacity: 0.8;
   -webkit-mask-image: linear-gradient(to left, #000 0%, rgba(0, 0, 0, 0.55) 45%, transparent 100%);
@@ -267,7 +258,8 @@ td.tz-name .tz-v { position: relative; text-shadow: 0 1px 4px rgba(0, 0, 0, 0.8)
 .tz-gend { border-right: 1px solid rgba(255, 255, 255, 0.22) !important; }
 td.tz-r { text-align: right; }
 td.tz-c { text-align: center; }
-td.tz-comp { color: var(--tz-ink3); }
+/* calculated columns are greyed only while editing, where they cannot be typed into */
+.tz-edit td.tz-comp { color: var(--tz-ink3); }
 td.tz-b { font-weight: 700; color: #fff; }
 /* a dependency's row: lighter and greyer than a nation's, so the two part at a glance */
 td.tz-m { font-weight: 400; color: #8f959b; }
@@ -311,7 +303,9 @@ td.tz-a { outline: 2px solid var(--tz-accent); outline-offset: -2px; }
 .tz-edit td:hover .tz-jump { display: inline-block; }
 .tz-flg { display: inline-block; width: 22px; height: 15px; margin-right: 8px; vertical-align: -3px; border-radius: 2px; background: center / cover; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.12); }
 .tz-sub { margin-left: 6px; color: var(--tz-ink3); font-size: 11.5px; font-weight: 500; }
-.tz-opt { display: inline-flex; align-items: center; gap: 6px; color: var(--c); font-weight: 500; }
+/* inline, so the option's text sits on the same baseline as every other cell */
+.tz-opt { color: var(--c); font-weight: 500; }
+.tz-opt .tz-pi { margin-right: 6px; vertical-align: -3px; }
 .tz-pi { flex: none; }
 td.tz-dd > .tz-car { display: none; color: var(--tz-ink3); }
 .tz-edit td.tz-dd:hover > .tz-car { display: inline-block; }

@@ -18,6 +18,7 @@ import { writeExports } from './scripts/toes.mjs'
 const SAVEABLE = new Set([
   'places.json', 'labels.json', 'stations.json',
   'toes/nations.tsv', 'toes/cities.tsv', 'toes/nations.format.json', 'toes/cities.format.json',
+  'toes/universities.tsv', 'toes/universities.format.json',
 ])
 
 function placerSave(): Plugin {

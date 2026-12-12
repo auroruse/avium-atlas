@@ -756,12 +756,12 @@ id	name	nation	native_script	alpha3	population	gdp	stat_donor
 755	Calgaich	31	-	ELV	70000	3842599000	Derry
 756	Kingsmouth	31	-	ELV	21000	1564769000	Akureyri
 757	Shompolahti	43	-	KAR	6000	54948000	Campbell Bay
-758	Nongcheng	78	农城	JIA	9760000	984444009000	Taipei
+758	Qibao	78	七宝	JIA	9760000	984444009000	Taipei
 759	Nanxun	78	南浔	JIA	8077000	444307378000	Nanjing
 760	Hanyang	36	汉扬	FUR	8177000	412947424000	Wuhan
 761	Zhuozhengyuan	78	拙政园	JIA	6226000	357202776000	Hangzhou-Shaoxing
-762	Dadun	78	大敦	JIA	2316000	217390342000	Taichung
-763	Gaoxiang	78	高翔	JIA	2299000	215714007000	Kaohsiung
+762	Xinchang	78	新场	JIA	2316000	217390342000	Taichung
+763	Shaxi	78	沙溪	JIA	2299000	215714007000	Kaohsiung
 764	Rongzhou	36	荣州	FUR	5463000	198034534000	Chengdu
 765	Shizilin	78	狮子林	JIA	2935000	180514869000	Ningbo-Zhoushan
 766	Chang'an	36	长安	FUR	5212000	174543560000	Xi'an
@@ -770,13 +770,13 @@ id	name	nation	native_script	alpha3	population	gdp	stat_donor
 769	Qingyang	36	倾阳	FUR	3195000	152378284000	Changsha
 770	Hongzhou	36	鸿洲	FUR	3617000	140654080000	Nanchang
 771	Wuzhen	78	乌镇	JIA	3782000	123685988000	Wenzhou
-772	Mengshan	36	梦山	FUR	2175000	97316079000	Wuhu
-773	Anxing	78	安兴	JIA	1007000	90666898000	Tainan
+772	Zhuji	78	诸暨	JIA	2175000	97316079000	Wuhu
+773	Qiandeng	78	千灯	JIA	1007000	90666898000	Tainan
 774	Xinghua	36	兴华	FUR	2502000	89230522000	Putian
 775	Yijia	36	宜家	FUR	1599000	83224249000	Yichang
 776	Hesheng	36	河升	FUR	2689000	67430994000	Lanzhou
 777	Changzhou	36	昶州	FUR	1524000	60153459000	Zhangzhou
-778	Puyuan	78	浦原	JIA	2356000	60079713000	Taoyuan
+778	Yanguan	78	盐官	JIA	2356000	60079713000	Taoyuan
 779	Canglangting	78	沧浪亭	JIA	1364000	44581246000	Taizhou, ZJ
 780	Tongli	78	同里	JIA	1214000	34950735000	Jinhua
 781	Mianling	36	冕凌	FUR	1937000	34524521000	Nanchong
@@ -800,7 +800,7 @@ id	name	nation	native_script	alpha3	population	gdp	stat_donor
 799	Yalin	36	雅林	FUR	408000	14800473000	Yanan
 800	Ximen	36	西门	FUR	516000	14110691000	Mianyang
 801	Jingxi	36	靖夕	FUR	610000	13176813000	Jingzhou
-802	Cicheng	78	茨城	JIA	466000	12634448000	Jingde
+802	Shengze	78	盛泽	JIA	466000	12634448000	Jingde
 803	Anyi	36	安易	FUR	356000	11964274000	Tongling
 804	Yongguan	36	咏馆	FUR	241000	11199630000	Sanming
 805	Tangong	36	檀宫	FUR	297000	10747748000	Xiangtan
@@ -815,11 +815,11 @@ id	name	nation	native_script	alpha3	population	gdp	stat_donor
 814	Danfeng	36	丹峰	FUR	157000	5000663000	Jingmen
 815	Bolao	36	波涝	FUR	116000	4766656000	Shaowu
 816	Xia'an	36	夏安	FUR	226000	4004879000	Linxia
-817	Bandaoguan	78	半岛关	JIA	94000	3821581000	Fuding
+817	Fengjing	78	枫泾	JIA	94000	3821581000	Fuding
 818	Huangdun	36	黄墩	FUR	103000	2557111000	Fenyi
 819	Yongkang	36	庸抗	FUR	160000	2323531000	Zhangjiajie
-820	Zhenlang	78	镇浪	JIA	56000	1865352000	Miyakojima
-821	Yangkou	36	阳口	FUR	50000	1656082000	Ishigaki
+820	Lili	78	黎里	JIA	56000	1865352000	Miyakojima
+821	Xinshi	78	新市	JIA	50000	1656082000	Ishigaki
 823	Yueyang	36	跃阳	FUR	12000	260000000	Lanyue
 825	Svyatogorsk	38	-	GIA	5406000	68423463000	Mashhad
 826	Milovsk	38		GIA	1268000	62936575000	Shymkent
@@ -994,7 +994,7 @@ id	name	nation	native_script	alpha3	population	gdp	stat_donor
 995	Jingshui	39	静水	GUA	756000	15438255000	Hengshui
 996	Yongping	39	永平	GUA	698000	15406159000	Yuncheng
 997	Tushan	39	秃山	GUA	727000	14922565000	Jiaozuo
-998	Huakai	78	花开	JIA	451000	13671253000	Heze
+998	Zhenze	78	震泽	JIA	451000	13671253000	Heze
 999	Deqiang	39	德强	GUA	444000	13447930000	Dezhou
 1000	Riluo	39	日落	GUA	442000	13384564000	Rizhao
 1001	Cangyuan	39	苍原	GUA	640000	12960775000	Cangzhou

@@ -15,10 +15,14 @@ export interface Col {
   decimals?: number
   options?: string
   sheet?: string
-  compute?: 'urban' | 'cityCount' | 'perCapita' | 'hdi'
+  compute?: 'urban' | 'cityCount' | 'perCapita' | 'hdi' | 'hni'
   format?: 'number' | 'money' | 'percent'
   picture?: 'flag' | 'photo'
-  go?: 'nation' | 'city' | 'capital'
+  go?: 'nation' | 'city' | 'capital' | 'university'
+  // a link that also takes a name the other sheet lacks (a city not on the map), kept as typed
+  free?: boolean
+  // a number written without thousands separators (a year: 1882)
+  plain?: boolean
   align?: 'left' | 'right'
   // what an empty cell says to a viewer, in grey (native script: "N/A")
   none?: string
@@ -119,6 +123,36 @@ export function hdiOf(gdp: number, pop: number, life: number, literacy: number):
   return Math.cbrt(health * education * income)
 }
 
+// Humboldt Index: ten measures, each turned into a score held to 0..1,
+// weighted and summed to 0..100 (the user's formula, 12 Dec 2026). Log measures
+// score (ln x - ln min) / (ln max - ln min), counts that can be zero use 1 + x;
+// linear ones score x / max. Publications per faculty, budget per student and
+// faculty per student come from the stored columns. The maximums sit a little
+// above what Avium's best should reach, so the top lands around 75 to 85.
+type Measure = [value: (r: Row) => number, scale: 'log' | 'log1' | 'linear', min: number, max: number, weight: number]
+const HNI: Measure[] = [
+  [r => num(r.publications), 'log', 1, 5000, 15],
+  [r => num(r.publications) / num(r.faculty), 'linear', 0, 2, 15],
+  [r => num(r.academicians), 'log1', 1, 151, 15],
+  [r => num(r.doctorates), 'log1', 1, 601, 10],
+  [r => num(r.budget) / num(r.enrolment), 'log', 5000, 500000, 10],
+  [r => num(r.faculty) / num(r.enrolment), 'linear', 0, 0.2, 10],
+  [r => num(r.endowment), 'log', 1e7, 5e10, 10],
+  [r => num(r.library), 'log', 50000, 5000000, 5],
+  [r => num(r.patents), 'log1', 1, 101, 5],
+  [r => num(r.foreign), 'linear', 0, 25, 5],
+]
+export function hniOf(r: Row): number {
+  const clamp = (x: number) => Math.min(1, Math.max(0, x))
+  return HNI.reduce((t, [value, scale, min, max, weight]) => {
+    const x = value(r)
+    const score = scale === 'linear' ? x / max
+      : scale === 'log1' ? (Math.log(1 + x) - Math.log(min)) / (Math.log(max) - Math.log(min))
+      : (Math.log(x) - Math.log(min)) / (Math.log(max) - Math.log(min))
+    return t + weight * clamp(score)
+  }, 0)
+}
+
 // While dependencies are merged, a nation's row stands for its whole bloc, so
 // its cities are the cities of every member. Set by the sheet around a render.
 let mergeIds: Map<string, string[]> | null = null
@@ -127,6 +161,7 @@ export function setMergeIds(m: Map<string, string[]> | null) { mergeIds = m }
 export function computed(s: Sheet, c: Col, r: Row): number {
   if (c.compute === 'perCapita') return num(r.gdp) / num(r.population)
   if (c.compute === 'hdi') return hdiOf(num(r.gdp), num(r.population), num(r.life_expectancy), num(r.literacy))
+  if (c.compute === 'hni') return hniOf(r)
   const cities = sheet('cities').rows
   const ids = mergeIds?.get(r.id) ?? [r.id]
   if (c.compute === 'cityCount') return cities.filter(x => ids.includes(x.nation)).length
@@ -205,12 +240,13 @@ export function sortValue(s: Sheet, c: Col, r: Row): number | string {
 
 export function linkName(c: Col, id: string | undefined): string {
   if (!c.sheet || !id) return ''
-  return sheet(c.sheet).byId(id)?.name ?? ''
+  const t = sheet(c.sheet).byId(id)
+  return t ? t.name : c.free && !/^\d+$/.test(id) ? id : ''
 }
 
-export function formatNumber(v: number, type: string, dec: number): string {
+export function formatNumber(v: number, type: string, dec: number, plain = false): string {
   if (!isFinite(v)) return ''
-  const s = v.toLocaleString('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec })
+  const s = v.toLocaleString('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec, useGrouping: !plain })
   return type === 'money' ? '$' + s : type === 'percent' ? s + '%' : s
 }
 

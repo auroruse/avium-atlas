@@ -39,6 +39,7 @@ export function initToes(host: ToesHost) {
   const undo = new Map<string, Snap[]>(sheets.map(s => [s.key, []]))
   const redo = new Map<string, Snap[]>(sheets.map(s => [s.key, []]))
   let vis: Row[] = []
+  let placeOf = new Map<string, number>()
   let cols: Col[] = []
   let ranges: Range[] = []
   let act = { r: 0, c: 0 }
@@ -148,7 +149,7 @@ export function initToes(host: ToesHost) {
   // ---------- sheet list ----------
   function drawNav() {
     const html = sheets.map(s =>
-      `<button class="tz-sheet${s === cur ? ' on' : ''}" data-s="${s.key}"><span class="tz-ico">${s.key === 'cities' ? I.city : I.globe}</span>` +
+      `<button class="tz-sheet${s === cur ? ' on' : ''}" data-s="${s.key}"><span class="tz-ico">${s.key === 'cities' ? I.city : s.key === 'universities' ? I.university : I.globe}</span>` +
       `<span class="tz-lbl">${esc(s.title)}</span></button>`).join('')
     for (const n of navs) n.innerHTML = html
   }
@@ -201,7 +202,7 @@ export function initToes(host: ToesHost) {
       const v = num(r[c.key])
       // a value equal to the column's word for none (Expansion Points' 0) is grey too
       if (!isNaN(v) && c.none !== undefined && v === Number(c.none)) return `<span class="tz-none">${formatNumber(v, colType(cur, c), decimals(cur, c))}</span>`
-      if (!isNaN(v)) return formatNumber(v, colType(cur, c), decimals(cur, c))
+      if (!isNaN(v)) return formatNumber(v, colType(cur, c), decimals(cur, c), c.plain)
       // anything that is not a number ("CAPPED", "-") reads as the column's word for none
       return mode === 'view' && c.none ? `<span class="tz-none">${esc(c.none)}</span>` : esc(r[c.key])
     }
@@ -211,6 +212,8 @@ export function initToes(host: ToesHost) {
     }
     if (c.type === 'link') {
       const name = linkName(c, r[c.key])
+      // a name the other sheet lacks (a city not on the map): grey, and going nowhere
+      if (name && !sheet(c.sheet!).byId(r[c.key])) return `<span class="tz-none">${esc(name)}</span>`
       const f = c.sheet === 'nations' ? flagOf(r[c.key]) : undefined
       return (f ? `<span class="tz-flg" style="background-image:url('${f}')"></span>` : '') + `<a class="tz-go" data-go="link">${esc(name)}</a>${I.jump}`
     }
@@ -218,6 +221,7 @@ export function initToes(host: ToesHost) {
       const m = /^(.*), ([A-Z]{2,3})$/.exec(r[c.key] ?? '')
       return m && mode === 'view' ? `${esc(m[1])}<span class="tz-sub">${esc(m[2])}</span>` : esc(r[c.key])
     }
+    if (c.go === 'university' && !sheet('cities').byId(r.city)) return esc(r[c.key])
     if (c.go) return `<a class="tz-go" data-go="${c.go}">${esc(r[c.key])}</a>${I.jump}`
     // the sheet's way of writing "none" reads as empty to a viewer, or as the
     // column's own word for it in grey
@@ -231,11 +235,6 @@ export function initToes(host: ToesHost) {
     let rows = cur.rows.slice()
     if (merging()) { const m = mergedNations(); rows = m.rows.slice(); setMergeIds(m.ids) } else setMergeIds(null)
     const pin = pins.get(cur.key)!
-    if (v.q) {
-      const q = fold(v.q)
-      const textCols = cur.def.columns.filter(c => !isNumeric(cur, c) && c.type !== 'computed')
-      rows = rows.filter(r => pin.has(r.id) || textCols.some(c => fold(String(sortValue(cur, c, r))).includes(q)))
-    }
     if (v.sortKey) {
       const c = cur.def.columns.find(x => x.key === v.sortKey)
       if (c) rows.sort((a, b) => {
@@ -251,6 +250,14 @@ export function initToes(host: ToesHost) {
         rows.splice(rows.indexOf(r), 1)
         rows.splice(rows.indexOf(b) + 1, 0, r)
       }
+    }
+    // the gutter number is the row's place in the whole sheet, so a search
+    // shows where a row ranks rather than where it falls among the matches
+    placeOf = new Map(rows.map((r, i) => [r.id, i + 1]))
+    if (v.q) {
+      const q = fold(v.q)
+      const textCols = cur.def.columns.filter(c => !isNumeric(cur, c) && c.type !== 'computed')
+      rows = rows.filter(r => pin.has(r.id) || textCols.some(c => fold(String(sortValue(cur, c, r))).includes(q)))
     }
     return rows
   }
@@ -293,9 +300,11 @@ export function initToes(host: ToesHost) {
     }
     h += `</tr><tr class="tz-head"><th class="tz-gut"></th>`
     cols.forEach((c, i) => {
+      // the sort caret hangs outside the label (after it, or before a right-aligned
+      // one), so sorting never moves the label off its column's edge
       const sorted = v.sortKey === c.key ? (v.asc ? I.caretUp : I.caretDown) : ''
       h += `<th data-c="${i}" class="tz-${alignOf(c)}${i === 0 ? ' tz-name' : ''}${groupEnd(i) ? ' tz-gend' : ''}${c.type === 'computed' ? ' tz-comp' : ''}">` +
-        `<span class="tz-hl">${esc(c.label)}</span>${sorted}<button class="tz-hm" tabindex="-1" title="Sort">${I.sort}</button><span class="tz-cr"></span></th>`
+        `<span class="tz-hl">${esc(c.label)}${sorted}</span><span class="tz-cr"></span></th>`
     })
     h += `</tr></thead>`
     // where each row starts, so the body can be drawn a window at a time
@@ -328,7 +337,7 @@ export function initToes(host: ToesHost) {
   }
   function rowHtml(r: Row, ri: number): string {
     const ht = cur.fmt.heights?.[r.id]
-    let h = `<tr data-r="${ri}"${ht ? ` style="height:${ht}px"` : ''}><td class="tz-gut">${ri + 1}<span class="tz-rr"></span></td>`
+    let h = `<tr data-r="${ri}"${ht ? ` style="height:${ht}px"` : ''}><td class="tz-gut">${placeOf.get(r.id) ?? ri + 1}<span class="tz-rr"></span></td>`
     cols.forEach((c, ci) => {
       const st = styleOf(r, c)
       const a = st.a ?? alignOf(c)
@@ -336,7 +345,8 @@ export function initToes(host: ToesHost) {
       let pic = ''
       if (ci === 0) {
         cls += ' tz-name'
-        const url = c.picture === 'flag' ? flagOf(r.id) : c.picture === 'photo' ? photoOf(r.name) : undefined
+        // a nation's own flag, or on a sheet of things in nations (universities) the flag of the row's nation
+        const url = c.picture === 'flag' ? flagOf('nation' in r ? r.nation : r.id) : c.picture === 'photo' ? photoOf(r.name) : undefined
         if (url) { cls += ' tz-pic'; pic = ` style="--pic:url('${url}')"` }
       }
       h += `<td class="${cls}"${pic}><span class="tz-v">${display(c, r)}</span>${c.type === 'select' ? I.caretDown : ''}</td>`
@@ -424,7 +434,7 @@ export function initToes(host: ToesHost) {
     const v = view()
     const stat = cur.def.columns.find(c => c.key === v.sortKey && (isNumeric(cur, c) || c.type === 'computed')) ?? cur.def.columns.find(c => c.key === 'population')
     list.innerHTML = vis.slice(0, listShown).map(r => {
-      const url = cur.key === 'nations' ? flagOf(r.id) : photoOf(r.name)
+      const url = cur.key === 'nations' ? flagOf(r.id) : cur.key === 'universities' ? flagOf(r.nation) : photoOf(r.name)
       const sub = cur.key === 'nations' ? r.official : linkName(cur.def.columns.find(c => c.key === 'nation')!, r.nation)
       return `<li data-id="${r.id}"${url ? ` class="tz-pic" style="--pic:url('${url}')"` : ''}><span class="tz-ln"><b>${esc(r.name)}</b><span>${esc(sub)}</span></span>` +
         `<span class="tz-ls">${stat ? display(stat, r) : ''}</span></li>`
@@ -434,7 +444,7 @@ export function initToes(host: ToesHost) {
     const li = (e.target as HTMLElement).closest('li') as HTMLElement | null
     if (!li) return
     const r = cur.byId(li.dataset.id!)
-    if (r) go(cur.key === 'nations' ? 'nation' : 'city', r, cur.def.columns[0])
+    if (r) go(cur.key === 'nations' ? 'nation' : cur.key === 'universities' ? 'university' : 'city', r, cur.def.columns[0])
   })
 
   // ---------- selection ----------
@@ -534,9 +544,13 @@ export function initToes(host: ToesHost) {
     }
     if (c.type === 'select' && v !== '' && !OPTIONS[c.options!]?.some(o => o.value === v)) return false
     if (c.type === 'link' && v !== '') {
-      const target = sheet(c.sheet!).rows.find(x => x.id === v || fold(x.name) === fold(v))
-      if (!target) return false
-      v = target.id
+      const hits = sheet(c.sheet!).rows.filter(x => x.id === v || fold(x.name) === fold(v))
+      // two cities of one name: the one in this row's nation
+      const own = c.sheet === 'cities' && r.nation ? hits.find(x => x.nation === r.nation) : undefined
+      // a free link takes a city of that name only in the row's own nation; otherwise it keeps the name as typed
+      const target = c.free && c.sheet === 'cities' && r.nation ? own : own ?? hits[0]
+      if (target) v = target.id
+      else if (!c.free) return false
     }
     r[c.key] = v
     return true
@@ -631,6 +645,10 @@ export function initToes(host: ToesHost) {
         const f = c.sheet === 'nations' ? flagOf(x.id) : undefined
         return `<button data-v="${x.id}">${f ? `<span class="tz-flg" style="background-image:url('${f}')"></span>` : ''}${esc(x.name)}${x.id === r[c.key] ? `<span class="tz-ck">${I.check}</span>` : ''}</button>`
       }).join('')
+      // a free link offers what was typed, when no city of this nation has that name
+      const typed = inp.value.trim()
+      if (c.free && typed && !pool.some(x => fold(x.name) === fold(typed) && (!r.nation || x.nation === r.nation)))
+        box.innerHTML += `<button data-free="${esc(typed)}"><span class="tz-none">${esc(typed)}</span><span class="tz-sub">Not On Map</span></button>`
     }
     draw()
     placeMenu(td.getBoundingClientRect(), 240)
@@ -641,9 +659,9 @@ export function initToes(host: ToesHost) {
       if (e.key === 'Enter') (box.querySelector('button') as HTMLElement | null)?.click()
     })
     menu.onclick = e => {
-      const b = (e.target as HTMLElement).closest('[data-v]') as HTMLElement | null
+      const b = (e.target as HTMLElement).closest('[data-v], [data-free]') as HTMLElement | null
       if (!b) return
-      snapshot(); r[c.key] = b.dataset.v!; closeMenu(); changed(); wrap.focus()
+      snapshot(); r[c.key] = b.dataset.v ?? b.dataset.free!; closeMenu(); changed(); wrap.focus()
     }
   }
 
@@ -694,7 +712,7 @@ export function initToes(host: ToesHost) {
 
   document.addEventListener('mousedown', e => {
     if (e === opening) return
-    if (!menu.hidden && !menu.contains(e.target as Node) && !(e.target as HTMLElement).closest('.tz-hm, .tz-sortbtn')) closeMenu()
+    if (!menu.hidden && !menu.contains(e.target as Node) && !(e.target as HTMLElement).closest('.tz-sortbtn')) closeMenu()
   })
 
   // ---------- toolbar ----------
@@ -815,7 +833,14 @@ export function initToes(host: ToesHost) {
     else if (kind === 'nation') host.goNation(r.name)
     else if (kind === 'capital') host.goCity(r.capital, r.name)
     else if (kind === 'link' && c.sheet === 'nations') host.goNation(linkName(c, r[c.key]))
+    else if (kind === 'link' && c.sheet === 'cities') goCityOf(r[c.key])
+    // a university goes to the city it stands in
+    else if (kind === 'university') goCityOf(r.city)
     back.hidden = false
+  }
+  function goCityOf(cityId: string | undefined) {
+    const city = cityId ? sheet('cities').byId(cityId) : undefined
+    if (city) host.goCity(city.name, sheet('nations').byId(city.nation)?.name ?? '')
   }
   back.addEventListener('click', () => transition('half', () => { back.hidden = true; host.reopen() }))
 
@@ -853,7 +878,6 @@ export function initToes(host: ToesHost) {
     const th = t.closest('.tz-head th[data-c]') as HTMLElement | null
     if (th) {
       const ci = Number(th.dataset.c)
-      if (t.closest('.tz-hm')) { e.preventDefault(); return cycleSort(ci) }
       if (t.closest('.tz-cr')) { if (mode === 'edit') { e.preventDefault(); drag = { kind: 'sizeCol', start: ci, startX: e.clientX, key: cols[ci].key, base: cur.width(cols[ci]) } } return }
       if (mode !== 'edit') return cycleSort(ci)
       e.preventDefault()
@@ -1019,7 +1043,10 @@ export function initToes(host: ToesHost) {
     const arrows: Record<string, [number, number]> = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] }
     if (arrows[e.key]) { e.preventDefault(); return move(...arrows[e.key], e.shiftKey) }
     if (e.key === 'Tab') { e.preventDefault(); return move(0, e.shiftKey ? -1 : 1) }
-    if (e.key === 'Enter' || e.key === 'F2') { e.preventDefault(); return startEdit() }
+    // Enter adds a row below the selection and starts on its name (user, 12 Dec 2026);
+    // F2, a double-click or typing edit the cell itself
+    if (e.key === 'Enter') { e.preventDefault(); return addRow() }
+    if (e.key === 'F2') { e.preventDefault(); return startEdit() }
     if (e.key === 'Escape') { ranges = []; return paintSel() }
     if (e.key === 'Backspace' || e.key === 'Delete') {
       e.preventDefault()
@@ -1048,19 +1075,53 @@ export function initToes(host: ToesHost) {
     const text = e.clipboardData?.getData('text/plain')
     if (!text) return
     e.preventDefault()
-    const grid = text.replace(/\r/g, '').replace(/\n$/, '').split('\n').map(l => l.split('\t'))
-    snapshot()
-    let bad = 0
+    let grid = text.replace(/\r/g, '').replace(/\n+$/, '').split('\n').map(l => l.split('\t'))
     const top = norm(ranges[ranges.length - 1])
-    grid.forEach((line, i) => line.forEach((val, j) => {
-      const row = vis[top.r0 + i], col = cols[top.c0 + j]
-      if (!row || !col) return
-      if (!setValue(row, col, val)) bad++
-    }))
-    act = { r: top.r0, c: top.c0 }
-    ranges = [{ r0: top.r0, c0: top.c0, r1: Math.min(vis.length - 1, top.r0 + grid.length - 1), c1: Math.min(cols.length - 1, top.c0 + grid[0].length - 1) }]
+    // A first line naming the sheet's columns is a header: each pasted column then
+    // goes to the column of its name, wherever it sits, and one the sheet does not
+    // have (Rank, Alpha-3) is dropped. Without one, columns land in order from the
+    // selected cell.
+    const key = (t: string) => fold(t).replace(/[^a-z0-9]/g, '')
+    const byLabel = new Map(cur.def.columns.flatMap(c => [[key(c.label), c], [key(c.key), c]] as [string, Col][]))
+    const named = grid[0].filter(t => t.trim() !== '')
+    const header = named.length >= 2 && named.filter(t => byLabel.has(key(t))).length * 2 >= named.length
+    let target: (Col | undefined)[]
+    if (header) { target = grid[0].map(t => byLabel.get(key(t))); grid = grid.slice(1) }
+    else target = grid[0].map((_, j) => cols[top.c0 + j])
+    if (!grid.length) return
+    snapshot()
+    // a link to cities is read after the row's nation, so a shared name finds the right city
+    const order = target.map((c, j) => j).sort((a, b) => Number(target[a]?.sheet === 'cities') - Number(target[b]?.sheet === 'cities'))
+    let bad = 0, made = 0
+    let prev = vis[top.r0 - 1] ?? vis[vis.length - 1]
+    const rows: Row[] = []
+    grid.forEach((line, i) => {
+      let row = vis[top.r0 + i]
+      if (!row) {
+        // past the last row: a new row, kept in paste order under the one before it
+        row = Object.fromEntries(cur.head.map(h => [h, ''])) as Row
+        row.id = cur.nextId()
+        cur.rows.splice(prev ? cur.rows.indexOf(prev) + 1 : cur.rows.length, 0, row)
+        if (prev) pins.get(cur.key)!.set(row.id, prev.id)
+        made++
+      }
+      rows.push(row); prev = row
+      for (const j of order) {
+        const col = target[j], val = line[j] ?? ''
+        // calculated columns work themselves out: whatever was pasted there is dropped
+        if (!col || col.type === 'computed') continue
+        if (!setValue(row, col, val)) bad++
+      }
+    })
     changed()
-    if (bad) toast(`${bad} Skipped`)
+    const r0 = vis.indexOf(rows[0]), r1 = vis.indexOf(rows[rows.length - 1])
+    const cis = target.map(c => (c ? cols.indexOf(c) : -1)).filter(i => i >= 0)
+    if (r0 >= 0 && r1 >= 0 && cis.length) {
+      act = { r: r0, c: Math.min(...cis) }
+      ranges = [{ r0, c0: Math.min(...cis), r1, c1: Math.max(...cis) }]
+      paintSel()
+    }
+    if (made || bad) toast([made ? `${made} Rows Added` : '', bad ? `${bad} Skipped` : ''].filter(Boolean).join(' · '))
   })
 
   // ---------- open, close, save ----------

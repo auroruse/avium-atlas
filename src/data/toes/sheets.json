@@ -58,6 +58,58 @@
         "color": "#c0394f",
         "icon": "penguin"
       }
+    ],
+    "institution": [
+      {
+        "value": "General",
+        "color": "#0a84ff",
+        "icon": "book"
+      },
+      {
+        "value": "Technical",
+        "color": "#ff9f0a",
+        "icon": "gear"
+      },
+      {
+        "value": "Medical",
+        "color": "#ff453a",
+        "icon": "cross"
+      },
+      {
+        "value": "Commercial",
+        "color": "#ffd60a",
+        "icon": "coins"
+      },
+      {
+        "value": "Agricultural",
+        "color": "#30d158",
+        "icon": "wheat"
+      },
+      {
+        "value": "Teaching",
+        "color": "#64d2ff",
+        "icon": "board"
+      },
+      {
+        "value": "Military",
+        "color": "#a2845e",
+        "icon": "swords"
+      },
+      {
+        "value": "Arts",
+        "color": "#ff375f",
+        "icon": "palette"
+      },
+      {
+        "value": "Seminary",
+        "color": "#bf5af2",
+        "icon": "candle"
+      },
+      {
+        "value": "Maritime",
+        "color": "#5e5ce6",
+        "icon": "anchor"
+      }
     ]
   },
   "sheets": [
@@ -262,6 +314,139 @@
       ],
       "sort": {
         "key": "gdp",
+        "asc": false
+      }
+    },
+    {
+      "key": "universities",
+      "title": "Universities",
+      "columns": [
+        {
+          "key": "name",
+          "label": "University",
+          "type": "text",
+          "group": "University",
+          "width": 300,
+          "go": "university",
+          "picture": "flag"
+        },
+        {
+          "key": "city",
+          "label": "City",
+          "type": "link",
+          "group": "University",
+          "width": 150,
+          "sheet": "cities",
+          "free": true
+        },
+        {
+          "key": "nation",
+          "label": "Nation",
+          "type": "link",
+          "group": "University",
+          "width": 150,
+          "sheet": "nations"
+        },
+        {
+          "key": "hni",
+          "label": "Humboldt Index",
+          "type": "computed",
+          "group": "Ranking",
+          "width": 132,
+          "compute": "hni",
+          "format": "number",
+          "decimals": 1
+        },
+        {
+          "key": "type",
+          "label": "Type",
+          "type": "select",
+          "group": "Institution",
+          "width": 132,
+          "options": "institution"
+        },
+        {
+          "key": "founded",
+          "label": "Founded",
+          "type": "number",
+          "group": "Institution",
+          "width": 84,
+          "plain": true
+        },
+        {
+          "key": "enrolment",
+          "label": "Enrolment",
+          "type": "number",
+          "group": "Institution",
+          "width": 104
+        },
+        {
+          "key": "faculty",
+          "label": "Faculty",
+          "type": "number",
+          "group": "Institution",
+          "width": 88
+        },
+        {
+          "key": "foreign",
+          "label": "Foreign Students %",
+          "type": "percent",
+          "group": "Institution",
+          "width": 146,
+          "decimals": 1
+        },
+        {
+          "key": "endowment",
+          "label": "Endowment ($)",
+          "type": "money",
+          "group": "Finance",
+          "width": 168
+        },
+        {
+          "key": "budget",
+          "label": "Annual Budget ($)",
+          "type": "money",
+          "group": "Finance",
+          "width": 168
+        },
+        {
+          "key": "publications",
+          "label": "Publications",
+          "type": "number",
+          "group": "Research",
+          "width": 108
+        },
+        {
+          "key": "doctorates",
+          "label": "Doctorates",
+          "type": "number",
+          "group": "Research",
+          "width": 96
+        },
+        {
+          "key": "patents",
+          "label": "Patents Licensed",
+          "type": "number",
+          "group": "Research",
+          "width": 132
+        },
+        {
+          "key": "academicians",
+          "label": "Academicians",
+          "type": "number",
+          "group": "Research",
+          "width": 112
+        },
+        {
+          "key": "library",
+          "label": "Library Volumes",
+          "type": "number",
+          "group": "Research",
+          "width": 128
+        }
+      ],
+      "sort": {
+        "key": "hni",
         "asc": false
       }
     }
