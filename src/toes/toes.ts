@@ -786,7 +786,7 @@ export function initToes(host: ToesHost) {
     if (at && at.c >= 0 && mode === 'edit') { act = { r: at.r, c: at.c }; startEdit() }
   })
 
-  let drag: null | { kind: 'cells' | 'rows' | 'cols' | 'moveRows' | 'moveCols' | 'sizeCol' | 'sizeRow'; start: number; startX?: number; startY?: number; key?: string; base?: number; over?: number } = null
+  let drag: null | { kind: 'cells' | 'rows' | 'cols' | 'moveRows' | 'moveCols' | 'sizeCol' | 'sizeRow' | 'head'; start: number; startX?: number; startY?: number; key?: string; base?: number; over?: number; wasSel?: boolean } = null
 
   table.addEventListener('mousedown', e => {
     const t = e.target as HTMLElement
@@ -802,7 +802,9 @@ export function initToes(host: ToesHost) {
       e.preventDefault()
       const full = (c0: number, c1: number): Range => ({ r0: 0, r1: Math.max(0, vis.length - 1), c0, c1 })
       const colSelected = ranges.some(g => { const n = norm(g); return n.r0 === 0 && n.r1 === vis.length - 1 && ci >= n.c0 && ci <= n.c1 })
-      if (colSelected && !e.shiftKey && !e.metaKey) { drag = { kind: 'moveCols', start: ci }; return }
+      // A plain click sorts, as in Preview (user, 12 Dec 2026); dragging from the header selects columns, or moves them
+      // when the column was already selected. Shift and Cmd still select at once.
+      if (!e.shiftKey && !e.metaKey) { drag = { kind: 'head', start: ci, startX: e.clientX, wasSel: colSelected }; return }
       if (e.shiftKey && ranges.length) { ranges[ranges.length - 1].c1 = ci; ranges[ranges.length - 1].r0 = 0; ranges[ranges.length - 1].r1 = vis.length - 1 }
       else if (e.metaKey) ranges.push(full(ci, ci))
       else ranges = [full(ci, ci)]
@@ -861,6 +863,12 @@ export function initToes(host: ToesHost) {
       for (const r of rows) { (cur.fmt.heights ??= {})[vis[r].id] = h; const tr = rowEl(r); if (tr) tr.style.height = h + 'px' }
       return
     }
+    if (drag.kind === 'head') {
+      if (Math.abs(e.clientX - drag.startX!) < 4) return
+      const ci = drag.start
+      if (drag.wasSel) drag = { kind: 'moveCols', start: ci }
+      else { ranges = [{ r0: 0, r1: Math.max(0, vis.length - 1), c0: ci, c1: ci }]; act = { r: 0, c: ci }; drag = { kind: 'cols', start: ci }; paintSel() }
+    }
     const el = document.elementFromPoint(e.clientX, e.clientY)
     if (drag.kind === 'cols' || drag.kind === 'moveCols') {
       const th = el?.closest('.tz-head th[data-c]') as HTMLElement | null
@@ -894,6 +902,7 @@ export function initToes(host: ToesHost) {
     const d = drag
     drag = null
     dropLine.hidden = true
+    if (d.kind === 'head') return cycleSort(d.start)
     if (d.kind === 'sizeCol' || d.kind === 'sizeRow') { snapshotAfter(); if (d.kind === 'sizeRow') render(); return }
     if (d.kind === 'moveRows' && d.over !== undefined) {
       const v = view()
