@@ -271,6 +271,24 @@ const FlatMarker = L.Marker.extend({ _updateZIndex() {} }) as unknown as new (
   options?: L.MarkerOptions
 ) => L.Marker
 
+// Edit mode: dots and names move only while a placer tab (City Placer or Label
+// Placer) is on. With neither on, the map is the plain one: nothing drags, the
+// panel is gone. `placerReady` is set once `tab` exists (updateCities runs
+// before it does).
+let placerReady = false
+const editing = () => DEV && placerReady && tab !== null
+function setDrag(m: L.Marker, on: boolean) {
+  if (on) m.dragging?.enable()
+  else m.dragging?.disable()
+}
+function syncDragging() {
+  if (!DEV || !placerReady) return
+  const on = tab !== null
+  for (const [, s] of shownCities) setDrag(s.marker, on)
+  for (const [, m] of labelMarkers) setDrag(m, on)
+  for (const [, m] of stationMarkers) setDrag(m, on)
+}
+
 // How much of the map the sidebar hides. Zero on a phone, where the sheet
 // covers the bottom instead and the map is free to use its own centre.
 function sidebarWidth(): number {
@@ -350,7 +368,7 @@ function tiledLayer(
   // copy it cached the first time and a retiled border only reaches the reader
   // on the zoom levels their cache happened to drop.
   const v = (tileVersions as Record<string, string>)[name]
-  return L.tileLayer(`tiles/${name}/{z}/{y}/{x}.${ext}` + (v ? `?v=${v}` : ''), {
+  return watchEntrance(L.tileLayer(`tiles/${name}/{z}/{y}/{x}.${ext}` + (v ? `?v=${v}` : ''), {
     maxNativeZoom: maxNative,
     zIndex,
     maxZoom: MAX_ZOOM,
@@ -362,12 +380,32 @@ function tiledLayer(
     // and fetches once it settles. keepBuffer is left at its default: 1 saves
     // memory and 3 cuts pop-in when panning, and neither is obviously right.
     updateWhenZooming: false,
-  })
+  }))
+}
+
+// The entrance opens on the map once every tile layer on it has its tiles in, and
+// its bar shows how many of them have arrived. Which layers are on depends on
+// the restored mode (Terrain and Satellite take the base off), so it watches
+// all of them rather than the base alone.
+function watchEntrance(layer: L.TileLayer): L.TileLayer {
+  if (!intro) return layer
+  const check = () => {
+    if (!intro) return
+    let all = 0, done = 0, busy = false
+    map.eachLayer(l => {
+      if (!(l instanceof L.GridLayer)) return
+      const tiles = Object.values((l as unknown as { _tiles: Record<string, { current: boolean; loaded?: number }> })._tiles ?? {})
+      for (const t of tiles) if (t.current) { all++; if (t.loaded) done++ }
+      if (l.isLoading()) busy = true
+    })
+    intro.progress(all ? done / all : 0)
+    if (!busy && all) intro.ready()
+  }
+  layer.on('tileload tileerror load', check)
+  return layer
 }
 
 const baseLayer = tiledLayer('base', 'tilePane').addTo(map)
-// the entrance opens on the map once its first tiles are in
-baseLayer.once('load', () => intro?.ready())
 
 // Where the world stops. The ocean tile and the page behind it are both dark, so
 // without this the map has no visible edge at all when zoomed out.
@@ -1012,7 +1050,7 @@ function makeLabelMarker(def: LabelDef, pos: [number, number]): L.Marker {
       iconAnchor: [0, 0],
     }),
     interactive: DEV || !!nation,
-    draggable: DEV,
+    draggable: editing(),
     // Under the city markers (.map-label's z-index): a city dot sitting on a name
     // is the smaller target and the more specific answer, so it wins the click
   })
@@ -1038,6 +1076,7 @@ function wireLabelEdit(def: LabelDef, m: L.Marker) {
   })
   // In the Label Placer a name on the map is picked by clicking it, where it is
   m.on('click', () => {
+    if (!tab) return
     if (tab !== 'labels') setTab('labels', false)
     selectLabel(def, false)
   })
@@ -1048,6 +1087,7 @@ function wireLabelEdit(def: LabelDef, m: L.Marker) {
   // Double-click hands the label to the placer's span field, for when a corner
   // drag is too coarse or the number has to match another label's
   L.DomEvent.on(el, 'dblclick', (e) => {
+    if (!tab) return
     L.DomEvent.stop(e) // or the map zooms out from under the label
     setSpanTarget(def)
     spanInput.focus()
@@ -2163,8 +2203,8 @@ function updateCities(panOnly = false) {
       // once is a thousand concurrent animations, which is the cost it was
       // meant to soften.
       const fade = !batched && isNewSet && !prevPlaced.has(p.c)
-      const marker = new FlatMarker(px(p.c.x!, p.c.y!), { icon: cityIcon(p, fade), draggable: DEV })
-      marker.on('click', () => (DEV ? devPickCity(p.c, false) : openCityPanel(p.c)))
+      const marker = new FlatMarker(px(p.c.x!, p.c.y!), { icon: cityIcon(p, fade), draggable: editing() })
+      marker.on('click', () => (DEV && tab ? devPickCity(p.c, false) : openCityPanel(p.c)))
       // The editor nudges a city by dragging its dot, the way a label is moved
       if (DEV) marker.on('dragend', () => {
         ;[p.c.x, p.c.y] = toPx(marker.getLatLng())
@@ -2957,7 +2997,8 @@ const stations = stationsData as Station[]
 let selectedStation: Station | null = null
 
 type PlacerTab = 'cities' | 'labels'
-let tab: PlacerTab = 'cities'
+// null: neither placer is on and the map is plain
+let tab: PlacerTab | null = null
 
 // The label the span field edits. Tracked apart from selectedLabel, which is
 // armed for a placement click and cleared the moment one lands — the size
@@ -3166,6 +3207,7 @@ function renderResults() {
   const q = norm(searchInput.value.trim())
   const top = resultsList.scrollTop
   resultsList.innerHTML = ''
+  syncDragging() // every pick and un-pick comes through here
   nationBtn.hidden = tab !== 'cities'
   kindsSeg.hidden = tab !== 'labels'
   addBtn.hidden = tab !== 'labels'
@@ -3189,7 +3231,7 @@ function renderResults() {
       ? pool.filter(c => matchRank(c, q) < MISS).sort((a, b) => matchRank(a, q) - matchRank(b, q) || b.population - a.population)
       : sortUnplacedFirst([...pool].sort((a, b) => b.population - a.population), c => c.x != null)
     for (const c of pool) row(c.x != null, c.name, placeNation ? c.irlParallel : c.nation, compactPop(c.population), c === selectedCity, () => selectCity(c))
-  } else {
+  } else if (tab === 'labels') {
     const want = (t: string) => labelKind === 'all' || labelKind === t || (labelKind === 'water' && (t === 'ocean' || t === 'sea'))
     for (const [t, title] of LABEL_GROUPS) {
       if (!want(t)) continue
@@ -4569,7 +4611,7 @@ function updateStations() {
 
     const m = new FlatMarker(px(station.x, station.y), {
       icon: stationIcon(station, hit.dir),
-      draggable: DEV,
+      draggable: editing(),
     }).addTo(stationLayer)
     if (DEV) {
       m.on('dragend', () => {
@@ -5047,11 +5089,12 @@ window.addEventListener('beforeunload', (e) => {
 
 const tabButtons = [...document.querySelectorAll<HTMLButtonElement>('.pp-tab[data-tab]')]
 
-function setTab(next: PlacerTab, focus = true) {
+function setTab(next: PlacerTab | null, focus = true) {
   tab = next
   for (const b of tabButtons) b.classList.toggle('is-on', b.dataset.tab === next)
   // Cities step back while the labels are being worked, and the other way round
   document.body.classList.toggle('placer-labels', DEV && next === 'labels')
+  document.body.classList.toggle('placer-off', DEV && next === null)
   selectedCity = null
   selectedLabel = null
   selectedStation = null
@@ -5063,19 +5106,24 @@ function setTab(next: PlacerTab, focus = true) {
   syncNationFilter()
   renderResults()
   updateCities()
-  if (focus) searchInput.focus()
+  if (focus && next) searchInput.focus()
 }
 
 for (const b of tabButtons) {
   b.addEventListener('click', () => {
-    if (toesApi?.isOpen()) transition('half', () => { showHalf('map'); setTab(b.dataset.tab as PlacerTab) })
-    else setTab(b.dataset.tab as PlacerTab)
+    // Clicking the tab that is on turns it off: that is how the editor gets back to the plain map
+    const next = b.dataset.tab === tab ? null : (b.dataset.tab as PlacerTab)
+    if (toesApi?.isOpen()) transition('half', () => { showHalf('map'); setTab(next) })
+    else setTab(next)
   })
 }
 
 // No focus on the initial call: the panel is hidden outside ?dev, and focusing
 // an input inside it would take the caret away from the page for everyone else
-if (DEV) setTab('cities', false)
+if (DEV) {
+  placerReady = true
+  setTab(null, false)
+}
 
 // The editor's rail folds to its icons
 document.getElementById('rail-collapse')!.addEventListener('click', () => {

@@ -126,6 +126,25 @@ body.toes-open #place-panel { display: none; }
 .tz-edit .tz-tools { display: flex; }
 .tz-sep { width: 1px; height: 20px; background: var(--tz-line2); margin: 0 4px; }
 
+/* Sum and average of the selected numbers, at the toolbar's right end */
+.tz-sum {
+  margin-left: auto;
+  display: flex;
+  align-items: baseline;
+  gap: 18px;
+  padding-left: 12px;
+  font-size: 12px;
+  color: var(--tz-ink3);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  animation: tz-sum-in 0.14s ease-out;
+}
+.tz-sum[hidden] { display: none; }
+.tz-sum span { display: flex; align-items: baseline; gap: 7px; }
+.tz-sum b { color: #fff; font-size: 13px; font-weight: 600; }
+@keyframes tz-sum-in { from { opacity: 0; transform: translateY(3px); } }
+@media (prefers-reduced-motion: reduce) { .tz-sum { animation: none; } }
+
 /* grid */
 .tz-wrap { flex: 1; overflow: auto; border-top: 1px solid var(--tz-line); outline: none; position: relative; }
 .tz-grid { border-collapse: separate; border-spacing: 0; table-layout: fixed; font-size: 13px; }

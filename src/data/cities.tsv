@@ -756,34 +756,34 @@ Bixby	Elvester	68,000	4,549,183,000	66,900	-	Inverness	ELV
 Calgaich	Elvester	70,000	3,842,599,000	54,894	-	Derry	ELV
 Kingsmouth	Elvester	21,000	1,564,769,000	74,513	-	Akureyri	ELV
 Shompolahti	Frederikka Islands	6,000	54,948,000	9,158	-	Campbell Bay	KAR
-Nongcheng	Furan	9,760,000	984,444,009,000	100,865	农城	Taipei	FUR
-Yuecheng	Furan	8,077,000	444,307,378,000	55,009	月城	Nanjing	FUR
+Nongcheng	Jiang	9,760,000	984,444,009,000	100,865	农城	Taipei	JIA
+Nanxun	Jiang	8,077,000	444,307,378,000	55,009	南浔	Nanjing	JIA
 Hanyang	Furan	8,177,000	412,947,424,000	50,501	汉扬	Wuhan	FUR
-Xianzhou	Furan	6,226,000	357,202,776,000	57,373	仙州	Hangzhou-Shaoxing	FUR
-Dadun	Furan	2,316,000	217,390,342,000	93,865	大敦	Taichung	FUR
-Gaoxiang	Furan	2,299,000	215,714,007,000	93,829	高翔	Kaohsiung	FUR
+Zhuozhengyuan	Jiang	6,226,000	357,202,776,000	57,373	拙政园	Hangzhou-Shaoxing	JIA
+Dadun	Jiang	2,316,000	217,390,342,000	93,865	大敦	Taichung	JIA
+Gaoxiang	Jiang	2,299,000	215,714,007,000	93,829	高翔	Kaohsiung	JIA
 Rongzhou	Furan	5,463,000	198,034,534,000	36,250	荣州	Chengdu	FUR
-Haiting	Furan	2,935,000	180,514,869,000	61,504	海亭	Ningbo-Zhoushan	FUR
+Shizilin	Jiang	2,935,000	180,514,869,000	61,504	狮子林	Ningbo-Zhoushan	JIA
 Chang'an	Furan	5,212,000	174,543,560,000	33,489	长安	Xi'an	FUR
 Jinkou	Furan	3,349,000	162,629,718,000	48,561	金口	Quanzhou	FUR
 Yinlin	Furan	2,857,000	158,186,743,000	55,368	银临	Fuzhou	FUR
 Qingyang	Furan	3,195,000	152,378,284,000	47,693	倾阳	Changsha	FUR
 Hongzhou	Furan	3,617,000	140,654,080,000	38,887	鸿洲	Nanchang	FUR
-Dongye	Furan	3,782,000	123,685,988,000	32,704	东野	Wenzhou	FUR
+Wuzhen	Jiang	3,782,000	123,685,988,000	32,704	乌镇	Wenzhou	JIA
 Mengshan	Furan	2,175,000	97,316,079,000	44,743	梦山	Wuhu	FUR
-Anxing	Furan	1,007,000	90,666,898,000	90,037	安兴	Tainan	FUR
+Anxing	Jiang	1,007,000	90,666,898,000	90,037	安兴	Tainan	JIA
 Xinghua	Furan	2,502,000	89,230,522,000	35,664	兴华	Putian	FUR
 Yijia	Furan	1,599,000	83,224,249,000	52,048	宜家	Yichang	FUR
 Hesheng	Furan	2,689,000	67,430,994,000	25,077	河升	Lanzhou	FUR
 Changzhou	Furan	1,524,000	60,153,459,000	39,471	昶州	Zhangzhou	FUR
-Puyuan	Furan	2,356,000	60,079,713,000	25,501	浦原	Taoyuan	FUR
-Bingang	Furan	1,364,000	44,581,246,000	32,684	滨港	Taizhou, ZJ	FUR
-Lujiang	Furan	1,214,000	34,950,735,000	28,790	鹿江	Jinhua	FUR
+Puyuan	Jiang	2,356,000	60,079,713,000	25,501	浦原	Taoyuan	JIA
+Canglangting	Jiang	1,364,000	44,581,246,000	32,684	沧浪亭	Taizhou, ZJ	JIA
+Tongli	Jiang	1,214,000	34,950,735,000	28,790	同里	Jinhua	JIA
 Mianling	Furan	1,937,000	34,524,521,000	17,824	冕凌	Nanchong	FUR
 Zhugezhen	Furan	1,003,000	33,593,482,000	33,493	诸葛镇	Zhuzhou	FUR
 Shengyang	Furan	924,000	31,859,374,000	34,480	胜阳	Xiangfan	FUR
 Shisheng	Furan	1,147,000	30,782,195,000	26,837	石绳	Shiyan	FUR
-Liwu	Furan	697,000	30,139,605,000	43,242	佾屋	Yiwu	FUR
+Jinxi	Jiang	697,000	30,139,605,000	43,242	锦溪	Yiwu	JIA
 Ganyun	Furan	1,504,000	27,920,875,000	18,564	甘昀	Ganzhou	FUR
 Yongchun	Furan	1,063,000	27,385,820,000	25,763	永春	Yichun, JX	FUR
 Chouzhou	Furan	900,000	24,733,447,000	27,482	綢州	Leiyang	FUR
@@ -794,13 +794,13 @@ Wuling	Furan	588,000	17,476,217,000	29,721	五陵	Changde	FUR
 Longyuan	Furan	386,000	16,744,547,000	43,380	龙源	Longyan	FUR
 Yunping	Furan	787,000	16,172,709,000	20,550	云平	Hengyang	FUR
 Yinde	Furan	356,000	15,476,597,000	43,474	隐㝵	Ningde	FUR
-Qingzhou	Furan	336,000	15,065,648,000	44,838	清州	Linhai	FUR
-Jiangling	Furan	334,000	14,972,418,000	44,828	江陵	Wenling	FUR
+Luzhi	Jiang	336,000	15,065,648,000	44,838	甪直	Linhai	JIA
+Mudu	Jiang	334,000	14,972,418,000	44,828	木渎	Wenling	JIA
 Yuling	Furan	628,000	14,883,094,000	23,699	玉岭	Chenzhou	FUR
 Yalin	Furan	408,000	14,800,473,000	36,276	雅林	Yanan	FUR
 Ximen	Furan	516,000	14,110,691,000	27,346	西门	Mianyang	FUR
 Jingxi	Furan	610,000	13,176,813,000	21,601	靖夕	Jingzhou	FUR
-Cicheng	Furan	466,000	12,634,448,000	27,113	茨城	Jingde	FUR
+Cicheng	Jiang	466,000	12,634,448,000	27,113	茨城	Jingde	JIA
 Anyi	Furan	356,000	11,964,274,000	33,608	安易	Tongling	FUR
 Yongguan	Furan	241,000	11,199,630,000	46,471	咏馆	Sanming	FUR
 Tangong	Furan	297,000	10,747,748,000	36,188	檀宫	Xiangtan	FUR
@@ -815,14 +815,12 @@ Lijiakou	Furan	212,000	5,457,665,000	25,744	李家口	Ruijin	FUR
 Danfeng	Furan	157,000	5,000,663,000	31,851	丹峰	Jingmen	FUR
 Bolao	Furan	116,000	4,766,656,000	41,092	波涝	Shaowu	FUR
 Xia'an	Furan	226,000	4,004,879,000	17,721	夏安	Linxia	FUR
-Bandaoguan	Furan	94,000	3,821,581,000	40,655	半岛关	Fuding	FUR
+Bandaoguan	Jiang	94,000	3,821,581,000	40,655	半岛关	Fuding	JIA
 Huangdun	Furan	103,000	2,557,111,000	24,826	黄墩	Fenyi	FUR
 Yongkang	Furan	160,000	2,323,531,000	14,522	庸抗	Zhangjiajie	FUR
-Zhenlang	Furan	56,000	1,865,352,000	33,310	镇浪	Miyakojima	FUR
+Zhenlang	Jiang	56,000	1,865,352,000	33,310	镇浪	Miyakojima	JIA
 Yangkou	Furan	50,000	1,656,082,000	33,122	阳口	Ishigaki	FUR
-Xiangri	Furan	12,000	280,000,000	23,333	向日	Xuri	FUR
 Yueyang	Furan	12,000	260,000,000	21,667	跃阳	Lanyue	FUR
-Shanli	Furan	2,000	42,167,000	21,084	山离	Guli	FUR
 Svyatogorsk	Giathka	5,406,000	68,423,463,000	12,657	-	Mashhad	GIA
 Milovsk	Giathka	1,268,000	62,936,575,000	49,635		Shymkent	GIA
 Britannica	Giathka	3,910,000	58,871,641,000	15,057	-	Tashkent	GIA
@@ -957,33 +955,33 @@ Phúc Túc	Great Ai	63,000	452,502,000	7,183	Phúc Túc	Pursat	GAI
 Cam-pông Cam	Great Ai	55,000	444,963,000	8,090	Cam-pông Cam	Kampong Cham	GAI
 Chơ-ba Mon	Great Ai	51,000	417,166,000	8,180	Chơ-ha Mon	Chbar Mon	GAI
 Ý Dĩ	Great Ai	54,000	385,924,000	7,147	Ý Dĩ	Kampong Chhnang	GAI
-Shanggang	Guandong	31,083,000	1,771,362,620,000	56,988	上港	Shanghai	GUA
+Shanggang	Jiang	31,083,000	1,771,362,620,000	56,988	上港	Shanghai	JIA
 Beining	Guandong	18,202,000	1,090,080,370,000	59,888	北宁	Beijing	GUA
-Fengzhou	Guandong	11,617,000	592,623,612,000	51,013	凤州	Suzhou	GUA
+Zhouzhuang	Jiang	11,617,000	592,623,612,000	51,013	周庄	Suzhou	JIA
 Tianji	Guandong	7,328,000	315,883,837,000	43,106	天际	Tianjin	GUA
 Hengliu	Guandong	5,710,000	163,044,766,000	28,554	恒流	Hefei	GUA
-Pingtong	Guandong	2,643,000	134,769,238,000	50,991	平通	Nantong	GUA
+Zhujiajiao	Jiang	2,643,000	134,769,238,000	50,991	朱家角	Nantong	JIA
 Jingnan	Guandong	3,790,000	127,789,254,000	33,717	靖南	Jinan	GUA
 Jiaozhou	Guandong	3,661,000	123,226,208,000	33,659	角州	Qingdao	GUA
 Zhangzhou	Guandong	5,105,000	115,516,628,000	22,628	张州	Zhengzhou	GUA
 Jinyang	Guandong	4,390,000	106,225,856,000	24,197	锦阳	Taiyuan	GUA
 Shiyi	Guandong	3,074,000	67,336,688,000	21,905	石溢	Shijiazhuang	GUA
-Pengcheng	Guandong	1,276,000	62,738,744,000	49,168	鹏乘	Xuzhou	GUA
+Xitang	Jiang	1,276,000	62,738,744,000	49,168	西塘	Xuzhou	JIA
 Paotai	Guandong	1,876,000	61,068,775,000	32,553	炮台	Yantai	GUA
-Yunyin	Guandong	1,235,000	60,623,646,000	49,088	云隐	Yancheng	GUA
-Liyue	Guandong	952,000	46,127,659,000	48,453	璃月	Lianyungang	GUA
+Yangcheng	Jiang	1,235,000	60,623,646,000	49,088	阳澄	Yancheng	JIA
+Anchang	Jiang	952,000	46,127,659,000	48,453	安昌	Lianyungang	JIA
 Kandang	Guandong	2,136,000	45,945,231,000	21,510	崁砀	Handan	GUA
 Shuzhou	Guandong	1,855,000	39,902,736,000	21,511	竖州	Xuchang	GUA
 Tianyan	Guandong	1,761,000	37,782,850,000	21,455	天眼	Anyang	GUA
 Daiping	Guandong	1,563,000	35,917,252,000	22,980	代平	Datong	GUA
 Jingluo	Guandong	1,549,000	33,022,214,000	21,318	经络	Luoyang	GUA
-Guangling	Guandong	679,000	32,348,616,000	47,642	广陵	Yangzhou	GUA
+Yandang	Jiang	679,000	32,348,616,000	47,642	雁荡	Yangzhou	JIA
 Haibo	Guandong	930,000	29,229,849,000	31,430	海勃	Weifang	GUA
 Ming'an	Guandong	1,064,000	27,933,820,000	26,254	冥安	Huainan	GUA
 Kaijin	Guandong	1,318,000	27,870,737,000	21,146	凯锦	Kaifeng	GUA
 Nanyang	Guandong	849,000	26,562,051,000	31,286	南洋	Jining	GUA
 Fuhe	Guandong	1,108,000	25,026,263,000	22,587	富河	Linfen	GUA
-Huaikou	Guandong	871,000	22,638,470,000	25,991	淮口	Huaibei	GUA
+Huaikou	Jiang	871,000	22,638,470,000	25,991	淮口	Huaibei	JIA
 Putai	Guandong	711,000	22,048,945,000	31,011	濮台	Binzhou	GUA
 Dongjin	Guandong	639,000	19,710,636,000	30,846	东津	Dongying	GUA
 Pochang	Guandong	883,000	18,301,909,000	20,727	坡畅	Puyang	GUA
@@ -996,7 +994,7 @@ Xingzhou	Guandong	770,000	15,739,164,000	20,440	兴州	Xingtai	GUA
 Jingshui	Guandong	756,000	15,438,255,000	20,421	静水	Hengshui	GUA
 Yongping	Guandong	698,000	15,406,159,000	22,072	永平	Yuncheng	GUA
 Tushan	Guandong	727,000	14,922,565,000	20,526	秃山	Jiaozuo	GUA
-Huakai	Guandong	451,000	13,671,253,000	30,313	花开	Heze	GUA
+Huakai	Jiang	451,000	13,671,253,000	30,313	花开	Heze	JIA
 Deqiang	Guandong	444,000	13,447,930,000	30,288	德强	Dezhou	GUA
 Riluo	Guandong	442,000	13,384,564,000	30,282	日落	Rizhao	GUA
 Cangyuan	Guandong	640,000	12,960,775,000	20,251	苍原	Cangzhou	GUA
@@ -1244,16 +1242,16 @@ Weidenstadt	Kogelland	76,000	2,261,871,000	29,761	-	Viedma	ALE
 Amassajärvi	Kullanmaan	145,000	3,583,251,000	24,712	-	Cametá	KAR
 Simpanssilahti	Kullanmaan	280,000	2,180,833,000	7,789	-	San-Pédro	KAR
 Niemilinna	Kullanmaan	57,000	1,343,479,000	23,570	-	Breves	KAR
-Riege	Livonia	512,000	24,161,263,000	47,190	-	Riga	LVO
-Wilna	Livonia	338,000	21,169,447,000	62,632	-	Vilnius	LVO
-Kovno	Livonia	233,000	14,321,869,000	61,467	-	Kaunas	LVO
-Saulensk	Livonia	112,000	6,637,991,000	59,268	-	Šiauliai	LVO
-Memlyn	Livonia	102,000	6,017,110,000	58,991	-	Klaipėda	LVO
-Ponewesch	Livonia	69,000	3,991,621,000	57,850	-	Panevėžys	LVO
-Libaca	Livonia	67,000	2,856,212,000	42,630	-	Liepaja	LVO
-Mitau	Livonia	52,000	2,187,454,000	42,066	-	Daugavpils	LVO
-Windau	Livonia	33,000	1,357,849,000	41,147	-	Ventspils	LVO
-Wolmar	Livonia	23,000	929,450,000	40,411	-	Valmiera	LVO
+Riege	Alemannia	512,000	24,161,263,000	47,190	-	Riga	ALE
+Wilna	Alemannia	338,000	21,169,447,000	62,632	-	Vilnius	ALE
+Kovno	Alemannia	233,000	14,321,869,000	61,467	-	Kaunas	ALE
+Saulensk	Alemannia	112,000	6,637,991,000	59,268	-	Šiauliai	ALE
+Memlyn	Alemannia	102,000	6,017,110,000	58,991	-	Klaipėda	ALE
+Ponewesch	Alemannia	69,000	3,991,621,000	57,850	-	Panevėžys	ALE
+Libaca	Alemannia	67,000	2,856,212,000	42,630	-	Liepaja	ALE
+Mitau	Alemannia	52,000	2,187,454,000	42,066	-	Daugavpils	ALE
+Windau	Alemannia	33,000	1,357,849,000	41,147	-	Ventspils	ALE
+Wolmar	Alemannia	23,000	929,450,000	40,411	-	Valmiera	ALE
 Solhamn	Malschellskobbarna	230,000	8,699,916,000	37,826	-	Male	SKJ
 Ingvarstad	Malschellskobbarna	30,000	1,075,644,000	35,855	-	Victoria, SC	SKJ
 Molina	Marskapia	4,653,000	88,745,739,000	19,073	-	Casablanca	MSK
@@ -1304,7 +1302,7 @@ Ashihara	Nichirin	838,000	41,206,109,000	49,172	芦原	Okayama-Kurashiki	NCH
 Ayanami	Nichirin	1,067,000	41,184,692,000	38,599	綾波	Naha-Okinawa City	NCH
 Ōgiya	Nichirin	631,000	37,879,814,000	60,031	扇屋	Jeonju	NCH
 Tetsuhachi	Nichirin	1,502,000	37,840,735,000	25,194	鉄盆	Anshan	NCH
-Kochōrin	Nichirin	2,876,000	31,000,000,000	10,779	古朝霖	Pyongyang	NCH
+Kochōrin	Nichirin	2,876,000	90,845,000,000	31,587	古朝霖	Pyongyang	NCH
 Shikisen	Nichirin	1,469,000	30,719,260,000	20,912	四季泉	Jilin City	NCH
 Ishigaki	Nichirin	619,000	29,306,326,000	47,345	石垣	Kumamoto	NCH
 Sagimino	Nichirin	512,000	27,555,867,000	53,820	鷺蓑	Himeji	NCH
@@ -1429,13 +1427,13 @@ Keigaku	Nichirin	243,000	2,400,000,000	9,877	恵岳	Hyesan	NCH
 Sakaimori	Nichirin	129,000	2,388,442,000	18,515	境守	Hunchun	NCH
 Goryūno	Nichirin	68,000	2,195,095,000	32,281	五龍野	Birobidzhan	NCH
 Yawae	Nichirin	137,000	2,156,895,000	15,744	八重	Nenjiang	NCH
-Sunagasumi	Nichirin	402,000	1,910,000,000	4,751	砂霞	Sariwon	NCH
+Sunagasumi	Nichirin	402,000	11,509,000,000	28,629	砂霞	Sariwon	NCH
 Iwane	Nichirin	104,000	1,905,044,000	18,318	磐根	Panshi	NCH
 Hinata	Nichirin	100,000	1,827,635,000	18,276	日向	Shuangyang	NCH
 Haganeguchi	Nichirin	84,000	1,794,102,000	21,358	鋼口	Jinxi	NCH
-Aoyu	Nichirin	282,000	1,730,000,000	6,135	青釉	Kaesong	NCH
+Aoyu	Nichirin	282,000	7,932,000,000	28,128	青釉	Kaesong	NCH
 Nashizono	Nichirin	94,000	1,712,417,000	18,217	梨園	Longjing	NCH
-Shionome	Nichirin	265,000	1,570,000,000	5,925	潮目	Haeju	NCH
+Shionome	Nichirin	265,000	7,430,000,000	28,038	潮目	Haeju	NCH
 Mitsuyama	Nichirin	98,000	1,516,833,000	15,478	蜜山	Mishan	NCH
 Tomon	Nichirin	81,000	1,465,274,000	18,090	図們	Tumen	NCH
 Toyama	Nichirin	33,000	1,429,313,000	43,313	富山	Dalnegorsk	NCH
@@ -1445,7 +1443,7 @@ Shichidaika	Nichirin	92,000	1,419,568,000	15,430	七大花	Qitaihe	NCH
 Arakawa	Nichirin	89,000	1,370,940,000	15,404	荒川	Nehe	NCH
 Kumausu	Nichirin	31,000	1,308,772,000	42,218	熊臼	Wakkanai	NCH
 Kidachi	Nichirin	74,000	1,129,764,000	15,267	木立	Tieli	NCH
-Iwatsu	Nichirin	197,000	1,060,000,000	5,381	岩津	Kimchaek	NCH
+Iwatsu	Nichirin	197,000	5,443,000,000	27,629	岩津	Kimchaek	NCH
 Keimori	Nichirin	23,000	978,367,000	42,538	恵森	Dalnerechensk	NCH
 Iharu	Nichirin	59,000	890,643,000	15,096	井春	Yichun, HL	NCH
 Kamuyto	Nichirin	7,000	826,435,000	118,062	神威塘	Yuzhno-Kurilsk	NCH
@@ -2094,3 +2092,36 @@ Syrjälä	Zephran	81,000	1,350,318,000	16,671	-	Nazarabad	ZPH
 Raudanpää	Zephran	70,000	1,100,533,000	15,722	-	Chalus	ZPH
 Wilcze Doły	Zephran	114,000	1,063,260,000	9,327	-	Zabol	ZPH
 Dovre	Zephran	60,000	837,538,000	13,959	-	Khomeyn	ZPH
+Sirapura	Mekha	6,321,000	62,826,365,000	9,939	-	Yangon	MKH
+Ranivana	Mekha	1,879,000	8,884,980,000	4,729	-	Mandalay	MKH
+Mukhadwar	Mekha	1,404,000	13,191,973,000	9,396	-	Guwahati	MKH
+Shilakot	Mekha	833,000	6,613,905,000	7,940	-	Imphal	MKH
+Banpha	Mekha	723,000	7,678,459,000	10,620	-	Agartala	MKH
+Tikavan	Mekha	703,000	11,155,573,000	15,869	-	Chiang Mai	MKH
+Vanavasa	Mekha	573,000	2,775,287,000	4,843	-	Nay Pyi Taw	MKH
+Nauka	Mekha	560,000	4,972,093,000	8,879	-	Shillong	MKH
+Teluk Sari	Mekha	530,000	4,743,119,000	8,949	-	Silchar	MKH
+Madibandar	Mekha	460,000	4,103,879,000	8,921	-	Dimapur	MKH
+Kashthapura	Mekha	432,000	6,159,856,000	14,259	-	Lop Buri	MKH
+Shilagiri	Mekha	393,000	1,587,730,000	4,040	-	Bago	MKH
+Bankhan	Mekha	391,000	984,707,000	2,518	-	Taunggyi	MKH
+Sutanagar	Mekha	384,000	1,549,574,000	4,035	-	Myitkyina	MKH
+Dibandar	Mekha	372,000	5,630,510,000	15,136	-	Aizawl	MKH
+Dvipa	Mekha	333,000	831,932,000	2,498	-	Lashio	MKH
+Harapura	Mekha	328,000	2,865,774,000	8,737	-	Tezpur	MKH
+Montohejmo	Orodia	639,000	10,657,640,000	16,679	-	Salta	ORD
+Haveneco	Orodia	363,000	24,075,168,000	66,323	-	Antofagasta	ORD
+Hiacinto	Orodia	993,000	18,470,149,000	18,600	-	San Miguel de Tucumán	ORD
+Heramara	Orodia	282,000	4,104,441,000	14,555	-	San Salvador de Jujuy	ORD
+Rokeca	Orodia	182,000	6,996,706,000	38,443	-	Copiapó	ORD
+Paulineia	Marskapia	599,000	7,713,346,000	12,877	-	Kenitra	MSK
+Casavella	Marskapia	491,000	5,660,715,000	11,529	-	Tétouan	MSK
+Montero	Marskapia	253,000	4,171,704,000	16,489	-	El Jadida	MSK
+Buena Vista	Marskapia	234,000	1,911,497,000	8,169	-	Beni Mellal	MSK
+Serrana	Marskapia	230,000	1,877,203,000	8,162	-	Khouribga	MSK
+Dotopolis	Marskapia	194,000	1,702,884,000	8,778	-	Aït Melloul	MSK
+Delacruz	Marskapia	173,000	2,798,887,000	16,179	-	Berrechid	MSK
+Quitasana	Marskapia	171,000	2,002,185,000	11,709	-	Berkane	MSK
+Mondelina	Marskapia	167,000	1,454,941,000	8,712	-	Lqliaa	MSK
+Mauricio	Marskapia	162,000	1,954,049,000	12,062	-	Khemisset	MSK
+Citabela	Marskapia	158,000	2,544,643,000	16,105	-	Settat	MSK

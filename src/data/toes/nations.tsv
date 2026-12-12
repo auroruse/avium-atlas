@@ -1,78 +1,80 @@
-id	name	official	capital	continent	alpha3	population	gdp	hdi	life_expectancy	literacy	status	expansion_points
-1	Alemannia	Alemannian Confederation	Franmark	Evria	ALE	160210000	9749639782000	0.796	56.7	92.7	Active	4
-2	Divia	Bundesprotektorat Divia	Bachstadt	Evria	ALE	80282000	622009512000	0.272	36.2	12.3	Colony	0
-3	Neuhollmar	Bundesprotektorat Neuhollmar	Wangerhafen	Pelagonia	ALE	4453000	195053525000	0.740	51.0	92.4	Colony	0
-4	Dämmerung Islands	Bundesprotektorat Dämmerung-Inseln	Neu-Klagenhafen	Elysia	ALE	1951000	127980000000	0.739	54.6	77.3	Colony	0
-5	Kogelland	Bundesprotektorat Kogelland	Marienhafen	Pelagonia	ALE	4871000	78425879000	0.459	41.0	39.0	Colony	0
-6	Albatrossinseln	Bundesprotektorat Albatrossinseln	Albrechtshaven	Evria	ALE	2453000	67315546000	0.344	37.0	18.4	Colony	0
-7	Sankt Gerold Island	Bundesprotektorat Sankt Gerold-Insel	Falkenheim	Pelagonia	ALE	597000	17044558000	0.087	30.0	0.5	Colony	0
-8	Hochbrunn-am-Saharameer	Bundesprotektorat Hochbrunn-am-Saharameer	Elstenhagen	Pelagonia	ALE	1146000	4200000000	0.180	34.0	5.0	Colony	0
-9	Kienam	Bundesprotektorat Kienam	Kaisershafen	Valtheria	ALE	863000	3714376000	0.190	35.1	5.2	Colony	0
-10	Gonenite Islands	Bundesprotektorat Gonenite-Inseln	Nagoniara	Valtheria	ALE	891000	2759938000	0.182	33.6	5.6	Colony	0
-11	Andam Islands	Bundesprotektorat Andam-Inseln	Johannshafen	Valtheria	ALE	415000	1359382000	0.233	32.5	12.5	Colony	0
-12	Antiqa	Godly Republic of Antiqa	Nawasca	Elysia	ANT	34260000	868825000000	0.455	37.0	43.0	Pending	12
-13	Arunya	United Provinces of Arunya	Bhanagiri	Pelagonia	ARU	411210000	9290000000000	0.206	26.9	10.1	Admin Control	6
-14	Arverne	Arvernois Empire	Lutèce	Evria	ARV	69595000	4673860100000	0.816	56.7	98.0	Admin Control	1
-15	West Bangala	Territoire du Bangala-Ouest	Kolkutta	Pelagonia	ARV	135335000	1834644801000	0.379	40.4	23.4	Colony	0
-16	Côte de Saumon	Territoire de la Côte de Saumon	Aubourg	Pelagonia	ARV	138079000	502335526000	0.169	33.5	4.3	Colony	0
-17	South Pelagonia	Territoire de la Pélagonie du Sud	Cap de Bonne-Espérance	Pelagonia	ARV	17062000	226395643000	0.531	48.1	46.8	Colony	0
-18	Napolyon Bonparterre Islands	Région d'Outre-Mer des Îles Napoléon Bonparterre	Ifira	Valtheria	ARV	687000	13032290000	0.259	35.6	9.1	Colony	0
-19	Askurias	Kingdom of Askurias	Ciudad de Aurora	Evria	ASK	59300000	2000000000000	0.607	47.3	60.6	NPC	6
-20	Tierra Arcadia	Territorio Tierra Arcadia	Federico	Elysia	ASK	2486000	17405108000	0.479	40.0	55.7	Colony	0
-21	East Astriya	Kingdom of East Astriya	Melcarta	Evria	AST	18066000	1035800000000	0.472	42.4	31.8	NPC	0
-22	Auritania	Glorious Republic of Auritania	Auritania City	Elysia	AUR	141514000	3601940000000	0.376	33.1	31.4	NPC	0
-23	Axerfreditenshin	Axerfreditenshin Kehanate	Kulun	Valtheria	AXE	33028000	866700000000	0.216	27.4	10.5	Admin Control	12
-24	Cahaya	Sabinic People's Republic of Cahaya	Rajawali	Valtheria	CAH	501175000	10537393577000	0.379	33.1	33.4	Active	4
-25	Cortesia	Federated States of Cortesia	Corslawa	Evria	COR	75068000	2642387161000	0.545	42.4	51.9	Active	6
-26	Carestur	Republic of Carestur	Tolosa	Evria	CRS	26448000	1533590600000	0.767	54.1	89.4	Pending	6
-27	Numidia	Territoire de la Numidie	Algernon	Evria	CRS	50741000	959435006000	0.287	37.3	11.2	Colony	0
-28	Demâruz	Federation of Demâruz	Khudshelgethlar	Evria	DEM	49624000	1222323284000	0.596	39.5	85.0	Pending	9
-29	Dias	Astral Republic of Dias	Astralis	Pelagonia	DIA	2170000	147985000000	0.844	60.0	99.0	Pending	15
-30	Eivorie	Protectorate of Eivorie	Mundcaester	Pelagonia	EIV	62000000	4030000000000	0.678	46.5	78.0	Active	9
-31	Elvester	Empire of Elvester	Dunmaris	Evria	ELV	78692000	4915420000000	0.800	56.1	94.8	NPC	3
-32	Noradia	Royal Federation of Noradia	Noradia City	Pelagonia	ELV	118868000	1026338689000	0.176	25.0	10.5	Admin Control	9
-33	Thule	Thule Governorate	Cartishire	Elysia	ELV	564000	38407558000	0.349	35.8	17.7	Colony	0
-34	New Celyddon	New Celyddon Governorate	Cakobau	Valtheria	ELV	990000	12727485000	0.333	40.9	15.6	Colony	0
-35	E.S.U.	Elysian State of Unity	Nexus	Elysia	ESU	151167000	12192415000000	0.837	59.5	95.6	Active	0
-36	Furan	United Sovereign Provinces of Furan	Nongcheng	Valtheria	FUR	351569000	7056122963000	0.375	37.3	24.7	NPC	6
-37	Great Ai	The Great Ai State	Tallon	Valtheria	GAI	120128000	2544783858000	0.408	44.8	22.0	Pending	6
-38	Giathka	Armed Republic of Giathka	Britannica	Valtheria	GIA	115500000	1161000000000	0.248	29.8	14.5	Active	9
-39	Guandong	People's Republic of Guandong	Beining	Valtheria	GUA	595377000	12232131142000	0.331	34.9	19.7	NPC	0
-40	Hollosend	Kingdom of Hollosend	Delvin	Elysia	HOL	258055000	11490661000000	0.687	48.4	80.4	Active	0
-41	Karjania	United Socialist States of Karjánia	Pietari	Evria	KAR	18363000	833668445000	0.571	43.4	55.9	Active	3
-42	Kullanmaan	Kullanmaan Territory	Niemilinna	Pelagonia	KAR	3596000	21120000000	0.240	31.8	12.4	Colony	0
-43	Frederikka Islands	Frederikka Islands Territory	Shompolahti	Valtheria	KAR	45000	969344000	0.299	35.7	13.6	Colony	0
-44	Cuohpnjalla	Cuohpnjalla Territory	Jiekŋaluokta	Evria	KAR	4000	156562000	0.220	33.2	5.8	Colony	0
-45	Kemet	Kingdom of Kemet	Memphipolis	Evria	KMT	133795000	3306970410000	0.361	39.4	18.9	Pending	6
-46	Livonia	Livonian Order	Riege	Evria	LVO	3857000	247000000000	0.737	53.4	79.8	NPC	0
-47	Marskapia	Democratic Republic of Marskapia	Molina	Evria	MSK	43218000	454164522000	0.301	36.1	15.6	Pending	9
-48	Nichirin	Miyamoto Shogunate	Shinkeisei	Valtheria	NCH	371758000	13529608221000	0.582	45.3	57.0	Active	0
-49	Kinshū	Aureate Dominion of Kinshū	Hikusa	Pelagonia	NCH	24538000	1708306985000	0.686	49.4	72.1	Colony	0
-50	Shashanka	Aureate Dominion of Shashanka	Tsubayo	Pelagonia	NCH	125928000	1055526743000	0.265	34.3	12.7	Colony	0
-51	Iriria	Aureate Dominion of Iriria	Tokisaka	Elysia	NCH	5250000	185000000000	0.579	40.8	68.5	Colony	0
-52	Dar Hadid	Aureate Dominion of Dar Hadid	Shin-Chukyo	Pelagonia	NCH	11850000	105150000000	0.125	24.5	4.2	Colony	0
-53	Perovska	People's Republic of Perovska	Kyakhta	Valtheria	PER	34274000	648340000000	0.293	31.4	18.2	Pending	12
-54	Ponurvia	Empire of Ponurvia	Borbagne	Elysia	PON	75834000	6474799200000	0.760	54.9	80.2	Admin Control	0
-55	Aztekische Islands	Militärgouvernement Aztekische-Inseln	Kichwabai	Elysia	PON	37000	620445000	0.231	34.4	7.2	Colony	0
-56	Verwustung Islands	Militärgouvernement Verwustung-Inseln	Robbenboden	Pelagonia	PON	12000	208508000	0.161	31.9	2.9	Colony	0
-57	Rudania	People's Republic of Rudania	Radagorsk	Evria	RUD	111480000	6102233977000	0.408	35.7	29.5	Admin Control	0
-58	Salishia	Republic of Salishia	Port Mercer	Elysia	SAL	16100000	1294200000000	0.840	59.4	96.7	Active	9
-59	Sehreno	Sublime State of Sehreno	Marsakbir	Pelagonia	SEH	94906000	2233425330000	0.438	37.4	38.0	Pending	6
-60	Selmira	Sublime Selmiran State	Azmashir	Evria	SEL	83464000	4054384113000	0.416	39.6	25.6	NPC	0
-61	Seignid	Kingdom of Seignid	Atanao	Valtheria	SGD	261954000	4073570611000	0.330	35.2	20.1	Active	6
-62	Shivon	First Republic of Shivon	Eretz	Evria	SHI	35860000	886100000000	0.400	40.2	24.8	Active	6
-63	Southeast Aphirica	Southeast Aphirican Republic	Bungaloo	Pelagonia	SHI	15780000	18880000000	0.059	25.0	0.7	Colony	0
-64	Skjarnland	Republic of Skjarnland	Kjellberg	Evria	SKJ	23792000	1873516385000	0.831	59.0	95.0	Active	6
-65	Malschellskobbarna	Territoriet Malschellskobbarna	Solhamn	Evria	SKJ	236000	19810000000	0.391	33.1	29.1	Colony	0
-66	Nordstjärneö	Territoriet Nordstjärneö	Örnström	Elysia	SKJ	8000	1240000000	0.853	58.6	94.1	Colony	0
-67	Spetsbergen	Territoriet Spetsbergen	Långdalshamn	Evria	SKJ	3000	245000000	0.859	61.2	98.9	Colony	0
-68	Vikomte Islands	Territoriet Vikomte-Öarna	Torvbukta	Pelagonia	SKJ	5000	113091000	0.360	36.3	22.8	Colony	0
-69	Adelsköldland	Territoriet Adelsköldland	Maasvik	Elysia	SKJ	1000	72000000	0.813	58.1	92.4	Colony	0
-70	Slytlia	Kingdom of Slytlia	Rětny	Evria	SLY	28550000	655745581000	0.479	41.7	40.2	Pending	9
-71	Santee	Social Republic of Santee	Wisaka	Elysia	SNT	12070000	1199577689000	0.868	62.0	97.0	Pending	12
-72	Sylesyjo	Grand Duchy of Sylesyjo	Bramytolne	Evria	SYL	40178000	820000000000	0.570	42.5	66.7	Pending	9
-73	Varahmehr	Federal Republic of Varahmehr	Nourabad	Evria	VAR	60599000	3380600000000	0.225	32.1	6.4	Active	9
-74	Vicily	Kingdom of Vicily	Trinacria	Evria	VIC	120152000	4913679388000	0.618	48.0	60.3	Active	6
-75	Vicilian North Aphirica	Territorio Aphirica del Nord	Obangia	Pelagonia	VIC	15509000	3589804000	0.096	32.3	3.7	Colony	0
-76	Woxza	Territories of Woxza	Fōfik	Pelagonia	WXZ	42000	1260000000	0.549	41.5	58.0	Pending	15
-77	Zephran	Empire of Zephran	Greyholm	Valtheria	ZPH	34300000	765460617000	0.262	33.0	11.0	Pending	12
+id	name	official	capital	continent	alpha3	population	gdp	life_expectancy	literacy	status	expansion_points
+1	Alemannia	Alemannian Confederation	Franmark	Evria	ALE	137870000	10731000000000	56.7	92.7	Active	4
+2	Divia	Bundesprotektorat Divia	Bachstadt	Evria	ALE	67770000	1466000000000	36.2	12.3	Colony	0
+3	Neuhollmar	Bundesprotektorat Neuhollmar	Wangerhafen	Pelagonia	ALE	4837000	313995000000	51.0	92.4	Colony	0
+4	Dämmerung Islands	Bundesprotektorat Dämmerung-Inseln	Neu-Klagenhafen	Elysia	ALE	1429000	132184000000	54.6	77.3	Colony	0
+5	Kogelland	Bundesprotektorat Kogelland	Marienhafen	Pelagonia	ALE	8357000	229316000000	41.0	39.0	Colony	0
+6	Albatrossinseln	Bundesprotektorat Albatrossinseln	Albrechtshaven	Evria	ALE	1756000	69941000000	37.0	18.4	Colony	0
+7	Sankt Gerold Island	Bundesprotektorat Sankt Gerold-Insel	Falkenheim	Pelagonia	ALE	1128000	23042000000	30.0	0.5	Colony	0
+8	Hochbrunn-am-Saharameer	Bundesprotektorat Hochbrunn-am-Saharameer	Elstenhagen	Pelagonia	ALE	693000	1646000000	34.0	5.0	Colony	0
+9	Kienam	Bundesprotektorat Kienam	Kaisershafen	Valtheria	ALE	649000	3197000000	35.1	5.2	Colony	0
+10	Gonenite Islands	Bundesprotektorat Gonenite-Inseln	Nagoniara	Valtheria	ALE	891000	2759938000	33.6	5.6	Colony	0
+11	Andam Islands	Bundesprotektorat Andam-Inseln	Johannshafen	Valtheria	ALE	428000	5827000000	32.5	12.5	Colony	0
+12	Antiqa	Godly Republic of Antiqa	Nawasca	Elysia	ANT	35447000	846645000000	37.0	43.0	Pending	12
+13	Arunya	United Provinces of Arunya	Bhanagiri	Pelagonia	ARU	471500000	9192000000000	26.9	10.1	Admin Control	6
+14	Arverne	Arvernois Empire	Lutèce	Evria	ARV	65862000	5012433000000	56.7	98.0	Admin Control	1
+15	West Bangala	Territoire du Bangala-Ouest	Kolkutta	Pelagonia	ARV	112153000	1088048000000	40.4	23.4	Colony	0
+16	Côte de Saumon	Territoire de la Côte de Saumon	Aubourg	Pelagonia	ARV	141130000	730000000000	33.5	4.3	Colony	0
+17	South Pelagonia	Territoire de la Pélagonie du Sud	Cap de Bonne-Espérance	Pelagonia	ARV	15050000	253000000000	48.1	46.8	Colony	0
+18	Napolyon Bonparterre Islands	Région d'Outre-Mer des Îles Napoléon Bonparterre	Ifira	Valtheria	ARV	530000	11087000000	35.6	9.1	Colony	0
+19	Askurias	Kingdom of Askurias	Ciudad de Aurora	Evria	ASK	49660000	2843000000000	47.3	60.6	NPC	6
+20	Tierra Arcadia	Territorio Tierra Arcadia	Federico	Elysia	ASK	2260000	128165000000	40.0	55.7	Colony	0
+21	East Astriya	Kingdom of East Astriya	Melcarta	Evria	AST	23868000	1309531000000	42.4	31.8	NPC	0
+22	Auritania	Glorious Republic of Auritania	Auritania City	Elysia	AUR	169915000	4342234000000	33.1	31.4	NPC	0
+23	Axerfreditenshin	Axerfreditenshin Kehanate	Kulun	Valtheria	AXE	24046000	851563000000	27.4	10.5	Admin Control	12
+24	Cahaya	Sabinic People's Republic of Cahaya	Rajawali	Valtheria	CAH	501175000	10537393577000	33.1	33.4	Active	4
+25	Cortesia	Federated States of Cortesia	Corslawa	Evria	COR	51523000	2925980000000	42.4	51.9	Active	6
+26	Carestur	Republic of Carestur	Tolosa	Evria	CRS	26448000	1533590600000	54.1	89.4	Pending	6
+27	Numidia	Territoire de la Numidie	Algernon	Evria	CRS	47115000	929046000000	37.3	11.2	Colony	0
+28	Demâruz	Federation of Demâruz	Khudshelgethlar	Evria	DEM	49624000	1222323284000	39.5	85.0	Pending	9
+29	Dias	Astral Republic of Dias	Astralis	Pelagonia	DIA	3443000	256733000000	60.0	99.0	Pending	15
+30	Eivorie	Protectorate of Eivorie	Mundcaester	Pelagonia	EIV	62000000	4030000000000	46.5	78.0	Active	9
+31	Elvester	Empire of Elvester	Dunmaris	Evria	ELV	75896000	5655556000000	56.1	94.8	NPC	3
+32	Noradia	Royal Federation of Noradia	Noradia City	Pelagonia	ELV	165020000	1498000000000	25.0	10.5	Admin Control	9
+33	Thule	Thule Governorate	Cartishire	Elysia	ELV	645000	45540000000	35.8	17.7	Colony	0
+34	New Celyddon	New Celyddon Governorate	Cakobau	Valtheria	ELV	1269000	18465000000	40.9	15.6	Colony	0
+35	E.S.U.	Elysian State of Unity	Nexus	Elysia	ESU	144490000	13613000000000	59.5	95.6	Active	0
+36	Furan	United Sovereign Provinces of Furan	Qingyang	Valtheria	FUR	313767000	9413816292000	37.3	24.7	NPC	6
+37	Great Ai	The Great Ai State	Tallon	Valtheria	GAI	107630000	2756000000000	44.8	22.0	Pending	6
+38	Giathka	Armed Republic of Giathka	Britannica	Valtheria	GIA	115500000	1161000000000	29.8	14.5	Active	9
+39	Guandong	People's Republic of Guandong	Beining	Valtheria	GUA	375120000	10900000000000	34.9	19.7	NPC	0
+40	Hollosend	Kingdom of Hollosend	Delvin	Elysia	HOL	258055000	11490661000000	48.4	80.4	Active	0
+41	Karjania	United Socialist States of Karjánia	Pietari	Evria	KAR	18680000	1332000000000	43.4	55.9	Active	3
+42	Kullanmaan	Kullanmaan Territory	Niemilinna	Pelagonia	KAR	5112000	43433000000	31.8	12.4	Colony	0
+43	Frederikka Islands	Frederikka Islands Territory	Shompolahti	Valtheria	KAR	6000	55000000	35.7	13.6	Colony	0
+44	Cuohpnjalla	Cuohpnjalla Territory	Jiekŋaluokta	Evria	KAR	1000	87000000	33.2	5.8	Colony	0
+45	Kemet	Kingdom of Kemet	Memphipolis	Evria	KMT	108528000	2549541000000	39.4	18.9	Pending	6
+47	Marskapia	Democratic Republic of Marskapia	Molina	Evria	MSK	37198000	462209000000	36.1	15.6	Pending	9
+48	Nichirin	Miyamoto Shogunate	Shinkeisei	Valtheria	NCH	325900000	14813260000000	45.3	57.0	Active	0
+49	Kinshū	Aureate Dominion of Kinshū	Hikusa	Pelagonia	NCH	21719000	1591055000000	49.4	72.1	Colony	0
+50	Shashanka	Aureate Dominion of Shashanka	Tsubayo	Pelagonia	NCH	145168000	1580051000000	34.3	12.7	Colony	0
+51	Iriria	Aureate Dominion of Iriria	Tokisaka	Elysia	NCH	6770000	203000000000	40.8	68.5	Colony	0
+52	Dar Hadid	Aureate Dominion of Dar Hadid	Shin-Chukyo	Pelagonia	NCH	9825000	44833000000	24.5	4.2	Colony	0
+53	Perovska	People's Republic of Perovska	Kyakhta	Valtheria	PER	28725000	780388000000	31.4	18.2	Pending	12
+54	Ponurvia	Empire of Ponurvia	Borbagne	Elysia	PON	74323000	7109875000000	54.9	80.2	Admin Control	0
+55	Aztekische Islands	Militärgouvernement Aztekische-Inseln	Kichwabai	Elysia	PON	11000	194000000	34.4	7.2	Colony	0
+56	Verwustung Islands	Militärgouvernement Verwustung-Inseln	Robbenboden	Pelagonia	PON	1000	54000000	31.9	2.9	Colony	0
+57	Rudania	People's Republic of Rudania	Radagorsk	Evria	RUD	111480000	6102233977000	35.7	29.5	Admin Control	0
+58	Salishia	Republic of Salishia	Port Mercer	Elysia	SAL	25470000	2366362000000	59.4	96.7	Active	9
+59	Sehreno	Sublime State of Sehreno	Marsakbir	Pelagonia	SEH	162935000	7634368000000	37.4	38.0	Pending	6
+60	Selmira	Sublime Selmiran State	Azmashir	Evria	SEL	71510000	2904000000000	39.6	25.6	NPC	0
+61	Seignid	Kingdom of Seignid	Atanao	Valtheria	SGD	317483000	9559183708000	35.2	20.1	Active	6
+62	Shivon	First Republic of Shivon	Eretz	Evria	SHI	53640000	1120000000000	40.2	24.8	Active	6
+63	Southeast Aphirica	Southeast Aphirican Republic	Bungaloo	Pelagonia	SHI	12667000	20292000000	25.0	0.7	Colony	0
+64	Skjarnland	Republic of Skjarnland	Kjellberg	Evria	SKJ	21819000	1999846000000	59.0	95.0	Active	6
+65	Malschellskobbarna	Territoriet Malschellskobbarna	Solhamn	Evria	SKJ	864000	29314000000	33.1	29.1	Colony	0
+66	Nordstjärneö	Territoriet Nordstjärneö	Örnström	Elysia	SKJ	11000	1214000000	58.6	94.1	Colony	0
+67	Spetsbergen	Territoriet Spetsbergen	Långdalshamn	Evria	SKJ	4000	356000000	61.2	98.9	Colony	0
+68	Vikomte Islands	Territoriet Vikomte-Öarna	Torvbukta	Pelagonia	SKJ	3000	172000000	36.3	22.8	Colony	0
+69	Adelsköldland	Territoriet Adelsköldland	Maasvik	Elysia	SKJ	17000	1230000000	58.1	92.4	Colony	0
+80	Mekha	People's State of Mekha	Sirapura	Valtheria	MKH	165496000	1651337000000	33.8	26.3	Pending	
+79	Orodia	Kingdom of Orodia	Montohejmo	Pelagonia	ORD	4965000	221192000000	44.3	62.5	Pending	
+78	Jiang	Empire of Jiang	Shanggang	Valtheria	JIA	209193000	11960000000000	35.9	25.5	Pending	
+70	Slytlia	Kingdom of Slytlia	Rětny	Evria	SLY	22320000	945000000000	41.7	40.2	Pending	9
+71	Santee	Social Republic of Santee	Wisaka	Elysia	SNT	12070000	1199577689000	62.0	97.0	Pending	12
+72	Sylesyjo	Grand Duchy of Sylesyjo	Bramytolne	Evria	SYL	31926000	770934000000	42.5	66.7	Pending	9
+73	Varahmehr	Federal Republic of Varahmehr	Nourabad	Evria	VAR	50519000	2635844000000	32.1	6.4	Active	9
+74	Vicily	Kingdom of Vicily	Trinacria	Evria	VIC	100160000	5311000000000	48.0	60.3	Active	6
+75	Vicilian North Aphirica	Territorio Aphirica del Nord	Obangia	Pelagonia	VIC	24500000	87000000000	32.3	3.7	Colony	0
+76	Woxza	Territories of Woxza	Fōfik	Pelagonia	WXZ	494000	37101000000	41.5	58.0	Pending	15
+77	Zephran	Empire of Zephran	Greyholm	Valtheria	ZPH	41719000	835578000000	33.0	11.0	Pending	12

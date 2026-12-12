@@ -37,13 +37,13 @@ from common import *
 from scipy import ndimage as ndi, sparse
 from scipy.sparse.csgraph import maximum_flow, breadth_first_order
 
-REACH = 15                 # px (6000 grid) between a border and the river it is moved onto, where it gets on and off
-CAP = REACH + 5            # once on a river the border follows it round a bend, but nothing further than this changes hands
+REACH = 3                 # px (6000 grid) between a border and the river it is moved onto, where it gets on and off
+CAP = REACH + 2            # once on a river the border follows it round a bend, but nothing further than this changes hands
 SPECK = 40                 # px: pieces of the drawing this small (stray pixels, seams between fills) are left alone
 # A quarter of all border was drawn on the hand-drawn rivers (layers/rivers-drawn.PNG), which is proof of what it was meant to
 # follow. Where the traced river has moved away from such a stretch, the stretch costs EVCOST a px to keep, and may go up to
 # EVREACH px to the river.
-EVCOST, EVREACH = 3.0, 30
+EVCOST, EVREACH = 3.0, 4
 LINK = 2.7                 # cost of a px of link against 1 for a px of old border: never under 1.5, about 1.9 along the line
                            # the cut finds through the uneven ground below, and 2.2x that for a link REACH long. So a border
                            # goes onto a river ~4x as long as the gap when they are close, ~8x at the full reach, and gets
@@ -68,7 +68,7 @@ orig = np.where(al >= 200, (b[..., 0].astype(np.int32) << 16) | (b[..., 1].astyp
 keyraw = orig.copy(); orig[~node] = NONE
 
 # ---- the rivers as drawn: how deep under the river's line each possible piece of border lies
-fine = read_png(os.path.join(WORK, "rivers12000.png"))[..., 3] > 128
+fine = read_png(os.path.join(LAYERS, "rivers.PNG"))[..., 3] > 128
 D = np.zeros((2 * N, 2 * N), np.float32)
 for y0 in range(0, 2 * N, 2000):
     a_, b_ = max(0, y0 - 16), min(2 * N, y0 + 2016)

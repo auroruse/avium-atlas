@@ -108,6 +108,7 @@ export function initToes(host: ToesHost) {
         <span class="tz-sep"></span>
         <button class="tz-ib" data-t="row+" title="Add Row">${I.rowAdd}</button>
         <button class="tz-ib" data-t="del" title="Delete Rows">${I.trash}</button>
+        <div class="tz-sum" hidden></div>
       </div>` : ''}
       <div class="tz-wrap" tabindex="0"><table class="tz-grid"></table></div>
       <ul class="tz-list"></ul>
@@ -424,7 +425,42 @@ export function initToes(host: ToesHost) {
   // ---------- selection ----------
   const norm = (g: Range) => ({ r0: Math.min(g.r0, g.r1), r1: Math.max(g.r0, g.r1), c0: Math.min(g.c0, g.c1), c1: Math.max(g.c0, g.c1) })
   const inSel = (r: number, c: number) => ranges.some(g => { const n = norm(g); return r >= n.r0 && r <= n.r1 && c >= n.c0 && c <= n.c1 })
+  // The sum and average of the numbers under the selection, at the right of the
+  // toolbar. Shown for two or more numbers; text cells in the range are skipped.
+  // One column's cells are written the way that column writes them ($, %, its
+  // decimals); a mix is plain numbers.
+  const sumEl = editor ? $<HTMLDivElement>('.tz-sum') : null
+  function paintSum() {
+    if (!sumEl) return
+    const vals: number[] = []
+    const types = new Set<string>()
+    let dec = 0
+    const take = (ri: number, ci: number) => {
+      const r = vis[ri], c = cols[ci]
+      if (!r || !c) return
+      const v = c.type === 'computed' ? computed(cur, c, r) : isNumeric(cur, c) ? num(r[c.key]) : NaN
+      if (!isFinite(v)) return
+      vals.push(v); types.add(colType(cur, c)); dec = Math.max(dec, decimals(cur, c))
+    }
+    if (mode === 'edit' && ranges.length === 1) {
+      const g = norm(ranges[0])
+      for (let r = g.r0; r <= g.r1; r++) for (let c = g.c0; c <= g.c1; c++) take(r, c)
+    } else if (mode === 'edit') for (const x of selCells()) take(x.r, x.c)
+    if (vals.length < 2) { sumEl.hidden = true; return }
+    const sum = vals.reduce((a, b) => a + b, 0)
+    const avg = sum / vals.length
+    const type = types.size === 1 ? [...types][0] : 'number'
+    const d = types.size === 1 ? dec : vals.some(v => !Number.isInteger(v)) ? 2 : 0
+    const dAvg = Math.max(d, Math.abs(avg) < 100 ? 1 : 0)
+    sumEl.title = vals.length + ' numbers'
+    sumEl.innerHTML = `<span>Sum<b>${formatNumber(sum, type, d)}</b></span><span>Average<b>${formatNumber(avg, type, dAvg)}</b></span>`
+    sumEl.hidden = false
+  }
   function paintSel() {
+    paintCells()
+    paintSum()
+  }
+  function paintCells() {
     const body = table.tBodies[0]
     if (!body) return
     table.querySelectorAll('.tz-s,.tz-a,.tz-rs').forEach(el => el.classList.remove('tz-s', 'tz-a', 'tz-rs'))

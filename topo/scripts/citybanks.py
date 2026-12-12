@@ -21,7 +21,7 @@ b = read_png(os.path.join(WORK, "borders_before_rivers.PNG")); al = b[..., 3]
 orig = np.where(al >= 200, (b[..., 0].astype(np.int32) << 16) | (b[..., 1].astype(np.int32) << 8) | b[..., 2], U).astype(np.int32)
 now = np.load(os.path.join(WORK, "riverborders_labels.npy"))
 base = read_png(os.path.join(LAYERS, "base.PNG"))[..., :3].astype(np.int16); ground = np.abs(base - np.array((180, 179, 191), np.int16)).max(-1) < 14; del base
-fine = read_png(os.path.join(WORK, "rivers12000.png"))[..., 3] > 128
+fine = read_png(os.path.join(LAYERS, "rivers.PNG"))[..., 3] > 128
 # distance from each dot position (a px corner: the app draws the marker at x, y) to the river's line, in 12000 px
 dist = np.zeros((2 * N, 2 * N), np.float32)
 for y0 in range(0, 2 * N, 2000):
@@ -56,4 +56,9 @@ if "write" in sys.argv[1:]:
     for c, x, y, xx, yy, *_ in moves: c["x"], c["y"] = int(xx), int(yy)
     open(path + ".tmp", "w", encoding="utf-8").write(json.dumps(cities, indent=2, ensure_ascii=False) + "\n"); os.replace(path + ".tmp", path)
     open(os.path.join(WORK, "citybanks_report.txt"), "w").write("\n".join(lines + ["All moves:"] + ["  %s (%s): (%d, %d) -> (%d, %d)" % (m[0]["name"], m[0]["nation"], m[1], m[2], m[3], m[4]) for m in moves]) + "\n")
-    print("cities.json written; now run `node scripts/coords.mjs` in the app folder")
+    # TOES era: city positions live in src/data/places.json (by id); cities.json is regenerated from it
+    pp = os.path.join(MAP, "src", "data", "places.json"); pl = json.load(open(pp)); at = {c["id"]: (c["x"], c["y"]) for c in cities}
+    for q in pl:
+        if q["id"] in at: q["x"], q["y"] = at[q["id"]]
+    open(pp + ".tmp", "w").write("[\n" + ",\n".join("  " + json.dumps(q, separators=(",", ":")) for q in pl) + "\n]\n"); os.replace(pp + ".tmp", pp)
+    print("cities.json and places.json written; now run the TOES export (writeExports) in the app folder")

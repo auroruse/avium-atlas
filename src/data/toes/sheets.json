@@ -141,7 +141,9 @@
         {
           "key": "hdi",
           "label": "HDI",
-          "type": "number",
+          "type": "computed",
+          "compute": "hdi",
+          "format": "number",
           "decimals": 3,
           "group": "Development",
           "width": 72

@@ -61,6 +61,19 @@ export function placesJson(places) {
 }
 
 const n = s => (s === '' || s == null ? NaN : Number(s))
+
+// HDI is calculated, never stored: the same arithmetic as hdiOf in src/toes/model.ts
+function hdiOf(gdp, pop, life, literacy) {
+  const clamp = x => Math.min(1, Math.max(0, x))
+  const health = clamp((life - 20) / 65)
+  const education = clamp(literacy / 100)
+  const income = clamp((Math.log(gdp / pop) - Math.log(100)) / (Math.log(75000) - Math.log(100)))
+  return Math.cbrt(health * education * income)
+}
+const hdiText = r => {
+  const v = hdiOf(n(r.gdp), n(r.population), n(r.life_expectancy), n(r.literacy))
+  return isNaN(v) ? '' : v.toFixed(3)
+}
 const thousands = v => (isNaN(v) ? '' : Math.round(v).toLocaleString('en-US'))
 
 export function writeExports(dir = DATA) {
@@ -79,7 +92,7 @@ export function writeExports(dir = DATA) {
     nations.map(r => [
       r.name, r.official, thousands(n(r.population)), thousands(n(r.gdp)),
       thousands(n(r.gdp) / n(r.population)), r.life_expectancy, r.literacy === '' ? '' : r.literacy + '%',
-      r.hdi, r.capital, r.alpha3, r.status, r.expansion_points, r.continent,
+      hdiText(r), r.capital, r.alpha3, r.status, r.expansion_points, r.continent,
     ])
   ))
 

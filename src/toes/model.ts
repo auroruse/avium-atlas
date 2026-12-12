@@ -15,7 +15,7 @@ export interface Col {
   decimals?: number
   options?: string
   sheet?: string
-  compute?: 'urban' | 'cityCount' | 'perCapita'
+  compute?: 'urban' | 'cityCount' | 'perCapita' | 'hdi'
   format?: 'number' | 'money' | 'percent'
   picture?: 'flag' | 'photo'
   go?: 'nation' | 'city' | 'capital'
@@ -107,8 +107,21 @@ export const num = (s: string | undefined) => (s === '' || s == null ? NaN : Num
 
 // Calculated columns are worked out from the stored ones every time they are
 // read, never stored, so they cannot fall behind the numbers they come from
+// HDI: the geometric mean of three indices, each held to 0..1: life expectancy
+// over 20..85, literacy, and log GDP per capita over $100..$75,000. The user's
+// own sheet formula (12 Dec 2026). scripts/toes.mjs holds the same arithmetic
+// for the exports, so change both together.
+export function hdiOf(gdp: number, pop: number, life: number, literacy: number): number {
+  const clamp = (x: number) => Math.min(1, Math.max(0, x))
+  const health = clamp((life - 20) / 65)
+  const education = clamp(literacy / 100)
+  const income = clamp((Math.log(gdp / pop) - Math.log(100)) / (Math.log(75000) - Math.log(100)))
+  return Math.cbrt(health * education * income)
+}
+
 export function computed(s: Sheet, c: Col, r: Row): number {
   if (c.compute === 'perCapita') return num(r.gdp) / num(r.population)
+  if (c.compute === 'hdi') return hdiOf(num(r.gdp), num(r.population), num(r.life_expectancy), num(r.literacy))
   const cities = sheet('cities').rows
   if (c.compute === 'cityCount') return cities.filter(x => x.nation === r.id).length
   if (c.compute === 'urban') return cities.reduce((t, x) => t + (x.nation === r.id ? num(x.population) || 0 : 0), 0)

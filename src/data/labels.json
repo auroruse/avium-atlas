@@ -220,8 +220,8 @@
   {
     "text": "FURAN",
     "type": "nation",
-    "x": 3552,
-    "y": 520,
+    "x": 3613,
+    "y": 577,
     "minZoom": 3.5,
     "maxZoom": 5,
     "tier": 3,
@@ -310,8 +310,8 @@
   {
     "text": "CORTESIA",
     "type": "nation",
-    "x": 3128,
-    "y": 2483,
+    "x": 3142,
+    "y": 2487,
     "minZoom": 3.5,
     "maxZoom": 5,
     "tier": 13,
@@ -356,16 +356,6 @@
     "maxZoom": 5,
     "tier": 13,
     "size": 8.39147496869909
-  },
-  {
-    "text": "LIVONIA",
-    "type": "nation",
-    "x": 2997,
-    "y": 2337,
-    "minZoom": 3.5,
-    "maxZoom": 5,
-    "tier": 13,
-    "size": 11
   },
   {
     "text": "GIATHKA",
@@ -470,8 +460,8 @@
   {
     "text": "SOUTH PELAGONIA",
     "type": "colony",
-    "x": 2704,
-    "y": 5250,
+    "x": 2666,
+    "y": 5247,
     "minZoom": 3.5,
     "maxZoom": 5,
     "tier": 13,
@@ -1392,5 +1382,35 @@
     "maxZoom": 5,
     "tier": 13,
     "size": 11.533673746528782
+  },
+  {
+    "text": "JIANG",
+    "type": "nation",
+    "x": 3355,
+    "y": 516,
+    "minZoom": 3.5,
+    "maxZoom": 5,
+    "tier": 13,
+    "size": 11
+  },
+  {
+    "text": "ORODIA",
+    "type": "nation",
+    "x": 2049,
+    "y": 4796,
+    "minZoom": 3.5,
+    "maxZoom": 5,
+    "tier": 13,
+    "size": 11
+  },
+  {
+    "text": "MEKHA",
+    "type": "nation",
+    "x": 4106,
+    "y": 1095,
+    "minZoom": 3.5,
+    "maxZoom": 5,
+    "tier": 13,
+    "size": 11
   }
 ]

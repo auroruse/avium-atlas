@@ -194,6 +194,12 @@ body.hybridmap .label-sea span {
   cursor: pointer;
 }
 
+/* No placer on: names are plain map again, so a pan can start on one. */
+body.placer-off .dev-label {
+  pointer-events: none !important;
+}
+body.placer-off #place-panel { display: none; }
+
 /* Dev only: same trick, for dragging and resizing instead. */
 .dev-label {
   pointer-events: auto !important;
@@ -4101,20 +4107,17 @@ html[data-vt^="sheet"]::view-transition-new(root) { animation: none; }
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
 }
 
-/* The entrance (src/intro.ts), as the Avium Anthology's: a black veil with a
-   hole in it that opens, the wordmark, and the frame's line */
+/* The entrance (src/intro.ts): a black veil, the wordmark and its loading bar */
 html.intro { overflow: hidden; }
 .intro-ui { display: grid; place-items: center; position: fixed; inset: 0; z-index: 5000; }
 html:not(.intro) .intro-ui { display: none; }
 .intro-ui .veil { position: absolute; inset: 0; background: #000; }
-.intro-ui .logo { position: relative; display: block; width: min(440px, 72vw); aspect-ratio: 1980 / 191; pointer-events: none; }
-/* the whole wordmark is one picture, wiped on left to right under one soft edge (--p, in percent) */
-.intro-ui .logo img {
-  position: absolute; inset: 0; width: 100%; height: 100%; --p: 0; opacity: 0;
-  -webkit-mask-image: linear-gradient(90deg, #000 calc(var(--p) * 1% - 14%), #0000 calc(var(--p) * 1%));
-  mask-image: linear-gradient(90deg, #000 calc(var(--p) * 1% - 14%), #0000 calc(var(--p) * 1%));
-}
-.intro-ui .frame { position: absolute; box-sizing: border-box; width: 0; height: 1px; border: 1px solid #ffffffb8; opacity: 0; pointer-events: none; }
+.intro-ui .logo { position: relative; display: block; width: min(320px, 64vw); aspect-ratio: 1980 / 191; pointer-events: none; }
+.intro-ui .logo img { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; }
+/* the loading bar: a hairline under the wordmark, filled as the map's tiles arrive */
+.intro-ui .bar { position: absolute; left: 0; right: 0; top: calc(100% + 26px); height: 1px; background: #ffffff24; overflow: hidden; }
+.intro-ui .bar i { display: block; height: 100%; background: #ffffffb8; transform: scaleX(0); transform-origin: left; transition: transform 0.25s ease-out; }
+@media (prefers-reduced-motion: reduce) { .intro-ui .bar i { transition: none; } }
 
 /* The floating bars' own controls: Measure's kind, Export's two areas */
 .fb-seg { display: grid; grid-auto-flow: column; padding: 2px; border-radius: 8px; background: rgba(255,255,255,0.07); }
