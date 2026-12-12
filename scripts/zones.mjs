@@ -376,7 +376,7 @@ export async function writeZones(root = resolve(import.meta.dirname, '..')) {
 if (process.argv[1] && process.argv[1].endsWith('zones.mjs')) {
   const r = await writeZones()
   if (!r) {
-    console.error('layers/borders.png not found')
+    console.error('layers/borders-6000.png not found (npm run borders writes it)')
     process.exit(1)
   }
   console.log(`zones — ${r.nations} nations; more than one zone: ` +

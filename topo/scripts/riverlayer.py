@@ -21,7 +21,7 @@ H = np.load(os.path.join(WORK, "height_raw.npy")).astype(np.float32); land = np.
 Hw = np.where(land, H, np.load(os.path.join(WORK, "waterlevel.npy"))); del H              # water cells carry their surface level
 relh = Hw - ndi.minimum_filter(Hw, 17)                                                    # height above the local valley floor
 drawn = read_png(os.path.join(LAYERS, "rivers-drawn.PNG"))[..., 3] > 0
-bord = read_png(os.path.join(LAYERS, "borders.PNG")); eiv = np.zeros((6000, 6000), bool); cols = {}
+bord = read_png(os.path.join(LAYERS, "borders-drawn.PNG")); eiv = np.zeros((6000, 6000), bool); cols = {}
 for r in csv.DictReader(open(os.path.join(MAP, "src", "data", "coordinates.tsv"), encoding="utf-8"), delimiter="\t"):
     if r["KIND"] == "city" and r["NATION"] == "Eivorie" and r["X"]:
         x, y = int(float(r["X"])), int(float(r["Y"]))

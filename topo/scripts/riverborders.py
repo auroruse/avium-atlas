@@ -1,8 +1,9 @@
 """Put the borders that run alongside a river onto the river (user, 15 Nov 2026: "Every border needs to be aesthetically
 pleasing in reference to rivers"; reach 15 px, unclaimed land trades too, a city keeps its country and that stretch stays).
 
-layers/borders.PNG is flat fills, one colour per nation, no drawn line: a border is where two colours meet. The layer as the
-user drew it is kept in work/borders_before_rivers.PNG and every run starts from that copy.
+layers/borders-drawn.PNG is the drawing as exported from ibis (6000 px), flat fills, one colour per nation, no drawn line: a
+border is where two colours meet. Every run starts from it and nothing here writes to it. The map's layers/borders.PNG is
+derived: this on the 6000 grid, then borders12.py down the middle of the 12000 px river (scripts/borderfit.mjs runs both).
 
 How: for each pair of neighbours the line between them is redrawn as the cheapest line that separates them (a minimum cut),
 where a line may only run in three places:
@@ -29,9 +30,9 @@ on the link cost (links still ruler-straight); a 0.75 threshold for "under the r
 without the river-distance limit (a river crossing a thin strip of a country handed the whole strip over).
 
 Never touched: the sea, the base map's white coastline stroke (the fills stop at it), soft-edged pixels, stray pieces of
-SPECK px or less. Writes work/borders_snapped.PNG (layers/borders.PNG with `install`), work/riverborders.png (what moved),
+SPECK px or less. Writes work/borders_snapped.PNG, work/riverborders.png (what moved),
 work/riverborders_labels.npy (for citybanks.py) and work/riverborders_report.txt.
-Run after riverlayer.py; then citybanks.py write; then node scripts/coords.mjs and npm run tile in the app folder."""
+Run by `npm run borders` in the app folder (scripts/borderfit.mjs), with citybanks.py and borders12.py after it."""
 import sys, os, csv, shutil, time; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import *
 from scipy import ndimage as ndi, sparse
@@ -56,8 +57,7 @@ N = 6000
 t0 = time.time()
 def tick(s): print("[%4d s] %s" % (time.time() - t0, s), flush=True)
 
-P = os.path.join(LAYERS, "borders.PNG"); keep = os.path.join(WORK, "borders_before_rivers.PNG")
-if not os.path.exists(keep): shutil.copy(P, keep)
+keep = os.path.join(LAYERS, "borders-drawn.PNG")          # the drawing, as exported from ibis; never written here
 b = read_png(keep).copy(); al = b[..., 3]
 land = np.load(os.path.join(WORK, "land12k.npy")).reshape(N, 2, N, 2).mean((1, 3)) >= 0.5
 # The fills cover the base map's ground and stop at its white coastline stroke (138 px of 5.9M stray onto it), so ground is
@@ -320,8 +320,7 @@ ch = fin != orig; out = b.copy(); mv = ch & (fin >= 0)
 out[mv, 0] = (fin[mv] >> 16) & 255; out[mv, 1] = (fin[mv] >> 8) & 255; out[mv, 2] = fin[mv] & 255; out[mv, 3] = 255
 out[ch & (fin == U)] = 0; ch = cur != orig
 cand = os.path.join(WORK, "borders_snapped.PNG"); write_png(cand, out)
-if "install" in sys.argv[1:]: shutil.copyfile(cand, P); print("installed as layers/borders.PNG")
-else: print("wrote work/borders_snapped.PNG; run with `install` to put it in layers/")
+print("wrote work/borders_snapped.PNG (borders12.py carries it to 12000 px)")
 vis = np.where(land[..., None], 90, 30).astype(np.uint8).repeat(3, -1); vis[r6] = (70, 120, 220); vis[bpix] = (230, 60, 60); vis[ch] = (240, 200, 40)
 write_png(os.path.join(WORK, "riverborders.png"), vis)
 
@@ -332,7 +331,7 @@ def hidden(lb):
         q = sh(lb, dy, dx); e = (lb != q) & (lb != NONE) & (q != NONE) & (d_r <= REACH); tot += int(e.sum()); und += int((e & (dep >= UNDER)).sum())
     return tot, und
 t_, u_ = hidden(orig); t2, u2 = hidden(cur); lab, k = ndi.label(ch, S8)
-rep = ["Borders onto rivers, reach %d px. Started from work/borders_before_rivers.PNG." % REACH,
+rep = ["Borders onto rivers, reach %d px. Started from layers/borders-drawn.PNG." % REACH,
        "Ground that changed hands: %d px (6000 grid) in %d patches; unclaimed land painted: %d px, nation ground cleared: %d px."
        % (int(ch.sum()), k, int((ch & (orig == U)).sum()), int((ch & (cur == U)).sum())),
        "Border within %d px of a river: %d px, under the river's line before: %d (%.0f%%), now: %d of %d (%.0f%%)."

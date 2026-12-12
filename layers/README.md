@@ -5,12 +5,13 @@ Export these from ibis Paint as separate 6000×6000 PNGs:
 | File | ibis Paint Layer | Notes |
 |------|-----------------|-------|
 | `base.png` | Layer 1 — Land and sea | Fully opaque, no text or markers |
-| `borders.png` | Layer 3 — National borders | Transparent background |
+| `borders-drawn.PNG` | Layer 3 — National borders | Transparent background. The drawing: the map's `borders.PNG` (12000×12000) is fitted to the rivers from it by `npm run borders`, which `npm run tile` also runs when this changes. Draw over `rivers-ibis.PNG` (the current rivers at 6000); a border within 3 px of a river ends up down its middle |
 
 Four more are written here by `topo/`, never exported by hand (see `topo/README.md`):
 
 | File | Notes |
 |------|-------|
+| `borders.png` | 12000×12000, the borders fitted to the rivers (`topo/scripts/borders12.py`); `borders-6000.PNG` is the same fit at 6000, which areas and time zones are measured on |
 | `rivers.png` | Real rivers carried through the Pangaea overlay, plus Eivorie's from the drawing. Exporting layer 4 over it puts the hand-drawn rivers back |
 | `rivers-drawn.PNG` | The hand-drawn rivers as last exported. `topo/` reads Eivorie's rivers and the river cities from it |
 | `relief.png`, `contours.png` | 12000×12000, the Political map's shaded ground and the contour lines |

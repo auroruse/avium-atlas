@@ -30,7 +30,9 @@ def crop12(name):
     c = slice(int(2 * X0) - 40, int(2 * (X0 + W * K)) + 40); return a[r, c], r.start, c.start
 
 rv, ry, rx = crop12("rivers.PNG")
-bd = read_png(os.path.join(LAYERS, "borders.PNG")).repeat(2, 0).repeat(2, 1)[ry:ry + rv.shape[0], rx:rx + rv.shape[1]]
+bd = read_png(os.path.join(LAYERS, "borders.PNG"))                      # the fitted layer, 12000 px
+if bd.shape[0] == 6000: bd = bd.repeat(2, 0).repeat(2, 1)
+bd = bd[ry:ry + rv.shape[0], rx:rx + rv.shape[1]]
 for name, ground, borders in (("political", "relief.png", 0.75), ("terrain", "terrain.png", 0.0)):
     g = crop12(ground)[0][..., :3]
     img = over(g, bd, borders) if borders else g.astype(np.float32)

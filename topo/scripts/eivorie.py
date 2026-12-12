@@ -27,7 +27,7 @@ RIM = 60                          # px (12000 grid) of the neighbours' land the 
 
 def _mask6000():
     """Eivorie's land on the borders layer (6000 grid), found as riverlayer.py finds it: the fills its cities stand in"""
-    bord = read_png(os.path.join(LAYERS, "borders.PNG")); eiv = np.zeros((6000, 6000), bool); cols = {}
+    bord = read_png(os.path.join(LAYERS, "borders-drawn.PNG")); eiv = np.zeros((6000, 6000), bool); cols = {}
     for r in csv.DictReader(open(os.path.join(MAP, "src", "data", "coordinates.tsv"), encoding="utf-8"), delimiter="\t"):
         if r["KIND"] == "city" and r["NATION"] == "Eivorie" and r["X"]:
             x, y = int(float(r["X"])), int(float(r["Y"]))

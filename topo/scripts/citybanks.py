@@ -17,7 +17,7 @@ MAXMOVE, CLEAR, APART, N = 8, 2.0, 2.0, 6000        # px; clear of the river's d
 NONE, U = -9, -1
 path = os.path.join(MAP, "src", "data", "cities.json"); raw = open(path, encoding="utf-8").read(); cities = json.loads(raw)
 assert json.dumps(cities, indent=2, ensure_ascii=False) + "\n" == raw, "cities.json is not in the form this script writes back"
-b = read_png(os.path.join(WORK, "borders_before_rivers.PNG")); al = b[..., 3]
+b = read_png(os.path.join(LAYERS, "borders-drawn.PNG")); al = b[..., 3]
 orig = np.where(al >= 200, (b[..., 0].astype(np.int32) << 16) | (b[..., 1].astype(np.int32) << 8) | b[..., 2], U).astype(np.int32)
 now = np.load(os.path.join(WORK, "riverborders_labels.npy"))
 base = read_png(os.path.join(LAYERS, "base.PNG"))[..., :3].astype(np.int16); ground = np.abs(base - np.array((180, 179, 191), np.int16)).max(-1) < 14; del base

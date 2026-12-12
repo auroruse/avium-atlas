@@ -4,6 +4,8 @@ layers/*.png
 layers/*.PNG
 # which drawing each tile set came from; the drawings themselves are not in the repo
 .tilestamp.json
+# which drawing and rivers the fitted borders came from (scripts/borderfit.mjs)
+.borderfit.json
 .DS_Store
 banners-original/
 # derived from src/assets/cities by scripts/thumbs.mjs, rebuilt on every build

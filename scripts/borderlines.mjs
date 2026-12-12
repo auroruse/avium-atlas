@@ -25,10 +25,12 @@ import sharp from 'sharp'
 import { existsSync, writeFileSync } from 'fs'
 import { join, resolve } from 'path'
 
-const COAST_REACH = 3
+// Both in 6000 px, the grid the drawing was made on; the layer read here is the
+// 12000 px fit, so they are scaled by how much finer it is
+const COAST_REACH_6000 = 3
 // The largest patch of unclaimed ground, in px, that is taken for a gap in the
 // drawing and not for a territory nobody holds
-const POCKET = 400
+const POCKET_6000 = 400
 // How far a line may stray from the pixel edges it was traced along. The trace
 // runs between pixels, so a diagonal border is a staircase of unit steps; this
 // is enough to turn a staircase into its diagonal and not enough to cut a corner
@@ -48,6 +50,10 @@ export async function writeBorderLines(root = resolve(import.meta.dirname, '..')
   const { data, info } = await sharp(bordersPath).raw().toBuffer({ resolveWithObject: true })
   const { width: w, height: h, channels: C } = info
   const n = w * h
+  // the lines go out in 6000 px units whatever the layer's size, as the app reads them
+  const k = w / 6000
+  const COAST_REACH = Math.round(COAST_REACH_6000 * k)
+  const POCKET = Math.round(POCKET_6000 * k * k)
   const mono = await sharp(monoPath).resize(w, h, { kernel: 'nearest' }).extractChannel(0).raw().toBuffer()
 
   // 0 for unclaimed; otherwise the packed colour plus one, so black is a colour too
@@ -193,7 +199,7 @@ export async function writeBorderLines(root = resolve(import.meta.dirname, '..')
     before += l.length / 2
     const s = simplify(l, TOLERANCE)
     after += s.length / 2
-    return s
+    return k === 1 ? s : s.map(v => v / k)
   })
 
   writeFileSync(join(root, 'src', 'data', 'borderlines.json'), JSON.stringify(out) + '\n')

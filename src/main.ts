@@ -415,7 +415,7 @@ L.rectangle(contentBounds, {
   fill: false,
   interactive: false,
 }).addTo(map)
-const bordersLayer = tiledLayer('borders').addTo(map)
+const bordersLayer = tiledLayer('borders', 'overlayPane', { maxNative: 6 }).addTo(map)
 // Drawn at 12000px like the terrain it runs through, so it stays a line one level deeper
 const riversLayer = tiledLayer('rivers', 'overlayPane', { maxNative: 6, zIndex: 3 }).addTo(map)
 // Over the border tint, under the rivers

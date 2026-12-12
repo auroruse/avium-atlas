@@ -50,7 +50,10 @@ function pxArea(x, y) {
 // and, for each component, its colour, size, centroid and owning nation. The
 // areas below and the time zones in zones.mjs are both read off this.
 export async function territories(root = resolve(import.meta.dirname, '..')) {
-  const bordersPath = join(root, 'layers', 'borders.png')
+  // The 6000 px fit (topo/scripts/borders12.py writes it beside the 12000 px
+  // layer the map shows): everything here is measured on the 6000 grid the
+  // cities are placed on, and the two differ only down the middle of rivers
+  const bordersPath = join(root, 'layers', 'borders-6000.png')
   const dataDir = join(root, 'src', 'data')
   if (!existsSync(bordersPath)) return null
 
@@ -172,7 +175,7 @@ export async function writeAreas(root = resolve(import.meta.dirname, '..')) {
 if (process.argv[1] && process.argv[1].endsWith('areas.mjs')) {
   const r = await writeAreas()
   if (!r) {
-    console.error('layers/borders.png not found — nothing to measure')
+    console.error('layers/borders-6000.png not found — nothing to measure (npm run borders writes it)')
     process.exit(1)
   }
   console.log(

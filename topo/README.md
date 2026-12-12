@@ -218,8 +218,13 @@ areas; that was chosen over streaks.
   an assumption (the map gives none), set to sit with the neighbours: 98% under 900 m, summits about 1,500 m. Its relief
   was matched to the neighbours' scale by scale (3-30 km bands within a few metres of theirs). Eased into the neighbours'
   ground over about 50 km.
-- **Borders onto rivers** (`riverborders.py`, by hand after `riverlayer.py`; writes `work/borders_snapped.PNG`, and
-  `layers/borders.PNG` with `install`). Each pair of neighbours' border is redrawn as the cheapest line that separates
+- **Borders onto rivers** (`riverborders.py`, then `borders12.py`; both run by `npm run borders` in the app folder, and by
+  `npm run tile` whenever `layers/borders-drawn.PNG` or the rivers have changed since the last fit). The drawing is
+  `layers/borders-drawn.PNG`, exported from ibis at 6000 px; nothing writes to it except `provfill.py`. `riverborders.py`
+  fits it on the 6000 grid at reach 3 px (`work/borders_snapped.PNG`, copied to `layers/borders-6000.PNG`, which areas
+  and zones measure); `borders12.py` doubles that and puts each border under a river down the middle of the 12000 px
+  river (`layers/borders.PNG`, 12000 px, what the map tiles and traces its border lines from), putting back any patch more
+  than 2.5 px from the 6000 line (a second channel close by) and any stretch that would move a city. Each pair of neighbours' border is redrawn as the cheapest line that separates
   them, where a line may only run under a river (cheapest down the middle of its drawn width, so the river hides it), on
   the border as drawn, or on a short link between the two through ground that lies between a border and a river no more
   than 15 px apart. Nowhere else, so a border with no river beside it stays exactly as drawn. A quarter of all border was
@@ -227,9 +232,9 @@ areas; that was chosen over streaks.
   that changes hands is then checked (mostly river on its new edge, no country split, no city moved to another country
   unless it stands at the river) and put back as drawn if it fails. Never touched: the sea, the base map's white
   coastline stroke, stray pieces of 40 px or less. `borderprev.py` draws before/after pictures; the report is
-  `work/riverborders_report.txt`; the layer as drawn is kept in `work/borders_before_rivers.PNG`. Earlier tries that
+  `work/riverborders_report.txt` and `work/borders12_report.txt`. Earlier tries that
   failed: a zone round borders on drawn rivers (caught 35 patches), any border near any river, a watershed, boxes.
-- **Cities out of rivers** (`citybanks.py`, after `riverborders.py`; `write` to apply, then `node scripts/coords.mjs`).
+- **Cities out of rivers** (`citybanks.py write`, run by `npm run borders` after `riverborders.py`, then the TOES exports).
   `riverlayer.py` runs a traced river through every city that stood on a drawn one, so the dot sat on the river's line.
   Each such dot goes to the nearest px clear of the river, on ground, in the country it was in, at most 8 px away; a city
   left on the far bank of a river that became its country's border is brought back to its own bank.

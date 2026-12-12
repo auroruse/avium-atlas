@@ -6,6 +6,7 @@ import { join, resolve } from 'path'
 import { writeAreas } from './areas.mjs'
 import { writeZones } from './zones.mjs'
 import { writeBorderLines } from './borderlines.mjs'
+import { fitBorders, fitNeeded } from './borderfit.mjs'
 
 const root = resolve(import.meta.dirname, '..')
 const layersDir = join(root, 'layers')
@@ -308,6 +309,10 @@ if (requested && !LAYERS[requested]) {
 }
 
 const todo = requested ? { [requested]: LAYERS[requested] } : LAYERS
+
+// layers/borders.PNG is made from the drawing (borders-drawn.PNG) by the river
+// fit, so a new export from ibis is fitted before the borders are tiled
+if (todo.borders && fitNeeded()) fitBorders()
 
 for (const [name, opts] of Object.entries(todo)) {
   const input = join(layersDir, `${name}.png`)

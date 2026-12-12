@@ -1,4 +1,4 @@
-"""Colour whole provinces on layers/borders.PNG, in the overlay's own frame.
+"""Colour whole provinces on layers/borders-drawn.PNG (the drawing; the fit to the rivers runs after), in the overlay's own frame.
 usage: provfill.py [write] "Admin:Name,Name,..." #rrggbb  [more "Admin:Names" #colour pairs] ...
 Real province polygons (data/ne_admin1, Natural Earth 10m admin-1) are carried onto the map through the raw overlay warp
 (work/warps.pkl, region by work/own.npy), NOT work/place.npz: place.npz carries relax.py's and nudge.py's shifts, which
@@ -32,7 +32,7 @@ def main(args):
     recs = [(dict(zip(fl, sr.record)), sr.shape) for sr in sf.shapeRecords()]
     warps = pickle.load(open(os.path.join(WORK, "warps.pkl"), "rb")); own = np.load(os.path.join(WORK, "own.npy"))
     pl = np.load(os.path.join(WORK, "place.npz")); plat, plon = pl["lat"], pl["lon"]
-    bp = os.path.join(LAYERS, "borders.PNG"); b = read_png(bp); base = read_png(os.path.join(LAYERS, "base.PNG"))[..., :3]
+    bp = os.path.join(LAYERS, "borders-drawn.PNG"); b = read_png(bp); base = read_png(os.path.join(LAYERS, "base.PNG"))[..., :3]
     land = ~((base == [62, 78, 111]).all(-1) | (base == [255, 255, 255]).all(-1)); fillable = land
     for spec, col in groups:
         col = col.lstrip("#"); rgb = [int(col[i:i + 2], 16) for i in (0, 2, 4)]
@@ -68,6 +68,6 @@ def main(args):
         if not write: cur[t, 0], cur[t, 1], cur[t, 2], cur[t, 3] = rgb + [255]
         a = cur[..., 3:4].astype(float) / 255; img = (base * (1 - a) + cur[..., :3] * a).astype(np.uint8)[cy0:cy1, cx0:cx1]
         write_png(os.path.join(WORK, "provfill_preview_%s.png" % col), np.repeat(np.repeat(img, 3, 0), 3, 1))
-    if write: write_png(bp, b); print("wrote layers/borders.PNG")
+    if write: write_png(bp, b); print("wrote layers/borders-drawn.PNG; run npm run borders in the app folder, and import the layer back into ibis")
 
 if __name__ == "__main__": main(sys.argv[1:])

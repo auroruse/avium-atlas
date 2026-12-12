@@ -12,7 +12,8 @@
     "areas": "node --max-old-space-size=4096 scripts/areas.mjs",
     "exports": "node scripts/toes.mjs",
     "zones": "node --max-old-space-size=6144 scripts/zones.mjs",
-    "tile": "node scripts/tile.mjs"
+    "tile": "node scripts/tile.mjs",
+    "borders": "node scripts/borderfit.mjs"
   },
   "dependencies": {
     "html2canvas": "^1.4.1",
