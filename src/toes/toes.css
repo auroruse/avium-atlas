@@ -450,8 +450,35 @@ td.tz-dd > .tz-car { display: none; color: var(--tz-ink3); }
   .tz-nav { flex-direction: row; margin: 0; gap: 4px; overflow-x: auto; }
   .tz-sheet { padding: 7px 9px; }
   .tz-sheet .tz-ico, .tz-sheet .tz-n { display: none; }
-  .tz-wrap, .tz-tools, .tz-bar .tz-mode, .tz-dl { display: none !important; }
-  .tz-list { display: block; }
-  .tz-search { width: 0; flex: 1; }
+  .tz-wrap, .tz-tools, .tz-bar .tz-mode, .tz-dl, .tz-merge { display: none !important; }
+  /* a flex column only scrolls its child when the child may be shorter than its content */
+  .tz-main, .tz-list { min-height: 0; }
+  .tz-list { display: block; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+  .tz-bar { padding: 12px 12px 10px; gap: 8px; }
+  .tz-titlebar { flex: none; }
+  /* 16px so iOS does not zoom the page in when the field takes focus */
+  .tz-search { width: 0; min-width: 0; flex: 1; font-size: 16px; height: 34px; }
   .tz-grow { display: none; }
+  .tz-sortbtn {
+    flex: none;
+    max-width: 128px;
+    height: 34px;
+    padding: 0 11px 0 10px;
+    border: 1px solid var(--tz-line2);
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--tz-ink2);
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font: 500 13px/1 inherit;
+    font-family: inherit;
+    cursor: pointer;
+  }
+  .tz-sortbtn svg { flex: none; }
+  .tz-sortbtn span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tz-sortmenu { max-height: min(60vh, 420px); }
+  .tz-sortmenu button { min-height: 40px; }
+  .tz-sortmenu button.on { color: #fff; font-weight: 600; }
 }
+@media (min-width: 900px) { .tz-sortbtn { display: none; } }

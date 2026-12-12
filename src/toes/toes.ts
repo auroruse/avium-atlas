@@ -46,7 +46,8 @@ export function initToes(host: ToesHost) {
   let open = false
   // Nations only, and only in Preview: an edit has to land on a real row
   let mergeOn = false
-  const merging = () => mergeOn && mode === 'view' && cur.key === 'nations'
+  // and not on a phone (user, 12 Dec 2026)
+  const merging = () => mergeOn && mode === 'view' && cur.key === 'nations' && !narrow()
 
   // ---------- journal: unsaved edits survive a reload ----------
   const JKEY = (s: Sheet) => `toes-journal-${s.key}`
@@ -91,6 +92,7 @@ export function initToes(host: ToesHost) {
         </div>
         <span class="tz-grow"></span>
         <input class="tz-search" type="search" placeholder="Search" autocomplete="off">
+        <button class="tz-sortbtn" aria-haspopup="menu"></button>
         <button class="tz-ib tz-dl" title="Download TSV">${I.download}</button>
         ${editor ? `<div class="tz-seg tz-mode"><button data-m="edit">Edit</button><button data-m="view">Preview</button></div>` : ''}
       </div>
@@ -268,6 +270,7 @@ export function initToes(host: ToesHost) {
     mg.title = mode === 'edit' ? 'Preview Only' : ''
     vis = rowsInView()
     cols = cur.cols
+    drawSortBtn()
     // a redraw can take rows away (undo, a filter, a delete); the selection never
     // points past what is shown
     const lastR = vis.length - 1, lastC = cols.length - 1
@@ -594,7 +597,7 @@ export function initToes(host: ToesHost) {
     menu.style.top = Math.min(anchor.bottom + 4, window.innerHeight - 320) + 'px'
     menu.hidden = false
   }
-  const closeMenu = () => { menu.hidden = true; menu.innerHTML = ''; menu.onclick = null; menu.oninput = null; menu.onchange = null }
+  const closeMenu = () => { menu.hidden = true; menu.innerHTML = ''; menu.classList.remove('tz-sortmenu'); menu.onclick = null; menu.oninput = null; menu.onchange = null }
   // The mousedown that opens a menu also reaches the page's click-outside check;
   // it is remembered here so that check lets it through
   let opening: Event | null = null
@@ -653,9 +656,45 @@ export function initToes(host: ToesHost) {
     render()
   }
 
+  // Phones have no header to tap: a Sort button lists the sheet's columns.
+  // A new column sorts descending, as a header's first press does; the sorted
+  // column again flips it.
+  const sortBtn = $<HTMLButtonElement>('.tz-sortbtn')
+  function drawSortBtn() {
+    const v = view()
+    const c = cur.def.columns.find(x => x.key === v.sortKey)
+    sortBtn.innerHTML = `${I.sort}<span>${c ? esc(c.label) : 'Sort'}</span>`
+  }
+  function openSortMenu() {
+    const v = view()
+    let h = '', group = ''
+    for (const c of cols) {
+      if (c.group !== group) { group = c.group; h += `<div class="tz-mhead">${esc(group)}</div>` }
+      const on = v.sortKey === c.key
+      h += `<button data-k="${c.key}"${on ? ' class="on"' : ''}>${esc(c.label)}${on ? `<span class="tz-ck">${v.asc ? I.caretUp : I.caretDown}</span>` : ''}</button>`
+    }
+    menu.innerHTML = h
+    menu.classList.add('tz-sortmenu')
+    placeMenu(sortBtn.getBoundingClientRect(), 220)
+    menu.onclick = e => {
+      const b = (e.target as HTMLElement).closest('[data-k]') as HTMLElement | null
+      if (!b) return
+      pins.get(cur.key)!.clear()
+      if (v.sortKey === b.dataset.k) v.asc = !v.asc
+      else { v.sortKey = b.dataset.k!; v.asc = false }
+      closeMenu()
+      render()
+      list.scrollTo(0, 0)
+    }
+  }
+  sortBtn.addEventListener('click', () => {
+    if (!menu.hidden && menu.classList.contains('tz-sortmenu')) return closeMenu()
+    openSortMenu()
+  })
+
   document.addEventListener('mousedown', e => {
     if (e === opening) return
-    if (!menu.hidden && !menu.contains(e.target as Node) && !(e.target as HTMLElement).closest('.tz-hm')) closeMenu()
+    if (!menu.hidden && !menu.contains(e.target as Node) && !(e.target as HTMLElement).closest('.tz-hm, .tz-sortbtn')) closeMenu()
   })
 
   // ---------- toolbar ----------
@@ -1057,7 +1096,13 @@ export function initToes(host: ToesHost) {
     document.body.classList.remove('toes-open')
     setHash()
   }
-  window.addEventListener('resize', () => { if (open && narrow()) drawList() })
+  // crossing the phone width turns the merge on or off, so the rows are taken again
+  let wasNarrow = narrow()
+  window.addEventListener('resize', () => {
+    if (!open) return
+    if (narrow() !== wasNarrow) { wasNarrow = narrow(); closeMenu(); if (mergeOn) return render() }
+    if (narrow()) drawList()
+  })
 
   // What Save has to write for TOES. The host sends these in the same request as
   // its own files: a save reloads the page, so it has to be one request or none.
