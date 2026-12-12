@@ -212,7 +212,7 @@
           "type": "link",
           "sheet": "nations",
           "group": "City",
-          "width": 190
+          "width": 150
         },
         {
           "key": "alpha3",
@@ -245,19 +245,19 @@
           "width": 122
         },
         {
-          "key": "native_script",
-          "label": "Native Script",
-          "type": "text",
-          "group": "Source",
-          "width": 150,
-          "none": "N/A"
-        },
-        {
           "key": "stat_donor",
           "label": "Stat Donor",
           "type": "donor",
-          "group": "Source",
+          "group": "Miscellaneous",
           "width": 210
+        },
+        {
+          "key": "native_script",
+          "label": "Native Script",
+          "type": "text",
+          "group": "Miscellaneous",
+          "width": 110,
+          "none": "N/A"
         }
       ],
       "sort": {

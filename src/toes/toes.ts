@@ -2,7 +2,7 @@
 // (?dev) it is edited in place and saved straight to src/data/toes/.
 import './toes.css'
 import {
-  sheets, sheet, Sheet, OPTIONS, computed, colType, decimals, isNumeric, sortValue, linkName,
+  sheets, sheet, Sheet, OPTIONS, computed, colType, decimals, isNumeric, sortValue, linkName, mergedNations, setMergeIds,
   formatNumber, parseNumber, flagOf, photoOf, fold, num,
   type Col, type Row, type CellStyle, type Rule,
 } from './model'
@@ -44,6 +44,9 @@ export function initToes(host: ToesHost) {
   let act = { r: 0, c: 0 }
   let editing: { r: number; c: number; input: HTMLInputElement } | null = null
   let open = false
+  // Nations only, and only in Preview: an edit has to land on a real row
+  let mergeOn = false
+  const merging = () => mergeOn && mode === 'view' && cur.key === 'nations'
 
   // ---------- journal: unsaved edits survive a reload ----------
   const JKEY = (s: Sheet) => `toes-journal-${s.key}`
@@ -82,7 +85,10 @@ export function initToes(host: ToesHost) {
     </aside>
     <section class="tz-main">
       <div class="tz-bar">
-        <h1 class="tz-title"></h1>
+        <div class="tz-titlebar">
+          <h1 class="tz-title"></h1>
+          <button class="tz-merge" aria-pressed="false" hidden>${I.merge}Merge Dependencies</button>
+        </div>
         <span class="tz-grow"></span>
         <input class="tz-search" type="search" placeholder="Search" autocomplete="off">
         <button class="tz-ib tz-dl" title="Download TSV">${I.download}</button>
@@ -221,6 +227,7 @@ export function initToes(host: ToesHost) {
   function rowsInView(): Row[] {
     const v = view()
     let rows = cur.rows.slice()
+    if (merging()) { const m = mergedNations(); rows = m.rows.slice(); setMergeIds(m.ids) } else setMergeIds(null)
     const pin = pins.get(cur.key)!
     if (v.q) {
       const q = fold(v.q)
@@ -254,6 +261,11 @@ export function initToes(host: ToesHost) {
     root.classList.toggle('tz-edit', mode === 'edit')
     root.querySelectorAll('.tz-mode button').forEach(b => b.classList.toggle('on', (b as HTMLElement).dataset.m === mode))
     $('.tz-title').textContent = cur.title
+    const mg = $<HTMLButtonElement>('.tz-merge')
+    mg.hidden = cur.key !== 'nations'
+    mg.setAttribute('aria-pressed', String(merging()))
+    mg.disabled = mode === 'edit'
+    mg.title = mode === 'edit' ? 'Preview Only' : ''
     vis = rowsInView()
     cols = cur.cols
     // a redraw can take rows away (undo, a filter, a delete); the selection never
@@ -733,6 +745,12 @@ export function initToes(host: ToesHost) {
     mode = b.dataset.m as 'edit' | 'view'
     render()
     wrap.focus()
+  })
+  $('.tz-merge').addEventListener('click', () => {
+    mergeOn = !mergeOn
+    ranges = []; act = { r: 0, c: 0 }
+    render()
+    wrap.scrollTo(0, 0)
   })
   search.addEventListener('input', () => { view().q = search.value.trim(); ranges = []; render() })
   $('.tz-dl').addEventListener('click', () => {

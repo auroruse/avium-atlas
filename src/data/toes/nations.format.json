@@ -12,5 +12,22 @@
         "m": 1
       }
     }
+  ],
+  "order": [
+    "name",
+    "capital",
+    "continent",
+    "alpha3",
+    "population",
+    "urban",
+    "city_count",
+    "gdp",
+    "gdp_pc",
+    "hdi",
+    "life_expectancy",
+    "literacy",
+    "official",
+    "status",
+    "expansion_points"
   ]
 }

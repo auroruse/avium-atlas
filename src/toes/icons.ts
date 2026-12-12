@@ -39,5 +39,7 @@ export const I = {
   trash: s(15, '<path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13"/>'),
   globe: s(18, '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.6 2.6 2.6 14.4 0 17M12 3.5c-2.6 2.6-2.6 14.4 0 17"/>', ' stroke-width="1.9"'),
   city: s(18, '<path d="M4 20V9l5-3v14M9 20V4l7 3v13M16 20v-9l4 2v7M3 20h18"/>', ' stroke-width="1.9"'),
+  // two lines running into one
+  merge: s(14, '<path d="M6 3v3c0 3.5 6 4.5 6 8.5V21M18 3v3c0 3.5-6 4.5-6 8.5"/>'),
   close: s(12, '<path d="M6 6l12 12M18 6L6 18"/>'),
 }

@@ -119,13 +119,64 @@ export function hdiOf(gdp: number, pop: number, life: number, literacy: number):
   return Math.cbrt(health * education * income)
 }
 
+// While dependencies are merged, a nation's row stands for its whole bloc, so
+// its cities are the cities of every member. Set by the sheet around a render.
+let mergeIds: Map<string, string[]> | null = null
+export function setMergeIds(m: Map<string, string[]> | null) { mergeIds = m }
+
 export function computed(s: Sheet, c: Col, r: Row): number {
   if (c.compute === 'perCapita') return num(r.gdp) / num(r.population)
   if (c.compute === 'hdi') return hdiOf(num(r.gdp), num(r.population), num(r.life_expectancy), num(r.literacy))
   const cities = sheet('cities').rows
-  if (c.compute === 'cityCount') return cities.filter(x => x.nation === r.id).length
-  if (c.compute === 'urban') return cities.reduce((t, x) => t + (x.nation === r.id ? num(x.population) || 0 : 0), 0)
+  const ids = mergeIds?.get(r.id) ?? [r.id]
+  if (c.compute === 'cityCount') return cities.filter(x => ids.includes(x.nation)).length
+  if (c.compute === 'urban') return cities.reduce((t, x) => t + (ids.includes(x.nation) ? num(x.population) || 0 : 0), 0)
   return NaN
+}
+
+// The nation a dependency answers to: the row that shares its Alpha-3 code and
+// is not a colony. ELV is shared by Elvester and Noradia; Thule and New
+// Celyddon belong to Elvester (user, 12 Dec 2026). A nation that is not a
+// colony answers to nobody.
+export function overlordOf(n: Row): Row | undefined {
+  if (n.status !== 'Colony') return
+  return sheet('nations').rows.find(r => r.alpha3 === n.alpha3 && r.status !== 'Colony' && (n.alpha3 !== 'ELV' || r.name === 'Elvester'))
+}
+
+// The nations sheet with every dependency folded into its overlord: population
+// and GDP are summed, life expectancy and literacy are averaged by population,
+// and HDI follows from those through the sheet's own formula. Everything else
+// is the overlord's. Rows are copies; the sheet itself is never touched.
+export function mergedNations(): { rows: Row[]; ids: Map<string, string[]> } {
+  const all = sheet('nations').rows
+  const deps = new Map<string, Row[]>()
+  for (const n of all) {
+    const lord = overlordOf(n)
+    if (lord) deps.set(lord.id, [...(deps.get(lord.id) ?? []), n])
+  }
+  const ids = new Map<string, string[]>()
+  const rows: Row[] = []
+  for (const n of all) {
+    if (n.status === 'Colony' && overlordOf(n)) continue
+    const members = [n, ...(deps.get(n.id) ?? [])]
+    ids.set(n.id, members.map(x => x.id))
+    if (members.length === 1) { rows.push(n); continue }
+    const sum = (k: string) => members.reduce((t, x) => t + (num(x[k]) || 0), 0)
+    const weighted = (k: string) => {
+      const have = members.filter(x => !isNaN(num(x[k])) && num(x.population) > 0)
+      const w = have.reduce((t, x) => t + num(x.population), 0)
+      return w ? have.reduce((t, x) => t + num(x[k]) * num(x.population), 0) / w : NaN
+    }
+    const life = weighted('life_expectancy'), lit = weighted('literacy')
+    rows.push({
+      ...n,
+      population: String(sum('population')),
+      gdp: String(sum('gdp')),
+      life_expectancy: isNaN(life) ? '' : life.toFixed(1),
+      literacy: isNaN(lit) ? '' : lit.toFixed(1),
+    })
+  }
+  return { rows, ids }
 }
 
 export function colType(s: Sheet, c: Col): ColType | 'number' | 'money' | 'percent' {

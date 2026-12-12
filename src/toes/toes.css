@@ -87,6 +87,31 @@ body.toes-open #place-panel { display: none; }
 .tz-bar { display: flex; align-items: center; gap: 10px; padding: 14px 18px 10px; }
 .tz-title { margin: 0; font: 700 20px/1 -apple-system, 'SF Pro Display', system-ui, sans-serif; letter-spacing: -0.02em; }
 .tz-grow { flex: 1; }
+.tz-titlebar { display: flex; align-items: center; gap: 12px; min-width: 0; }
+/* A quiet toolbar toggle: grey text until it is on, then white with the icon
+   in the accent, on the same faint fill the toolbar's buttons use */
+.tz-merge {
+  height: 26px;
+  padding: 0 9px 0 7px;
+  border: none;
+  border-radius: 6px;
+  background: none;
+  color: var(--tz-ink3);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font: 500 12.5px/1 inherit;
+  font-family: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 0.12s, background 0.12s;
+}
+.tz-merge[hidden] { display: none; }
+.tz-merge:hover { color: var(--tz-ink2); background: rgba(255, 255, 255, 0.07); }
+.tz-merge[aria-pressed='true'] { color: #fff; background: rgba(255, 255, 255, 0.12); }
+.tz-merge[aria-pressed='true'] svg { color: var(--tz-accent); }
+.tz-merge:focus-visible { outline: 2px solid var(--tz-accent); outline-offset: 1px; }
+.tz-merge:disabled { opacity: 0.4; cursor: default; background: none; color: var(--tz-ink3); }
 .tz-search {
   width: 220px;
   height: 30px;
