@@ -82,8 +82,8 @@ id	name	city	nation	type	founded	enrolment	faculty	foreign	endowment	budget	publ
 239	University of Melcarta	673	21	General	1888	13200	550	2	20000000	770000000	160	22	1	8	300000
 240	College of the Two Seas	672	21	General	1863	660	70	25	420000000	110000000	15	0	0	0	60000
 241	Greyholm House of Sciences	2069	77	General	1851	2200	270	1	10000000	300000000	30	0	0	1	50000
-242	Royal University of Vongkac	880	37	General	1917	3300	330	1	50000000	500000000	30	0	0	1	50000
-243	University of Tallon	881	37	General	1906	1300	180	2	10000000	400000000	30	0	0	0	60000
+242	Vongkac Institute of Fine Arts	880	37	Arts	1898	650	70	2	10000000	32000000	5	0	0	0	20000
+243	Great Ai Imperial Academy	881	37	General	930	1300	180	2	10000000	400000000	30	0	0	0	60000
 244	Collegium of Valeaverde	1261	47	Seminary	859	3000	200	5	615000000	44000000	5	0	0	0	40000
 245	Wangerhafen University College	1272	3	General	1883	2600	120	2	130000000	115000000	35	0	0	1	60000
 246	University of the Dämmerung Islands	504	4	General	1907	5000	400	10	86000000	610000000	120	2	3	0	100000

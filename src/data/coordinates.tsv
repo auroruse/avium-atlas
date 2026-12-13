@@ -144,6 +144,7 @@ city	B'Lao	Great Ai		4399	892	10.6350	119.3083	10.63°NW 119.31°NE
 city	Ba Đê Nhã	Great Ai		4414	1089	7.4550	108.7589	7.45°NW 108.76°NE
 city	Bạc Hạc	Great Ai		4116	887	14.9550	116.1743	14.95°NW 116.17°NE
 city	Bắc Nao	Great Ai		4403	1079	7.7700	109.1426	7.77°NW 109.14°NE
+city	Bacarra	Ponurvia		1399	3035	23.4900	-66.4141	23.49°NW 66.41°SW
 city	Bacchus	Hollosend		1568	3263	17.5350	-63.1546	17.54°NW 63.15°SW
 city	Bachstadt	Divia		3919	3411	-19.9500	19.5803	19.95°SE 19.58°NE
 city	Bad Höllenbrunn	Neuhollmar		3167	5651	-42.2700	-140.5154	42.27°SE 140.52°SW
@@ -641,7 +642,7 @@ city	Greyholm	Zephran		3875	2134	-0.1350	52.3085	0.14°SE 52.31°NE
 city	Greywick	Hollosend		1901	3635	6.9600	-56.3801	6.96°NW 56.38°SW
 city	Gromovsk	Giathka		3669	2088	3.6450	49.4320	3.65°NW 49.43°NE
 city	Großschloss	Ponurvia		1131	3160	25.6350	-85.1130	25.63°NW 85.11°SW
-city	Growinas	Cortesia		3039	2494	7.0050	17.7300	7.00°NW 17.73°NE
+city	Growinas	Cortesia		3039	2496	6.9750	17.6585	6.97°NW 17.66°NE
 city	Grunnen	Alemannia		2885	2622	7.3950	8.5963	7.39°NW 8.60°NE
 city	Grünstadt	Alemannia		3021	2539	6.6000	15.6043	6.60°NW 15.60°NE
 city	Gudapa	Arunya		3671	4834	-37.5750	-59.8970	37.58°SE 59.90°SW
@@ -860,7 +861,7 @@ city	Karlsberg	Alemannia		3021	2726	3.7950	9.2396	3.79°NW 9.24°NE
 city	Karlsheim	Ponurvia		1049	3026	28.8750	-87.3276	28.88°NW 87.33°SW
 city	Karsbrück	Ponurvia		1202	2810	29.8200	-72.1436	29.82°NW 72.14°SW
 city	Kasantina	Numidia		2877	3076	0.7050	-6.0171	0.70°NW 6.02°SW
-city	Kasczelowyck	Cortesia		3025	2408	8.5050	20.4417	8.51°NW 20.44°NE
+city	Kasczelowyck	Cortesia		3024	2409	8.5050	20.3755	8.51°NW 20.38°NE
 city	Kaseki	Perovska		3629	1691	10.2000	65.5714	10.20°NW 65.57°NE
 city	Kashthapura	Mekha		4329	1067	9.0600	108.8139	9.06°NW 108.81°NE
 city	Kasil	Seignid		3848	555	23.9550	134.6218	23.96°NW 134.62°NE
@@ -1822,7 +1823,6 @@ city	Tenzato	Nichirin		2529	797	40.1100	93.7342	40.11°NW 93.73°NE
 city	Terao	Nichirin		2879	524	38.9550	124.5666	38.95°NW 124.57°NE
 city	Terki	Demâruz		3540	2163	4.4550	43.4613	4.45°NW 43.46°NE
 city	Terusan Nipah	Cahaya		4462	1017	7.8150	113.1776	7.81°NW 113.18°NE
-city	Bacarra	Ponurvia		1399	3035	23.4900	-66.4141	23.49°NW 66.41°SW
 city	Tessano	Vicily		3081	2941	-0.3300	4.2155	0.33°SE 4.22°NE
 city	Tesserad	Giathka		3806	1874	4.8000	61.2254	4.80°NW 61.23°NE
 city	Tetsuhachi	Nichirin		2904	678	36.2700	111.8593	36.27°NW 111.86°NE
