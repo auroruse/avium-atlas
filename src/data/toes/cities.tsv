@@ -89,7 +89,7 @@ id	name	nation	native_script	alpha3	population	gdp	stat_donor
 88	Assen	1	-	ALE	60000	2631378000	Ústí nad Labem
 89	Sombáthar	1	-	ALE	56000	2454886000	Szombathely
 90	Johannshafen	11	-	ALE	187000	2033880000	Sri Vijaya Puram
-91	Nawasca	12	-	ANT	10957000	322169513000	Lima
+91	Nawasqa	12	-	ANT	10957000	322169513000	Lima
 92	Pamananqa	12	-	ANT	1644000	99330636000	Panama City
 93	Piqwa	12	-	ANT	1018000	24680769000	Arequipa
 94	Araqilla	12	-	ANT	271000	10772998000	Arrajian
@@ -1517,7 +1517,7 @@ id	name	nation	native_script	alpha3	population	gdp	stat_donor
 1518	Baergrund	54	-	PON	648000	66984475000	Bakersfield
 1519	Ergarn	54	-	PON	541000	50285302000	Provo
 1520	Nürntal	54	-	PON	486000	49522471000	Stockton-Lodi
-1521	Tesla Springs	54	-	PON	456000	43701078000	Colorado Springs
+1521	Bacarra	54	-	PON	456000	43701078000	Colorado Springs
 1522	Zurelstein	54	-	PON	1214000	38955160000	Ciudad Juarez
 1523	Teusonne	54	-	PON	470000	35783612000	Tucson
 1524	Hessenberg	54	-	PON	462000	34965571000	Albuquerque
