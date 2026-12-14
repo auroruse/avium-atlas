@@ -121,21 +121,11 @@
     "text": "ARVERNE",
     "type": "nation",
     "x": 2935,
-    "y": 2800,
+    "y": 2822,
     "minZoom": 3.5,
     "maxZoom": 5,
     "tier": 13,
     "size": 13
-  },
-  {
-    "text": "CARESTUR",
-    "type": "nation",
-    "x": 2908,
-    "y": 2878,
-    "minZoom": 3.5,
-    "maxZoom": 5,
-    "tier": 13,
-    "size": 9.834427095347792
   },
   {
     "text": "ELVESTER",
@@ -428,7 +418,7 @@
     "size": 9
   },
   {
-    "text": "NUMIDIA",
+    "text": "BARBARY",
     "type": "colony",
     "x": 2729,
     "y": 3145,

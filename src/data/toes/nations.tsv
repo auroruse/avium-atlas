@@ -12,7 +12,7 @@ id	name	official	capital	continent	alpha3	population	gdp	life_expectancy	literac
 11	Andam Islands	Bundesprotektorat Andam-Inseln	Johannshafen	Valtheria	ALE	428000	5827000000	32.5	12.5	Colony	0
 12	Antiqa	Godly Republic of Antiqa	Nawasqa	Elysia	ANT	35447000	846645000000	37.0	43.0	Pending	12
 13	Arunya	United Provinces of Arunya	Bhanagiri	Pelagonia	ARU	471500000	9192000000000	26.9	10.1	Admin Control	6
-14	Arverne	Arvernois Empire	Lutèce	Evria	ARV	65862000	5012433000000	56.7	98.0	Admin Control	1
+14	Arverne	Arvernois Empire	Lutèce	Evria	ARV	92310000	6546023600000	56.0	95.5	Admin Control	1
 15	West Bangala	Territoire du Bangala-Ouest	Kolkutta	Pelagonia	ARV	112153000	1088048000000	40.4	23.4	Colony	0
 16	Côte de Saumon	Territoire de la Côte de Saumon	Aubourg	Pelagonia	ARV	141130000	730000000000	33.5	4.3	Colony	0
 17	South Pelagonia	Territoire de la Pélagonie du Sud	Cap de Bonne-Espérance	Pelagonia	ARV	15050000	253000000000	48.1	46.8	Colony	0
@@ -24,8 +24,7 @@ id	name	official	capital	continent	alpha3	population	gdp	life_expectancy	literac
 23	Axerfreditenshin	Axerfreditenshin Kehanate	Kulun	Valtheria	AXE	24046000	851563000000	27.4	10.5	Admin Control	12
 24	Cahaya	Sabinic People's Republic of Cahaya	Rajawali	Valtheria	CAH	501175000	10537393577000	33.1	33.4	Active	4
 25	Cortesia	Federated States of Cortesia	Corslawa	Evria	COR	51523000	2925980000000	42.4	51.9	Active	6
-26	Carestur	Republic of Carestur	Tolosa	Evria	CRS	26448000	1533590600000	54.1	89.4	Pending	6
-27	Numidia	Territoire de la Numidie	Algernon	Evria	CRS	47115000	929046000000	37.3	11.2	Colony	0
+27	Barbary	Territoire de la Barbarie	Algernon	Evria	ARV	47115000	929046000000	37.3	11.2	Colony	0
 28	Demâruz	Federation of Demâruz	Khudshelgethlar	Evria	DEM	49624000	1167036284000	39.5	85.0	Pending	9
 29	Dias	Astral Republic of Dias	Astralis	Pelagonia	DIA	3443000	256733000000	60.0	99.0	Pending	15
 30	Eivorie	Protectorate of Eivorie	Mundcaester	Pelagonia	EIV	62000000	4030000000000	46.5	78.0	Active	9
