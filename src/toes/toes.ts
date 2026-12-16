@@ -3,7 +3,7 @@
 import './toes.css'
 import {
   sheets, sheet, Sheet, OPTIONS, computed, colType, decimals, isNumeric, sortValue, linkName, mergedNations, setMergeIds,
-  formatNumber, parseNumber, flagOf, photoOf, fold, num,
+  formatNumber, parseNumber, flagOf, photoOf, bannerY, fold, num,
   type Col, type Row, type CellStyle, type Rule,
 } from './model'
 import { preset, I } from './icons'
@@ -347,7 +347,7 @@ export function initToes(host: ToesHost) {
         cls += ' tz-name'
         // a nation's own flag, or on a sheet of things in nations (universities) the flag of the row's nation
         const url = c.picture === 'flag' ? flagOf('nation' in r ? r.nation : r.id) : c.picture === 'photo' ? photoOf(r.name) : undefined
-        if (url) { cls += ' tz-pic'; pic = ` style="--pic:url('${url}')"` }
+        if (url) { cls += c.picture === 'photo' ? ' tz-pic tz-photo' : ' tz-pic'; pic = ` style="--pic:url('${url}')${c.picture === 'photo' ? `;--py:${bannerY(r.name)}%` : ''}"` }
       }
       h += `<td class="${cls}"${pic}><span class="tz-v">${display(c, r)}</span>${c.type === 'select' ? I.caretDown : ''}</td>`
     })
@@ -1129,8 +1129,9 @@ export function initToes(host: ToesHost) {
     if (open) history.replaceState(null, '', `#toes=${cur.key}`)
   }
   // rowId opens the sheet on that row, lit, clearing whatever would hide it
-  function openToes(key?: string, rowId?: string) {
+  function openToes(key?: string, rowId?: string, q?: string) {
     if (key) { const s = sheets.find(x => x.key === key); if (s) cur = s }
+    if (q !== undefined) view().q = q
     open = true
     root.hidden = false
     back.hidden = true

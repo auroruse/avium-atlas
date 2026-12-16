@@ -1303,28 +1303,6 @@ const isCapital = (c: City) => capitalKeys.has(`${norm(c.nation)}\t${norm(c.name
 const nationByName = new Map<string, Nation>()
 for (const n of nations) nationByName.set(norm(n.name), n)
 
-// A share is only meaningful where the parts add up to the whole. Population and
-// GDP do. Land area nearly does — the world has ground no nation claims, so this
-// is a share of what is claimed. Per capita and density are ratios: a nation has
-// no share of the world's density, so those rows carry the city count alone.
-//
-// The subline says only "of world" because the sort already names the stat, and
-// the figure it is a share of is sitting at the end of the same row.
-const SHARE: Partial<Record<SortField, (n: Nation) => number>> = {
-  population: n => n.population,
-  gdp: n => n.gdp,
-  area: n => n.area,
-}
-const worldTotals = new Map<string, number>()
-function worldTotal(key: string, pick: (n: Nation) => number): number {
-  let t = worldTotals.get(key)
-  if (t === undefined) {
-    t = nations.reduce((sum, n) => sum + pick(n), 0)
-    worldTotals.set(key, t)
-  }
-  return t
-}
-
 // The ink is the only thing that marks a capital. Shape and scale are a city's,
 // so a capital still reads at its own tier and nothing else has to change.
 const CITY_INK = '#111'
@@ -2749,7 +2727,7 @@ function openNationPanel(n: Nation) {
   if (cap) cityPanel.querySelector('.cp-link')!.addEventListener('click', () => goCity(cap))
   cityPanel.querySelector('.cp-action')?.addEventListener('click', () => {
     closeCityPanel()
-    openListView('cities', n.name)
+    switchHalf('toes', 'cities', undefined, n.name)
   })
   hideSheet()
   openCityName = null
@@ -2801,7 +2779,6 @@ document.addEventListener('keydown', e => {
   // Innermost first: the full view sits over the panel that opened it, so it has
   // to take the key before the panel does
   if (!lightbox.hidden) lightbox.hidden = true
-  else if (!sortMenu.hidden) closeSortMenu()
   else if (measuring) endMeasure()
   else if (!cityPanel.hidden) closeCityPanel()
   else if (exploring) endExplore()
@@ -3345,9 +3322,7 @@ const bsList = document.getElementById('bs-list')!
 const bsSearch = document.getElementById('bs-search') as HTMLInputElement
 const bsResults = document.getElementById('bs-results')!
 const bsItems = document.getElementById('bs-items')!
-const bsFilter = document.getElementById('bs-filter') as HTMLInputElement
 const bsTitle = document.getElementById('bs-title')!
-const bsControls = document.querySelector('.bs-controls') as HTMLElement
 // Whether the second column is currently holding search results rather than a
 // browse list, a settings page or the measure menu
 let searchOpen = false
@@ -3529,151 +3504,6 @@ bsSearch.addEventListener('keydown', e => {
   }
 })
 
-// List views
-type SortField = 'name' | 'population' | 'gdp' | 'gdpPerCapita' | 'area' | 'density'
-let listMode: 'cities' | 'nations' = 'cities'
-
-let sortField: SortField = 'name'
-let sortAsc = true
-
-// Few of the 1,800 cities have a photograph, so the picture on a row alone leaves
-// them scattered a page apart. The filter narrows Cities to just those, keeping
-// whatever sort is in force; it lives in the sort menu because that is where the
-// list's other ways of being cut already are.
-let photoOnly = false
-const hasPhoto = (c: City) => !!byCityName(banners, c.name)
-const PHOTO_ICON =
-  '<svg class="bs-photo" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" ' +
-  'stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="Has photo">' +
-  '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.5"/><path d="M21 16l-5-5-11 8"/></svg>'
-let listRows: City[] = []
-let renderedCount = 0
-const LIST_CHUNK = 150
-
-// Global rank per stat, computed once per field on demand
-const rankCache = new Map<SortField, Map<City, number>>()
-function statRanks(field: SortField): Map<City, number> {
-  let m = rankCache.get(field)
-  if (!m) {
-    m = new Map()
-    const f = field as 'population'
-    const sorted = [...cities].sort((a, b) => b[f] - a[f])
-    sorted.forEach((c, i) => m!.set(c, i + 1))
-    rankCache.set(field, m)
-  }
-  return m
-}
-
-function statText(c: City): string {
-  if (sortField === 'gdp') return '$' + fmtCompact(c.gdp)
-  if (sortField === 'gdpPerCapita') return '$' + c.gdpPerCapita.toLocaleString('en-US')
-  return fmtCompact(c.population)
-}
-
-function renderMoreRows() {
-  if (listMode === 'nations' || renderedCount >= listRows.length) return
-  const end = Math.min(renderedCount + LIST_CHUNK, listRows.length)
-  const rm = sortField !== 'name' ? statRanks(sortField) : null
-  const frag = document.createDocumentFragment()
-  for (let i = renderedCount; i < end; i++) {
-    const c = listRows[i]
-    const li = document.createElement('li')
-    // A city with a photograph wears it behind its row
-    if (hasPhoto(c)) {
-      li.className = 'bs-pic'
-      li.style.setProperty('--pic', `url('${cardUrl(c)}')`)
-    }
-    li.innerHTML =
-      `<span class="bs-rank">${rm ? rm.get(c) : ''}</span>` +
-      `<span class="bs-cinfo"><span class="bs-cname"><span class="bs-ctext">${c.name}</span></span>` +
-      `<span class="bs-cnation">${c.nation}</span></span>` +
-      `<span class="bs-cstat">${statText(c)}</span>`
-    li.addEventListener('click', () => goCity(c))
-    frag.appendChild(li)
-  }
-  bsItems.appendChild(frag)
-  renderedCount = end
-}
-
-bsItems.addEventListener('scroll', () => {
-  if (bsItems.scrollTop + bsItems.clientHeight > bsItems.scrollHeight - 300) renderMoreRows()
-})
-
-// A row of chips ran out of room at five and there are six sorts now, two of
-// them nations-only. So it is a button carrying the current sort with a menu
-// behind it, next to the field it belongs to, rather than a segmented control
-// squeezing "Population ↓" into 60px.
-const SORTS: [SortField, string, boolean][] = [
-  // field, label, nations only
-  ['name', 'Alphabetical', false],
-  ['population', 'Population', false],
-  ['gdp', 'GDP PPP', false],
-  ['gdpPerCapita', 'GDP Per Capita', false],
-  ['area', 'Land Area', true],
-  ['density', 'Density', true],
-]
-const sortBtn = document.getElementById('bs-sort-btn') as HTMLButtonElement
-const sortMenu = document.getElementById('bs-sort-menu')!
-const sortLabel = (f: SortField) => SORTS.find(s => s[0] === f)?.[1] ?? 'Alphabetical'
-
-function closeSortMenu() {
-  sortMenu.hidden = true
-  sortBtn.setAttribute('aria-expanded', 'false')
-}
-
-function updateSortChips() {
-  const photo = listMode === 'cities' && photoOnly
-  sortBtn.innerHTML =
-    (photo ? PHOTO_ICON : '') +
-    `<span>${sortLabel(sortField)}</span><span class="bs-sort-dir">${sortAsc ? '↑' : '↓'}</span>`
-  sortMenu.innerHTML =
-    SORTS.filter(([, , nat]) => !nat || listMode === 'nations')
-      .map(
-        ([f, label]) =>
-          `<li data-sort="${f}"${f === sortField ? ' class="is-on"' : ''} role="option">${label}` +
-          (f === sortField ? `<span class="bs-sort-dir">${sortAsc ? '↑' : '↓'}</span>` : '') +
-          `</li>`
-      )
-      .join('') +
-    (listMode === 'cities'
-      ? `<li class="bs-sort-photo${photo ? ' is-on' : ''}" data-photo role="option" aria-checked="${photo}">` +
-        `<span class="bs-sort-photo-l">${PHOTO_ICON}With Photo</span>` +
-        `<span class="bs-check">${photo ? '✓' : ''}</span></li>`
-      : '')
-}
-
-sortBtn.addEventListener('click', e => {
-  e.stopPropagation()
-  const open = sortMenu.hidden
-  sortMenu.hidden = !open
-  sortBtn.setAttribute('aria-expanded', String(open))
-})
-
-// Picking the sort already in force flips its direction, which is what the chips
-// did when you clicked the lit one
-sortMenu.addEventListener('click', e => {
-  if ((e.target as HTMLElement).closest('[data-photo]')) {
-    photoOnly = !photoOnly
-    closeSortMenu()
-    rebuildList()
-    return
-  }
-  const li = (e.target as HTMLElement).closest('[data-sort]') as HTMLElement | null
-  if (!li) return
-  const field = li.dataset.sort as SortField
-  if (field === sortField) sortAsc = !sortAsc
-  else {
-    sortField = field
-    sortAsc = field === 'name'
-  }
-  closeSortMenu()
-  rebuildList()
-})
-
-document.addEventListener('click', e => {
-  if (!sortMenu.hidden && !(e.target as HTMLElement).closest('.bs-sortwrap')) closeSortMenu()
-})
-
 // Map presence per nation (city count, urban pop, marker bounds), derived once
 let nationMapAggs: Map<string, { count: number; pop: number; pts: L.LatLngExpression[] }> | null = null
 
@@ -3708,85 +3538,6 @@ function flyToNation(n: Nation) {
   }
 }
 
-function nationStatText(n: Nation): string {
-  if (sortField === 'density') return fmtDensity(n.density)
-  if (sortField === 'area') return fmtKm2(n.area)
-  if (sortField === 'gdp') return '$' + fmtCompact(n.gdp)
-  if (sortField === 'gdpPerCapita') return '$' + n.gdpPerCapita.toLocaleString('en-US')
-  return fmtCompact(n.population)
-}
-
-function renderNations(q: string) {
-  bsItems.innerHTML = ''
-  bsItems.scrollTop = 0
-  let rows = [...nations]
-  if (q) rows = rows.filter(n => norm(n.name).includes(q) || norm(n.official).includes(q))
-  if (sortField === 'name') {
-    rows.sort((a, b) => a.name.localeCompare(b.name))
-  } else {
-    const f = sortField as 'population'
-    rows.sort((a, b) => a[f] - b[f])
-  }
-  if (!sortAsc) rows.reverse()
-  const rm = sortField !== 'name' ? nationRanks(sortField as NationStatField) : null
-  const frag = document.createDocumentFragment()
-  // Sorted by name there is no stat in play, so the share falls back to the one
-  // a list of countries is most often read for
-  const shareKey: SortField = sortField === 'name' ? 'population' : sortField
-  const share = SHARE[shareKey]
-  for (const n of rows) {
-    const agg = mapAggFor(n)
-    const sub = [`${agg.count} ${agg.count === 1 ? 'city' : 'cities'}`]
-    if (share) {
-      const total = worldTotal(shareKey, share)
-      const pct = total ? (share(n) / total) * 100 : 0
-      sub.push(`${pct >= 0.1 ? pct.toFixed(1) + '%' : '<0.1%'} of world`)
-    }
-    const li = document.createElement('li')
-    // The flag behind the row, the way a city's photograph sits behind its own
-    const flag = flagFor(n)
-    if (flag) {
-      li.className = 'bs-pic bs-flag'
-      li.style.setProperty('--pic', `url('${flag.url}')`)
-    }
-    li.innerHTML =
-      `<span class="bs-rank">${rm ? rm.get(n) : ''}</span>` +
-      `<span class="bs-cinfo"><span class="bs-cname"><span class="bs-ctext">${n.name}</span></span><span class="bs-cnation">${sub.join(' · ')}</span></span>` +
-      `<span class="bs-cstat">${nationStatText(n)}</span>`
-    li.addEventListener('click', () => flyToNation(n))
-    frag.appendChild(li)
-  }
-  bsItems.appendChild(frag)
-}
-
-function rebuildList(animate = true) {
-  const q = norm(bsFilter.value.trim())
-  if (listMode === 'nations') {
-    renderNations(q)
-  } else {
-    let rows = idx()
-    if (q) rows = rows.filter(e => e.n.includes(q) || e.nat.includes(q))
-    if (photoOnly) rows = rows.filter(e => hasPhoto(e.c))
-    const sorted = [...rows]
-    if (sortField === 'name') {
-      sorted.sort((a, b) => a.c.name.localeCompare(b.c.name))
-    } else {
-      const f = sortField as 'population'
-      sorted.sort((a, b) => a.c[f] - b.c[f])
-    }
-    if (!sortAsc) sorted.reverse()
-    listRows = sorted.map(e => e.c)
-    bsItems.innerHTML = ''
-    bsItems.scrollTop = 0
-    renderedCount = 0
-    renderMoreRows()
-  }
-  updateSortChips()
-  if (animate) replayAnim(bsItems, 'bs-pulse')
-}
-
-bsFilter.addEventListener('input', () => rebuildList(false))
-
 // The rail stays on screen beside an open list, so it has to say which one is
 // open. Cities is the button labelled 'all' in the markup.
 function markNavOpen(view: 'all' | 'nations' | 'measure' | 'explore' | 'time' | 'export' | null) {
@@ -3813,30 +3564,10 @@ function openColumn(
   dismissPanel()
   searchOpen = false
   bsTitle.textContent = title
-  bsControls.hidden = !controls
   bsHome.hidden = !onDesktop()
   bsList.hidden = false
   markNavOpen(nav)
   hideSheet()
-}
-
-function openListView(mode: 'cities' | 'nations', filter = '') {
-  openColumn(mode === 'nations' ? 'Nations' : 'Cities', true, mode === 'nations' ? 'nations' : 'all')
-  listMode = mode
-  bsFilter.value = filter
-  bsFilter.placeholder = 'Search'
-  if (mode === 'nations') {
-    // Richest first, like the cities
-    sortField = 'gdp'
-    sortAsc = false
-  } else {
-    // Cities opens on every place, richest first; With Photo is a filter the
-    // reader turns on
-    sortField = 'gdp'
-    sortAsc = false
-    photoOnly = false
-  }
-  rebuildList(false)
 }
 
 // Which tab is open, read off the highlight rather than tracked alongside it.
@@ -6306,10 +6037,10 @@ function closeMapTools() {
 
 // Time, Map or TOES. The section in use shows its rows; the others fold into
 // their buttons.
-function showHalf(h: 'time' | 'map' | 'toes', key?: string, rowId?: string) {
+function showHalf(h: 'time' | 'map' | 'toes', key?: string, rowId?: string, q?: string) {
   if (h !== 'map') closeMapTools()
   if (h !== 'time') closeTimePage()
-  if (h === 'toes') toesApi!.open(key, rowId)
+  if (h === 'toes') toesApi!.open(key, rowId, q)
   else if (toesApi!.isOpen()) {
     toesApi!.close()
     syncHash()
@@ -6323,8 +6054,8 @@ function showHalf(h: 'time' | 'map' | 'toes', key?: string, rowId?: string) {
 
 // A switch the reader makes is animated; one the page makes for itself (the
 // link it was opened at) is not
-function switchHalf(h: 'time' | 'map' | 'toes', key?: string, rowId?: string) {
-  transition('half', () => showHalf(h, key, rowId))
+function switchHalf(h: 'time' | 'map' | 'toes', key?: string, rowId?: string, q?: string) {
+  transition('half', () => showHalf(h, key, rowId, q))
 }
 
 halfSwitch.addEventListener('click', e => {

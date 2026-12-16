@@ -250,6 +250,8 @@ td.tz-pic::before {
   pointer-events: none;
 }
 .tz-edit td.tz-pic::before { opacity: 0.35; }
+/* City photographs only: the strip shows a band of a 16:9 frame, so zoom in and start the band at the skyline (--py, from scripts/thumbs.mjs) */
+td.tz-photo::before { background: var(--pic) 70% var(--py, 26%) / 130% auto; }
 td.tz-name .tz-v { position: relative; text-shadow: 0 1px 4px rgba(0, 0, 0, 0.8); }
 
 .tz-grid tr.tz-sp td { padding: 0; border: 0; background: transparent; }

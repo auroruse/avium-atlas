@@ -284,6 +284,16 @@ export function flagOf(nationId: string | undefined): string | undefined {
   return lord ? flagUrls.get(talopediaSlug(lord.name)) : undefined
 }
 
+// Where each photograph's skyline starts (scripts/thumbs.mjs), as a fraction of its height
+const focusOf = new Map<string, number>()
+for (const m of Object.values(import.meta.glob('../assets/city-focus.json', { eager: true, import: 'default' }) as Record<string, Record<string, number>>))
+  for (const [k, v] of Object.entries(m)) focusOf.set(fold(k), v)
+// background-position y (percent) that puts the skyline near the top of a banner showing 60% of the frame
+export function bannerY(name: string): number {
+  const top = focusOf.get(fold(name))
+  if (top === undefined) return 26
+  return Math.round(Math.min(100, Math.max(0, ((top - 0.04) / 0.4) * 100)))
+}
 export function photoOf(name: string): string | undefined {
   return photoUrls.get(fold(name))
 }

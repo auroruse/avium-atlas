@@ -1197,92 +1197,6 @@ body.placer-off #place-panel { display: none; }
   display: none !important;
 }
 
-.bs-controls {
-  margin-bottom: 7px;
-}
-
-/* The field and the sort share a row. That only works because the sort is one
-   button now: as a row of chips it needed the full width to itself, and even
-   then five of them left "Population ↓" a pixel short. */
-.bs-filter-row {
-  display: flex;
-  gap: 7px;
-  align-items: stretch;
-}
-.bs-controls #bs-filter {
-  flex: 1 1 auto;
-  min-width: 0;
-  width: auto;
-}
-.bs-sortwrap {
-  position: relative;
-  flex: none;
-}
-#bs-sort-btn {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  height: 100%;
-  padding: 0 10px;
-  border: none;
-  border-radius: 9px;
-  background: rgba(255,255,255,0.08);
-  color: #c6cacd;
-  font: 500 11.5px/1 inherit;
-  font-family: inherit;
-  cursor: pointer;
-  white-space: nowrap;
-  transition: background 0.18s, color 0.18s;
-}
-#bs-sort-btn:hover {
-  background: rgba(255,255,255,0.15);
-  color: #fff;
-}
-.bs-sort-dir {
-  color: #8b9096;
-  font-size: 10.5px;
-}
-#bs-sort-btn .bs-sort-dir {
-  color: inherit;
-  opacity: 0.75;
-}
-
-/* Anchored to the right edge of its button so it never runs off the column */
-#bs-sort-menu {
-  position: absolute;
-  top: calc(100% + 5px);
-  right: 0;
-  transform-origin: top right;
-  z-index: 6;
-  margin: 0;
-  padding: 4px;
-  list-style: none;
-  min-width: 148px;
-  border-radius: 11px;
-  background: #2f3438;
-  box-shadow: 0 8px 26px rgba(0,0,0,0.55);
-}
-#bs-sort-menu li {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 14px;
-  padding: 7px 9px;
-  border-radius: 7px;
-  font-size: 13px;
-  color: #d7dbde;
-  cursor: pointer;
-  white-space: nowrap;
-  transition: background 0.15s;
-}
-#bs-sort-menu li:hover {
-  background: rgba(255,255,255,0.09);
-}
-#bs-sort-menu li.is-on {
-  color: #fff;
-  font-weight: 600;
-}
-
 .set-switch {
   appearance: none;
   -webkit-appearance: none;
@@ -1327,10 +1241,6 @@ body.placer-off #place-panel { display: none; }
   cursor: default;
 }
 
-.bs-controls #bs-filter {
-  width: 100%;
-  box-sizing: border-box;
-}
 
 
 

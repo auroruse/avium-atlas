@@ -17,3 +17,4 @@ topo/data/
 topo/.venv/
 topo/work/
 __pycache__/
+src/assets/city-focus.json

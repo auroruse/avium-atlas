@@ -9,7 +9,7 @@
 // Generated, never committed: the deploy workflow runs `npm run build`, which
 // runs this first, so the only city image in git is the one you maintain.
 import sharp from 'sharp'
-import { existsSync, mkdirSync, readdirSync, rmSync, statSync } from 'fs'
+import { existsSync, mkdirSync, readdirSync, rmSync, statSync, writeFileSync } from 'fs'
 import { basename, extname, join, resolve } from 'path'
 
 const root = resolve(import.meta.dirname, '..')
@@ -83,3 +83,27 @@ console.log(
   `${sources.length} city thumbs at ${W}x${H} (${built} rebuilt) — ` +
     `${avg.toFixed(0)}KB average, ${(bytes / 1024 / 1024).toFixed(1)}MB total`
 )
+
+// Where the skyline starts in each photograph, for the TOES banner strip, which
+// shows only a band of the frame. Per row, the mean gradient of a small greyscale
+// copy; sky is flat, a built-up area is not, so the skyline's top is the first
+// row (below the top tenth) whose energy passes half the mean of the lower half.
+// Written as a fraction of the frame's height, 0 at the top.
+const focus = {}
+for (const f of sources) {
+  const name = basename(f, extname(f))
+  const { data, info } = await sharp(join(cardDir, name + '.jpg')).greyscale().resize(120, 68, { fit: 'fill' }).raw().toBuffer({ resolveWithObject: true })
+  const w = info.width, h = info.height
+  const e = new Array(h).fill(0)
+  for (let y = 1; y < h; y++) {
+    let t = 0
+    for (let x = 1; x < w; x++) t += Math.abs(data[y * w + x] - data[y * w + x - 1]) + Math.abs(data[y * w + x] - data[(y - 1) * w + x])
+    e[y] = t / w
+  }
+  const sm = e.map((_, y) => (e[Math.max(0, y - 1)] + e[y] + e[Math.min(h - 1, y + 1)]) / 3)
+  const lower = sm.slice(h >> 1).reduce((a, b) => a + b, 0) / (h - (h >> 1))
+  let top = Math.floor(h * 0.1)
+  while (top < h * 0.7 && sm[top] < lower * 0.5) top++
+  focus[name] = +(top / h).toFixed(3)
+}
+writeFileSync(join(root, 'src', 'assets', 'city-focus.json'), JSON.stringify(focus))
