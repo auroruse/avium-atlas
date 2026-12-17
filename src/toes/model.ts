@@ -26,6 +26,10 @@ export interface Col {
   align?: 'left' | 'right'
   // what an empty cell says to a viewer, in grey (native script: "N/A")
   none?: string
+  // a Talopedia page address (esu, great-ai): lowercase words joined by hyphens, no two rows alike
+  address?: boolean
+  // shown and searched for editors only (the public sheet leaves it out)
+  editorOnly?: boolean
 }
 
 export interface Option { value: string; color: string; icon: string }

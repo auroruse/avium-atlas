@@ -224,6 +224,13 @@
           "width": 280
         },
         {
+          "key": "adjective",
+          "label": "Demonym",
+          "type": "text",
+          "group": "Roleplay",
+          "width": 140
+        },
+        {
           "key": "status",
           "label": "Status",
           "type": "select",
@@ -238,6 +245,15 @@
           "group": "Roleplay",
           "width": 126,
           "none": "0"
+        },
+        {
+          "key": "slug",
+          "label": "Page Address",
+          "type": "text",
+          "group": "Roleplay",
+          "width": 150,
+          "address": true,
+          "editorOnly": true
         }
       ],
       "sort": {

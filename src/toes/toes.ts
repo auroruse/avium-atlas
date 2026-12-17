@@ -256,7 +256,7 @@ export function initToes(host: ToesHost) {
     placeOf = new Map(rows.map((r, i) => [r.id, i + 1]))
     if (v.q) {
       const q = fold(v.q)
-      const textCols = cur.def.columns.filter(c => !isNumeric(cur, c) && c.type !== 'computed')
+      const textCols = cur.def.columns.filter(c => !isNumeric(cur, c) && c.type !== 'computed' && (editor || !c.editorOnly))
       rows = rows.filter(r => pin.has(r.id) || textCols.some(c => fold(String(sortValue(cur, c, r))).includes(q)))
     }
     return rows
@@ -276,7 +276,7 @@ export function initToes(host: ToesHost) {
     mg.disabled = mode === 'edit'
     mg.title = mode === 'edit' ? 'Preview Only' : ''
     vis = rowsInView()
-    cols = cur.cols
+    cols = cur.cols.filter(c => editor || !c.editorOnly)
     drawSortBtn()
     // a redraw can take rows away (undo, a filter, a delete); the selection never
     // points past what is shown
@@ -533,9 +533,16 @@ export function initToes(host: ToesHost) {
 
   // ---------- editing ----------
   const editable = (c: Col) => c.type !== 'computed'
+  // Why the last refused value was refused, for the toast
+  let refused = ''
   function setValue(r: Row, c: Col, text: string): boolean {
     if (!editable(c)) return false
     let v = text.trim()
+    refused = ''
+    if (c.address && v !== '') {
+      if (!/^[a-z]+(-[a-z]+)*$/.test(v)) { refused = 'Not A Page Address'; return false }
+      if (cur.rows.some(x => x !== r && x[c.key] === v)) { refused = 'Address Taken'; return false }
+    }
     if (isNumeric(cur, c) && v !== '') {
       const n = parseNumber(v)
       // Percent columns keep the figure as written (92.7 for 92.7%)
@@ -589,7 +596,7 @@ export function initToes(host: ToesHost) {
     if (!row || !col) return
     if (input.value === (row[col.key] ?? '')) return wrap.focus()
     snapshot()
-    if (!setValue(row, col, input.value)) { undo.get(cur.key)!.pop(); toast('Not A ' + (isNumeric(cur, col) ? 'Number' : 'Valid Value')) }
+    if (!setValue(row, col, input.value)) { undo.get(cur.key)!.pop(); toast(refused || 'Not A ' + (isNumeric(cur, col) ? 'Number' : 'Valid Value')) }
     changed()
     wrap.focus()
   }

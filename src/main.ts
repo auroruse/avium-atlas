@@ -16,7 +16,7 @@ import nationsTsv from './data/nations.tsv?raw'
 import areasData from './data/areas.json'
 import zonesData from './data/zones.json'
 import { icAt as icAtReal, icNow, rateNow, realAt } from './ictime'
-import { talopedia, talopediaSlug, talopediaUrl, type TalopediaEntry } from './data/talopedia'
+import { TALOPEDIA, talopedia, talopediaSlug, talopediaUrl, type TalopediaEntry } from './data/talopedia'
 import { initToes, type Toes } from './toes/toes'
 import { transition } from './vt'
 import { startIntro } from './intro'
@@ -1226,6 +1226,8 @@ interface Nation {
   capital: string
   expansionPoints: number
   continent: string
+  // The nation's Talopedia page address (esu, great-ai); empty for a colony with no page
+  slug: string
   // Territory in km², from scripts/areas.mjs. Not in nations.tsv: it is measured
   // off the borders drawing rather than written down, so it cannot fall out of
   // step with the map the way a typed-in figure would. Nations with nothing
@@ -1262,6 +1264,7 @@ const nations: Nation[] = (() => {
     status: at('STATUS'),
     expansionPoints: at('EXPANSION POINTS'),
     continent: at('CONTINENT'),
+    slug: at('SLUG'),
   }
   const num = (s: string | undefined) => parseFloat((s ?? '').replace(/[,%]/g, '')) || 0
   const str = (s: string | undefined) => (s === '-' ? '' : (s ?? '').trim())
@@ -1284,6 +1287,7 @@ const nations: Nation[] = (() => {
       status: str(v[col.status]),
       expansionPoints: num(v[col.expansionPoints]),
       continent: str(v[col.continent]),
+      slug: str(v[col.slug]),
     }
   }).filter(n => n.name)
 })()
@@ -2302,7 +2306,8 @@ function byCityName<T>(m: Map<string, T>, name: string): T | undefined {
 }
 
 // Flags (src/assets/flags/<nation>.webp, written by scripts/flags.mjs from the
-// Talopedia's), keyed by the nation's name as a slug.
+// Talopedia's), keyed by the nation's page address. A nation is looked up by its
+// SLUG first, since names like E.S.U. do not slug to their address, then its name.
 const flags = new Map<string, string>()
 for (const [path, url] of Object.entries(
   import.meta.glob('./assets/flags/*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>
@@ -2316,10 +2321,10 @@ for (const [path, url] of Object.entries(
 // how the sheet is laid out: Elvester, then Noradia, Thule and New Celyddon
 // under ELV. `of` is whose flag it is, for the image's label.
 function flagFor(n: Nation): { url: string; of: string } | null {
-  const own = flags.get(talopediaSlug(n.name))
+  const own = (n.slug && flags.get(n.slug)) || flags.get(talopediaSlug(n.name))
   if (own) return { url: own, of: n.name }
   const lord = n.alpha3 ? nations.find(m => m.alpha3 === n.alpha3) : undefined
-  const theirs = lord && lord !== n ? flags.get(talopediaSlug(lord.name)) : undefined
+  const theirs = lord && lord !== n ? (lord.slug && flags.get(lord.slug)) || flags.get(talopediaSlug(lord.name)) : undefined
   return theirs ? { url: theirs, of: lord!.name } : null
 }
 
@@ -2601,6 +2606,70 @@ function fmtDensity(d: number): string {
     ' / km²'
 }
 
+// The Talopedia's own index (articles.json on its deployed site, one request for
+// every article's lede), read live so an article edited there reads edited here
+// on the next load. A nation shows an About section and a Talopedia link only
+// when its page address is in it: many nations have no article yet, and a link
+// to one is a 404.
+const talopediaIndex = new Map<string, { lede: string; type?: string; nation?: string }>()
+let talopediaIndexLoad: Promise<void> | null = null
+function loadTalopediaIndex(): Promise<void> {
+  return (talopediaIndexLoad ??= fetch(TALOPEDIA + 'articles.json')
+    .then(r => (r.ok ? r.json() : []))
+    .then((list: { slug: string; lede?: string; type?: string; nation?: string }[]) => {
+      for (const a of list) talopediaIndex.set(a.slug, { lede: a.lede ?? '', type: a.type, nation: a.nation })
+    })
+    .catch(() => { talopediaIndexLoad = null }))
+}
+
+// A nation's SLUG is its id on the Talopedia, which is not always its article's
+// address: E.S.U. is the article elysian-state-of-unity. The article is the
+// overview filed under that nation id when the index says so (articles.json does
+// not carry `nation` yet), else one at the address itself, else one at the
+// official name's address.
+function nationArticle(n: Nation): { slug: string; lede: string } | null {
+  if (!n.slug) return null
+  for (const [slug, a] of talopediaIndex) if (a.type === 'overview' && a.nation === n.slug && a.lede) return { slug, lede: a.lede }
+  for (const slug of [n.slug, talopediaSlug(n.official)]) {
+    const a = talopediaIndex.get(slug)
+    if (a?.lede) return { slug, lede: a.lede }
+  }
+  return null
+}
+
+// The index's lede stops at 230 characters for the Talopedia's search; the About
+// section wants the article's whole first paragraph, read from its page the first
+// time the nation opens (null when the page cannot be read: the lede stands).
+const talopediaLead = new Map<string, string | null>()
+async function loadLead(slug: string): Promise<string | null> {
+  if (talopediaLead.has(slug)) return talopediaLead.get(slug)!
+  let lead: string | null = null
+  try {
+    const r = await fetch(TALOPEDIA + slug + '/')
+    if (r.ok) {
+      const p = new DOMParser().parseFromString(await r.text(), 'text/html').querySelector('main.content p')
+      if (p) {
+        p.querySelectorAll('sup').forEach(x => x.remove())
+        lead = (p.textContent ?? '').replace(/\s+/g, ' ').trim() || null
+      }
+    }
+  } catch { /* offline: the lede stands */ }
+  talopediaLead.set(slug, lead)
+  return lead
+}
+
+function nationAbout(n: Nation): string {
+  const a = nationArticle(n)
+  if (!a) return ''
+  const { slug } = a
+  const lede = talopediaLead.get(slug) ?? a.lede
+  return (
+    `<div class="cp-section cp-section-row">About` +
+    `<a class="cp-source" href="${TALOPEDIA + slug + '/'}" target="_blank" rel="noopener noreferrer">Talopedia<span aria-hidden="true">›</span></a></div>` +
+    `<div class="cp-about"><p class="cp-about-text">${esc(lede)}</p><button class="cp-more" hidden>More</button></div>`
+  )
+}
+
 function openNationPanel(n: Nation) {
   if (measuring) return
   const agg = mapAggFor(n)
@@ -2703,6 +2772,7 @@ function openNationPanel(n: Nation) {
         more: hdiParts,
       },
     ]) +
+    nationAbout(n) +
     detailsCard([
       n.continent ? detailRow('Continent', n.continent) : '',
       n.capital ? detailRow('Capital', n.capital, !!cap) : '',
@@ -2732,6 +2802,31 @@ function openNationPanel(n: Nation) {
   openNationName = n.name
   syncHash()
   loadBanner(n.name)
+  wireAboutToggle()
+  if (n.slug) {
+    loadTalopediaIndex().then(async () => {
+      const a = nationArticle(n)
+      const open = () => !cityPanel.hidden && openNationName === n.name
+      if (!a || !open()) return
+      if (!cityPanel.querySelector('.cp-about')) {
+        cityPanel.querySelector('.cp-strip')?.insertAdjacentHTML('afterend', nationAbout(n))
+        wireAboutToggle()
+      }
+      if (talopediaLead.has(a.slug)) return
+      const lead = await loadLead(a.slug)
+      const text = cityPanel.querySelector('.cp-about-text')
+      if (!lead || !open() || !text) return
+      // the whole paragraph replaces the lede: a fresh More button, its old listener dropped
+      text.textContent = lead
+      text.classList.remove('cp-about-open')
+      const btn = cityPanel.querySelector('.cp-more') as HTMLButtonElement
+      const fresh = btn.cloneNode(true) as HTMLButtonElement
+      fresh.hidden = true
+      fresh.textContent = 'More'
+      btn.replaceWith(fresh)
+      wireAboutToggle()
+    })
+  }
 }
 
 // The state reset, without the animation that normally precedes it. Opening a
