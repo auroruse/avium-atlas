@@ -15,6 +15,11 @@
 //   cities.json               what the map draws and the engine's books read
 //   coordinates.tsv           every placed city and label with its position
 //
+// nations.tsv is also the one list of Avium nations for the other apps (user, 18 Dec
+// 2026): its last three columns are the nation's Talopedia page address (SLUG, empty
+// for a colony with no page), ADJECTIVE and the Talopedia's FLAG path. They are stored
+// in toes/nations.tsv but are not TOES columns yet.
+//
 // So none of those four is ever edited by hand. Edit in TOES, or here.
 //
 // No shebang: vite.config.ts imports this for the Save route.
@@ -88,11 +93,13 @@ export function writeExports(dir = DATA) {
 
   writeSafe(join(dir, 'nations.tsv'), crlf(
     ['COMMON NAME', 'OFFICIAL NAME', 'POPULATION', 'GDP PPP ($)', 'REAL GDP P/C ($)', 'LIFE EXPECTANCY',
-      'LITERACY RATE', 'HDI', 'CAPITAL', 'ALPHA-3 CODE', 'STATUS', 'EXPANSION POINTS', 'CONTINENT'],
+      'LITERACY RATE', 'HDI', 'CAPITAL', 'ALPHA-3 CODE', 'STATUS', 'EXPANSION POINTS', 'CONTINENT',
+      'SLUG', 'ADJECTIVE', 'FLAG'],
     nations.map(r => [
       r.name, r.official, thousands(n(r.population)), thousands(n(r.gdp)),
       thousands(n(r.gdp) / n(r.population)), r.life_expectancy, r.literacy === '' ? '' : r.literacy + '%',
       hdiText(r), r.capital, r.alpha3, r.status, r.expansion_points, r.continent,
+      r.slug, r.adjective, r.flag,
     ])
   ))
 
