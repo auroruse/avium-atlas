@@ -5834,7 +5834,7 @@
     "irlParallel": "Poznań",
     "alpha3": "COR",
     "x": 3039,
-    "y": 2494
+    "y": 2496
   },
   {
     "id": 450,
@@ -6275,8 +6275,8 @@
     "nativeScript": "",
     "irlParallel": "Bartoszyce",
     "alpha3": "COR",
-    "x": 3025,
-    "y": 2408
+    "x": 3024,
+    "y": 2409
   },
   {
     "id": 484,
@@ -8732,8 +8732,8 @@
     "nativeScript": "",
     "irlParallel": "Istanbul (European)",
     "alpha3": "AST",
-    "x": 3351,
-    "y": 3203
+    "x": 3365,
+    "y": 3209
   },
   {
     "id": 673,
@@ -20497,7 +20497,7 @@
     "nativeScript": "Славаград",
     "irlParallel": "Yaroslavl",
     "alpha3": "RUD",
-    "x": 3070,
+    "x": 3068,
     "y": 2101
   },
   {
@@ -23357,8 +23357,8 @@
     "nativeScript": "",
     "irlParallel": "Istanbul (Asian)",
     "alpha3": "SEL",
-    "x": 3370,
-    "y": 3198
+    "x": 3372,
+    "y": 3208
   },
   {
     "id": 1800,

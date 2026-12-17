@@ -1,6 +1,7 @@
 import { defineConfig, type Plugin } from 'vite'
 import { readFileSync, writeFileSync, renameSync } from 'fs'
 import { join, resolve } from 'path'
+import { spawn } from 'child_process'
 // @ts-expect-error plain Node script, no types
 import { writeExports } from './scripts/toes.mjs'
 
@@ -88,8 +89,40 @@ function publishPlaces(): Plugin {
   }
 }
 
+// A photograph dropped into src/assets/cities gets its panel crop, card and skyline
+// focus (scripts/thumbs.mjs, incremental) and the page reloads, so a city's
+// banners follow the file without restarting the dev server.
+function cityPhotos(): Plugin {
+  const dir = resolve(import.meta.dirname, 'src/assets/cities')
+  return {
+    name: 'avium-city-photos',
+    apply: 'serve',
+    configureServer(server) {
+      server.watcher.add(dir)
+      let t: ReturnType<typeof setTimeout> | undefined
+      let running = false
+      let again = false
+      const run = () => {
+        if (running) { again = true; return }
+        running = true
+        spawn('node', ['scripts/thumbs.mjs'], { cwd: import.meta.dirname, stdio: 'inherit' }).on('close', () => {
+          running = false
+          if (again) { again = false; return run() }
+          server.ws.send({ type: 'full-reload' })
+        })
+      }
+      const hit = (f: string) => {
+        if (!f.startsWith(dir) || !/\.(png|jpe?g)$/i.test(f)) return
+        clearTimeout(t)
+        t = setTimeout(run, 600)
+      }
+      server.watcher.on('add', hit).on('change', hit).on('unlink', hit)
+    },
+  }
+}
+
 export default defineConfig({
   base: './',
   build: { outDir: 'dist' },
-  plugins: [placerSave(), publishPlaces()],
+  plugins: [placerSave(), publishPlaces(), cityPhotos()],
 })

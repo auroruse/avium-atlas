@@ -250,8 +250,13 @@ td.tz-pic::before {
   pointer-events: none;
 }
 .tz-edit td.tz-pic::before { opacity: 0.35; }
-/* City photographs only: the strip shows a band of a 16:9 frame, so zoom in and start the band at the skyline (--py, from scripts/thumbs.mjs) */
-td.tz-photo::before { background: var(--pic) 70% var(--py, 26%) / 130% auto; }
+/* City photographs only: the strip shows a band of a 16:9 frame, so start the band just above the skyline (--pp, from scripts/thumbs.mjs) */
+td.tz-photo::before {
+  background: var(--pic) var(--pp, 50% 26%) / cover;
+  /* a skyline on the photo's left still has to show, so the fade is gentler than a flag's */
+  -webkit-mask-image: linear-gradient(to left, #000 0%, rgba(0, 0, 0, 0.8) 50%, transparent 100%);
+  mask-image: linear-gradient(to left, #000 0%, rgba(0, 0, 0, 0.8) 50%, transparent 100%);
+}
 td.tz-name .tz-v { position: relative; text-shadow: 0 1px 4px rgba(0, 0, 0, 0.8); }
 
 .tz-grid tr.tz-sp td { padding: 0; border: 0; background: transparent; }

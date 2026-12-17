@@ -3,7 +3,7 @@
 import './toes.css'
 import {
   sheets, sheet, Sheet, OPTIONS, computed, colType, decimals, isNumeric, sortValue, linkName, mergedNations, setMergeIds,
-  formatNumber, parseNumber, flagOf, photoOf, bannerY, fold, num,
+  formatNumber, parseNumber, flagOf, photoOf, bannerPos, fold, num,
   type Col, type Row, type CellStyle, type Rule,
 } from './model'
 import { preset, I } from './icons'
@@ -347,7 +347,7 @@ export function initToes(host: ToesHost) {
         cls += ' tz-name'
         // a nation's own flag, or on a sheet of things in nations (universities) the flag of the row's nation
         const url = c.picture === 'flag' ? flagOf('nation' in r ? r.nation : r.id) : c.picture === 'photo' ? photoOf(r.name) : undefined
-        if (url) { cls += c.picture === 'photo' ? ' tz-pic tz-photo' : ' tz-pic'; pic = ` style="--pic:url('${url}')${c.picture === 'photo' ? `;--py:${bannerY(r.name)}%` : ''}"` }
+        if (url) { cls += c.picture === 'photo' ? ' tz-pic tz-photo' : ' tz-pic'; pic = ` style="--pic:url('${url}')${c.picture === 'photo' ? `;--pp:${bannerPos(r.name)}` : ''}"` }
       }
       h += `<td class="${cls}"${pic}><span class="tz-v">${display(c, r)}</span>${c.type === 'select' ? I.caretDown : ''}</td>`
     })

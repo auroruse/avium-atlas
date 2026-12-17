@@ -104,6 +104,15 @@ for (const f of sources) {
   const lower = sm.slice(h >> 1).reduce((a, b) => a + b, 0) / (h - (h >> 1))
   let top = Math.floor(h * 0.1)
   while (top < h * 0.7 && sm[top] < lower * 0.5) top++
-  focus[name] = +(top / h).toFixed(3)
+  // and where along it the skyline is densest: the centre of the edge energy in
+  // the band below that line, squared so a cluster of towers outweighs scatter
+  const col = new Array(w).fill(0)
+  for (let y = top; y < Math.min(h, top + Math.round(h * 0.35)); y++)
+    for (let x = 1; x < w; x++) col[x] += Math.abs(data[y * w + x] - data[y * w + x - 1]) + Math.abs(data[y * w + x] - data[(y - 1) * w + x])
+  const cs = col.map((_, x) => (col[Math.max(0, x - 3)] + col[x] + col[Math.min(w - 1, x + 3)]) / 3)
+  const mean = cs.reduce((a, b) => a + b, 0) / w
+  let sw = 0, sx = 0
+  cs.forEach((v, x) => { const k = Math.max(0, v - mean) ** 2; sw += k; sx += k * x })
+  focus[name] = { y: +(top / h).toFixed(3), x: +((sw ? sx / sw : w / 2) / w).toFixed(3) }
 }
 writeFileSync(join(root, 'src', 'assets', 'city-focus.json'), JSON.stringify(focus))
