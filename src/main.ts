@@ -631,10 +631,9 @@ const ADVANCE = {
   // Bold condensed capitals, measured over all 77 of these names: 0.52 in San
   // Francisco Condensed and 0.53 in Roboto Condensed — .label-nation, .label-colony
   land: 0.53 + 0.08,
-  water: 0.655 + 0.15, // Inter 300 italic — .label-ocean, .label-sea
   // Semibold italic in mixed case, measured over all 81 of these names: 0.51 in
   // San Francisco, which a Mac draws them in, and 0.565 in Inter, which everything
-  // else does — the Satellite map's water (body.hybridmap .label-ocean, .label-sea)
+  // else does — the water names on every map (.label-ocean, .label-sea)
   waterSat: 0.565 + 0.08,
 }
 // The Satellite map sets its water as Apple Maps' satellite view does (looked at
@@ -642,7 +641,7 @@ const ADVANCE = {
 // that says how big the water is and never at the width of it. On the drawn maps
 // a sea's name is how its extent is read; over a photograph the water is plain to
 // see and a name laid across all of it is in the way.
-const satWater = (def: LabelDef) => settings.mode === 'hybrid' && WATER.has(def.type)
+const satWater = (def: LabelDef) => WATER.has(def.type)
 // Screen px. A name is never smaller than `min`; it grows with its water until
 // it reaches the cap its water has earned (satWaterCap); and it is not shown at
 // all until it fits inside its water at `min`, which is what brings the lakes in
@@ -672,9 +671,7 @@ const WATER_FIT = waterFitData as unknown as Record<string, [number, number, num
 const satWaterCap = (span: number) => Math.min(14, Math.max(10.5, 8.5 + Math.log2(span / 20)))
 const advanceOf = (def: LabelDef) =>
   WATER.has(def.type)
-    ? satWater(def)
-      ? ADVANCE.waterSat
-      : ADVANCE.water
+    ? ADVANCE.waterSat
     : def.type === 'continent'
       ? ADVANCE.continent
       : ADVANCE.land
@@ -3614,7 +3611,6 @@ measureModes.addEventListener('click', e => {
 // Every switch and mode tile lands here, and so does the first render. Enforced
 // as a state rather than applied as a transition, so a reload lands where the
 // click did.
-let waterBrokenForSat = settings.mode === 'hybrid'
 function applySettings() {
   const m = settings.mode
   const relief = shows('relief')
@@ -3642,12 +3638,6 @@ function applySettings() {
   put(zonesLayer, m === 'zones')
   if (m !== 'zones') zoneGlow.remove()
   put(daylightLayer, shows('daylight'))
-  // The Satellite map breaks its water names differently (labelLines), and the
-  // lines are written into the marker when it is made
-  if ((m === 'hybrid') !== waterBrokenForSat) {
-    waterBrokenForSat = m === 'hybrid'
-    for (const d of labelDefs) if (WATER.has(d.type) && labelMarkers.has(d)) mountLabel(d)
-  }
   // Names reserve space in the placement grid, so hiding them hands it back
   invalidatePlacements()
   updateLabels()
