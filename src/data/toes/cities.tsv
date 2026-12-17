@@ -881,80 +881,80 @@ id	name	nation	native_script	alpha3	population	gdp	stat_donor
 882	Namvan	37	Nam Vang	GAI	2475000	32815361000	Phnom Penh
 883	Ninhai	37	Ninh Hải	GAI	904000	25042585000	Hai Phong
 884	Kean	37	Kẻ Hàn	GAI	1189000	20927599000	Da Nang
-885	Ba Đê Nhã	37	Ba Đê Nhã	GAI	258000	13419671000	Pattaya
-886	Chôn Bu Ri	37	Chôn Bu Ri	GAI	255000	13255874000	Chon Buri
-887	Cam Phanh	37	Cam Phanh	GAI	620000	12560717000	Vientiane
-888	Chợ Lớn	37	Chợ Lớn	GAI	446000	8355601000	Tay Ninh
-889	Ea Trang	37	Ea Trang	GAI	443000	7857711000	Nha Trang
-890	Lạc Hoàn	37	Lạc Hoàn	GAI	179000	6129848000	Nakhon Pathom
-891	Hòa Nghĩa	37	Hòa Nghĩa	GAI	347000	5588426000	Quang Ngai
-892	Xát Ta Híp	37	Xát Ta Híp	GAI	107000	5325914000	Sattahip
-893	Bình Lỗ	37	Bình Lỗ	GAI	230000	5287966000	Viet Yen
-894	Tiên Yên	37	Tiên Yên	GAI	144000	5016903000	Cam Pha
-895	Thiên Trường	37	Thiên Trường	GAI	351000	5006092000	Nam Dinh
-896	Tây Thái	37	Tây Thái	GAI	256000	4579685000	Thai Nguyen
-897	Phú Xuân	37	Phú Xuân	GAI	381000	4492271000	Hue
-898	Vân Đồn	37	Vân Đồn	GAI	124000	4287932000	Ha Long
-899	Lạng Thương	37	Lạng Thương	GAI	184000	4183436000	Bac Giang
-900	Ra-yong	37	Ra-yong	GAI	64000	4177632000	Rayong
-901	Lạc Giao	37	Lạc Giao	GAI	322000	4131128000	Buon Ma Thuot
-902	Đạ Lạch	37	Đạ Lạch	GAI	228000	3817139000	Da Lat
-903	Vĩnh	37	Vĩnh	GAI	348000	3734159000	Vinh
-904	Khờ-leng	37	Khờ-leng	GAI	57000	3699217000	Klaeng
-905	Thị Nại	37	Thị Nại	GAI	272000	3670530000	Quy Nhon
-906	Hạc Thành	37	Hạc Thành	GAI	257000	3558699000	Thanh Hoa
-907	Phan Rang	37	Phan Rang	GAI	211000	3518868000	Phan Thiet
-908	Plơi Kơdưr	37	Plơi Kơdưr	GAI	235000	3148131000	Pleiku
-909	Bắc Nao	37	Bắc Nao	GAI	64000	3004517000	Chachoengsao
-910	Bồng Sơn	37	Bồng Sơn	GAI	208000	2769479000	Hoai Nhon
-911	Bang Cương	37	Bang Cương	GAI	63000	2633683000	Prachin Buri
-912	Ninh Thuận	37	Ninh Thuận	GAI	151000	2538037000	Phan Rang-Thap Cham
-913	Lục Bại	37	Lục Bại	GAI	313000	2533284000	Siem Reap
-914	Kon Trang-Or	37	Kon Trang-Or	GAI	160000	2478960000	Kon Tum
-915	B'Lao	37	B'Lao	GAI	147000	2407629000	Bao Loc
-916	Mộ Đức	37	Mộ Đức	GAI	151000	2332756000	Duc Pho
-917	Tam Dương	37	Tam Dương	GAI	113000	1973741000	Vinh Yen
-918	Bạc Hạc	37	Bạc Hạc	GAI	105000	1827286000	Viet Tri
-919	Hòa Tường	37	Hòa Tường	GAI	142000	1748730000	Tuy Hoa
-920	Hà Đông	37	Hà Đông	GAI	128000	1735789000	Phu Ly
-921	Hòa Bình	37	Hòa Bình	GAI	123000	1664665000	Ninh Binh
-922	Rát Bu Ri	37	Rát Bu Ri	GAI	60000	1613557000	Ratchaburi
-923	Hải Hưng	37	Hải Hưng	GAI	100000	1550858000	Hung Yen
-924	Lưỡng Giới Thương Thành	37	Lưỡng Giới Thương Thành	GAI	151000	1496590000	Poipet
-925	Bình Khang	37	Bình Khang	GAI	87000	1422550000	Ninh Hoa
-926	Pắc Xế	37	Pắc Xế	GAI	101000	1349745000	Pakse
-927	Hoài Phố	37	Hoài Phố	GAI	87000	1343612000	Hoi An
-928	Tam Lộ	37	Tam Lộ	GAI	86000	1327401000	Tam Ky
-929	An Lộc	37	An Lộc	GAI	57000	1305595000	Binh Long
-930	Cẩm Xuyên	37	Cẩm Xuyên	GAI	83000	1181516000	Ky Anh
-931	Quỳnh Thiện	37	Quỳnh Thiện	GAI	114000	1156871000	Hoang Mai
-932	Kăm M'ran	37	Kăm M'ran	GAI	70000	1132205000	Cam Ranh
-933	Bát Tầm Môn	37	Bát Tầm Bôn	GAI	123000	1102472000	Battambang
-934	Quy Hóa	37	Quy Hóa	GAI	80000	1066896000	Yen Bai
-935	Đoàn Thành	37	Đoàn Thành	GAI	95000	1055869000	Lang Son
-936	Lũy Thầy	37	Lỹ Thầy	GAI	82000	1026345000	Dong Hoi
-937	Nghĩa Tín	37	Nghĩa Tín	GAI	64000	1005531000	Gia Nghia
-938	Bảo Thắng	37	Bảo Thắng	GAI	75000	996992000	Lao Cai
-939	Xa Van Na Khẹt	37	Xa Van Na Khẹt	GAI	92000	959264000	Savannakhet
-940	Hàm Hoan	37	Hàm Hoan	GAI	68000	958390000	Ha Tinh
-941	Hà Tuyên	37	Hà Tuyên	GAI	105000	893219000	Tuyen Quang
-942	Khe Sanh	37	Khe Sanh	GAI	70000	869244000	Dong Ha
-943	Kâm Póng Sao	37	Kâm Póng Sao	GAI	96000	806743000	Sihanoukville
-944	Sê-rây Sao-phoan	37	Sê-rêi Sao-phoan	GAI	79000	758029000	Serei Saophoan
-945	Chư Prông	37	Chư Prông	GAI	57000	711378000	Chu Se
-946	Hưng Hóa	37	Hưng Hóa	GAI	62000	700243000	Son La
-947	Phôn Xa Vẳn	37	Phôn Xa Vẳn	GAI	49000	620918000	Muang Phonsavan
-948	Êa Ryu	37	Êa Ryu	GAI	54000	605690000	Phu Yen
-949	Nam Chưởng	37	Nam Chưởng	GAI	65000	584505000	Luang Prabang
-950	Mục Mã	37	Mục Mã	GAI	74000	574830000	Cao Bang
-951	Phong Thổ	37	Phong Thổ	GAI	42000	524274000	Lai Chau
-952	Mường Thanh	37	Mường Thanh	GAI	58000	485915000	Dien Bien Phu
-953	Cam Môn	37	Cam Môn	GAI	39000	456204000	Muang Khammouan
-954	Cẩm Bài	37	Cẩm Bài	GAI	53000	455467000	Pailin
-955	Phúc Túc	37	Phúc Túc	GAI	63000	452502000	Pursat
-956	Cam-pông Cam	37	Cam-pông Cam	GAI	55000	444963000	Kampong Cham
-957	Chơ-ba Mon	37	Chơ-ha Mon	GAI	51000	417166000	Chbar Mon
-958	Ý Dĩ	37	Ý Dĩ	GAI	54000	385924000	Kampong Chhnang
+885	Ba De Nha	37	Ba Đê Nhã	GAI	258000	13419671000	Pattaya
+886	Chon Bu Ri	37	Chôn Bu Ri	GAI	255000	13255874000	Chon Buri
+887	Van Tuong	37	Vạn Tượng	GAI	620000	12560717000	Vientiane
+888	Cho Lon	37	Chợ Lớn	GAI	446000	8355601000	Tay Ninh
+889	Ea Trang	37	-	GAI	443000	7857711000	Nha Trang
+890	Lac Hoan	37	Lạc Hoàn	GAI	179000	6129848000	Nakhon Pathom
+891	Hoa Nghia	37	Hòa Nghĩa	GAI	347000	5588426000	Quang Ngai
+892	Xat Ta Hip	37	Xát Ta Híp	GAI	107000	5325914000	Sattahip
+893	Binh Lo	37	Bình Lỗ	GAI	230000	5287966000	Viet Yen
+894	Tien Yen	37	Tiên Yên	GAI	144000	5016903000	Cam Pha
+895	Thien Truong	37	Thiên Trường	GAI	351000	5006092000	Nam Dinh
+896	Tay Thai	37	Tây Thái	GAI	256000	4579685000	Thai Nguyen
+897	Phu Xuan	37	Phú Xuân	GAI	381000	4492271000	Hue
+898	Van Don	37	Vân Đồn	GAI	124000	4287932000	Ha Long
+899	Lang Thuong	37	Lạng Thương	GAI	184000	4183436000	Bac Giang
+900	Ra-yong	37	-	GAI	64000	4177632000	Rayong
+901	Lac Giao	37	Lạc Giao	GAI	322000	4131128000	Buon Ma Thuot
+902	Da Lach	37	Đạ Lạch	GAI	228000	3817139000	Da Lat
+903	Vinh	37	Vĩnh	GAI	348000	3734159000	Vinh
+904	Kho-leng	37	Khờ-leng	GAI	57000	3699217000	Klaeng
+905	Thi Nai	37	Thị Nại	GAI	272000	3670530000	Quy Nhon
+906	Hac Thanh	37	Hạc Thành	GAI	257000	3558699000	Thanh Hoa
+907	Phan Rang	37	-	GAI	211000	3518868000	Phan Thiet
+908	Ploi Kodur	37	Plơi Kơdưr	GAI	235000	3148131000	Pleiku
+909	Bac Nao	37	Bắc Nao	GAI	64000	3004517000	Chachoengsao
+910	Bong Son	37	Bồng Sơn	GAI	208000	2769479000	Hoai Nhon
+911	Bang Cuong	37	Bang Cương	GAI	63000	2633683000	Prachin Buri
+912	Ninh Thuan	37	Ninh Thuận	GAI	151000	2538037000	Phan Rang-Thap Cham
+913	Luc Bai	37	Lục Bại	GAI	313000	2533284000	Siem Reap
+914	Kon Trang-Or	37	-	GAI	160000	2478960000	Kon Tum
+915	B'Lao	37	-	GAI	147000	2407629000	Bao Loc
+916	Mo Duc	37	Mộ Đức	GAI	151000	2332756000	Duc Pho
+917	Tam Duong	37	Tam Dương	GAI	113000	1973741000	Vinh Yen
+918	Bac Hac	37	Bạc Hạc	GAI	105000	1827286000	Viet Tri
+919	Hoa Tuong	37	Hòa Tường	GAI	142000	1748730000	Tuy Hoa
+920	Ha Dong	37	Hà Đông	GAI	128000	1735789000	Phu Ly
+921	Hoa Binh	37	Hòa Bình	GAI	123000	1664665000	Ninh Binh
+922	Rat Bu Ri	37	Rát Bu Ri	GAI	60000	1613557000	Ratchaburi
+923	Hai Hung	37	Hải Hưng	GAI	100000	1550858000	Hung Yen
+924	Luong Gioi Thuong Thanh	37	Lưỡng Giới Thương Thành	GAI	151000	1496590000	Poipet
+925	Binh Khang	37	Bình Khang	GAI	87000	1422550000	Ninh Hoa
+926	Pac Xe	37	Pắc Xế	GAI	101000	1349745000	Pakse
+927	Hoai Pho	37	Hoài Phố	GAI	87000	1343612000	Hoi An
+928	Tam Lo	37	Tam Lộ	GAI	86000	1327401000	Tam Ky
+929	An Loc	37	An Lộc	GAI	57000	1305595000	Binh Long
+930	Cam Xuyen	37	Cẩm Xuyên	GAI	83000	1181516000	Ky Anh
+931	Quynh Thien	37	Quỳnh Thiện	GAI	114000	1156871000	Hoang Mai
+932	Kam M'ran	37	Kăm M'ran	GAI	70000	1132205000	Cam Ranh
+933	Bat Tam Mon	37	Bát Tầm Bôn	GAI	123000	1102472000	Battambang
+934	Quy Hoa	37	Quy Hóa	GAI	80000	1066896000	Yen Bai
+935	Doan Thanh	37	Đoàn Thành	GAI	95000	1055869000	Lang Son
+936	Luy Thay	37	Lỹ Thầy	GAI	82000	1026345000	Dong Hoi
+937	Nghia Tin	37	Nghĩa Tín	GAI	64000	1005531000	Gia Nghia
+938	Bao Thang	37	Bảo Thắng	GAI	75000	996992000	Lao Cai
+939	Xa Van Na Khet	37	Xa Van Na Khẹt	GAI	92000	959264000	Savannakhet
+940	Ham Hoan	37	Hàm Hoan	GAI	68000	958390000	Ha Tinh
+941	Ha Tuyen	37	Hà Tuyên	GAI	105000	893219000	Tuyen Quang
+942	Khe Sanh	37	-	GAI	70000	869244000	Dong Ha
+943	Kam Pong Sao	37	Kâm Póng Sao	GAI	96000	806743000	Sihanoukville
+944	Se-ray Sao-phoan	37	Sê-rêi Sao-phoan	GAI	79000	758029000	Serei Saophoan
+945	Chu Prong	37	Chư Prông	GAI	57000	711378000	Chu Se
+946	Hung Hoa	37	Hưng Hóa	GAI	62000	700243000	Son La
+947	Phon Xa Van	37	Phôn Xa Vẳn	GAI	49000	620918000	Muang Phonsavan
+948	Ea Ryu	37	Êa Ryu	GAI	54000	605690000	Phu Yen
+949	Nam Chuong	37	Nam Chưởng	GAI	65000	584505000	Luang Prabang
+950	Muc Ma	37	Mục Mã	GAI	74000	574830000	Cao Bang
+951	Phong Tho	37	Phong Thổ	GAI	42000	524274000	Lai Chau
+952	Muong Thanh	37	Mường Thanh	GAI	58000	485915000	Dien Bien Phu
+953	Cam Mon	37	Cam Môn	GAI	39000	456204000	Muang Khammouan
+954	Cam Bai	37	Cẩm Bài	GAI	53000	455467000	Pailin
+955	Phuc Tuc	37	Phúc Túc	GAI	63000	452502000	Pursat
+956	Cam-pong Cam	37	Cam-pông Cam	GAI	55000	444963000	Kampong Cham
+957	Cho-ba Mon	37	Chơ-ha Mon	GAI	51000	417166000	Chbar Mon
+958	Y Di	37	Ý Dĩ	GAI	54000	385924000	Kampong Chhnang
 959	Shanggang	78	上港	JIA	31083000	1771362620000	Shanghai
 960	Beining	39	北宁	GUA	18202000	1090080370000	Beijing
 961	Zhouzhuang	78	周庄	JIA	11617000	592623612000	Suzhou

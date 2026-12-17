@@ -410,8 +410,8 @@
   {
     "text": "SHASHANKA",
     "type": "colony",
-    "x": 4132,
-    "y": 5094,
+    "x": 4135,
+    "y": 5076,
     "minZoom": 3.5,
     "maxZoom": 5,
     "tier": 13,
@@ -430,8 +430,8 @@
   {
     "text": "WEST BANGALA",
     "type": "colony",
-    "x": 4067,
-    "y": 5046,
+    "x": 4060,
+    "y": 5034,
     "minZoom": 3.5,
     "maxZoom": 5,
     "tier": 13,

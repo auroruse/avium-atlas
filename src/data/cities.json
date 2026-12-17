@@ -11467,7 +11467,7 @@
   },
   {
     "id": 885,
-    "name": "Ba Đê Nhã",
+    "name": "Ba De Nha",
     "nation": "Great Ai",
     "population": 258000,
     "gdp": 13419671000,
@@ -11480,7 +11480,7 @@
   },
   {
     "id": 886,
-    "name": "Chôn Bu Ri",
+    "name": "Chon Bu Ri",
     "nation": "Great Ai",
     "population": 255000,
     "gdp": 13255874000,
@@ -11493,12 +11493,12 @@
   },
   {
     "id": 887,
-    "name": "Cam Phanh",
+    "name": "Van Tuong",
     "nation": "Great Ai",
     "population": 620000,
     "gdp": 12560717000,
     "gdpPerCapita": 20259,
-    "nativeScript": "Cam Phanh",
+    "nativeScript": "Vạn Tượng",
     "irlParallel": "Vientiane",
     "alpha3": "GAI",
     "x": 4219,
@@ -11506,7 +11506,7 @@
   },
   {
     "id": 888,
-    "name": "Chợ Lớn",
+    "name": "Cho Lon",
     "nation": "Great Ai",
     "population": 446000,
     "gdp": 8355601000,
@@ -11524,7 +11524,7 @@
     "population": 443000,
     "gdp": 7857711000,
     "gdpPerCapita": 17737,
-    "nativeScript": "Ea Trang",
+    "nativeScript": "",
     "irlParallel": "Nha Trang",
     "alpha3": "GAI",
     "x": 4386,
@@ -11532,7 +11532,7 @@
   },
   {
     "id": 890,
-    "name": "Lạc Hoàn",
+    "name": "Lac Hoan",
     "nation": "Great Ai",
     "population": 179000,
     "gdp": 6129848000,
@@ -11545,7 +11545,7 @@
   },
   {
     "id": 891,
-    "name": "Hòa Nghĩa",
+    "name": "Hoa Nghia",
     "nation": "Great Ai",
     "population": 347000,
     "gdp": 5588426000,
@@ -11558,7 +11558,7 @@
   },
   {
     "id": 892,
-    "name": "Xát Ta Híp",
+    "name": "Xat Ta Hip",
     "nation": "Great Ai",
     "population": 107000,
     "gdp": 5325914000,
@@ -11571,7 +11571,7 @@
   },
   {
     "id": 893,
-    "name": "Bình Lỗ",
+    "name": "Binh Lo",
     "nation": "Great Ai",
     "population": 230000,
     "gdp": 5287966000,
@@ -11584,7 +11584,7 @@
   },
   {
     "id": 894,
-    "name": "Tiên Yên",
+    "name": "Tien Yen",
     "nation": "Great Ai",
     "population": 144000,
     "gdp": 5016903000,
@@ -11597,7 +11597,7 @@
   },
   {
     "id": 895,
-    "name": "Thiên Trường",
+    "name": "Thien Truong",
     "nation": "Great Ai",
     "population": 351000,
     "gdp": 5006092000,
@@ -11610,7 +11610,7 @@
   },
   {
     "id": 896,
-    "name": "Tây Thái",
+    "name": "Tay Thai",
     "nation": "Great Ai",
     "population": 256000,
     "gdp": 4579685000,
@@ -11623,7 +11623,7 @@
   },
   {
     "id": 897,
-    "name": "Phú Xuân",
+    "name": "Phu Xuan",
     "nation": "Great Ai",
     "population": 381000,
     "gdp": 4492271000,
@@ -11636,7 +11636,7 @@
   },
   {
     "id": 898,
-    "name": "Vân Đồn",
+    "name": "Van Don",
     "nation": "Great Ai",
     "population": 124000,
     "gdp": 4287932000,
@@ -11649,7 +11649,7 @@
   },
   {
     "id": 899,
-    "name": "Lạng Thương",
+    "name": "Lang Thuong",
     "nation": "Great Ai",
     "population": 184000,
     "gdp": 4183436000,
@@ -11667,7 +11667,7 @@
     "population": 64000,
     "gdp": 4177632000,
     "gdpPerCapita": 65276,
-    "nativeScript": "Ra-yong",
+    "nativeScript": "",
     "irlParallel": "Rayong",
     "alpha3": "GAI",
     "x": 4425,
@@ -11675,7 +11675,7 @@
   },
   {
     "id": 901,
-    "name": "Lạc Giao",
+    "name": "Lac Giao",
     "nation": "Great Ai",
     "population": 322000,
     "gdp": 4131128000,
@@ -11688,7 +11688,7 @@
   },
   {
     "id": 902,
-    "name": "Đạ Lạch",
+    "name": "Da Lach",
     "nation": "Great Ai",
     "population": 228000,
     "gdp": 3817139000,
@@ -11701,7 +11701,7 @@
   },
   {
     "id": 903,
-    "name": "Vĩnh",
+    "name": "Vinh",
     "nation": "Great Ai",
     "population": 348000,
     "gdp": 3734159000,
@@ -11714,7 +11714,7 @@
   },
   {
     "id": 904,
-    "name": "Khờ-leng",
+    "name": "Kho-leng",
     "nation": "Great Ai",
     "population": 57000,
     "gdp": 3699217000,
@@ -11727,7 +11727,7 @@
   },
   {
     "id": 905,
-    "name": "Thị Nại",
+    "name": "Thi Nai",
     "nation": "Great Ai",
     "population": 272000,
     "gdp": 3670530000,
@@ -11740,7 +11740,7 @@
   },
   {
     "id": 906,
-    "name": "Hạc Thành",
+    "name": "Hac Thanh",
     "nation": "Great Ai",
     "population": 257000,
     "gdp": 3558699000,
@@ -11758,7 +11758,7 @@
     "population": 211000,
     "gdp": 3518868000,
     "gdpPerCapita": 16677,
-    "nativeScript": "Phan Rang",
+    "nativeScript": "",
     "irlParallel": "Phan Thiet",
     "alpha3": "GAI",
     "x": 4416,
@@ -11766,7 +11766,7 @@
   },
   {
     "id": 908,
-    "name": "Plơi Kơdưr",
+    "name": "Ploi Kodur",
     "nation": "Great Ai",
     "population": 235000,
     "gdp": 3148131000,
@@ -11779,7 +11779,7 @@
   },
   {
     "id": 909,
-    "name": "Bắc Nao",
+    "name": "Bac Nao",
     "nation": "Great Ai",
     "population": 64000,
     "gdp": 3004517000,
@@ -11792,7 +11792,7 @@
   },
   {
     "id": 910,
-    "name": "Bồng Sơn",
+    "name": "Bong Son",
     "nation": "Great Ai",
     "population": 208000,
     "gdp": 2769479000,
@@ -11805,7 +11805,7 @@
   },
   {
     "id": 911,
-    "name": "Bang Cương",
+    "name": "Bang Cuong",
     "nation": "Great Ai",
     "population": 63000,
     "gdp": 2633683000,
@@ -11818,7 +11818,7 @@
   },
   {
     "id": 912,
-    "name": "Ninh Thuận",
+    "name": "Ninh Thuan",
     "nation": "Great Ai",
     "population": 151000,
     "gdp": 2538037000,
@@ -11831,7 +11831,7 @@
   },
   {
     "id": 913,
-    "name": "Lục Bại",
+    "name": "Luc Bai",
     "nation": "Great Ai",
     "population": 313000,
     "gdp": 2533284000,
@@ -11849,7 +11849,7 @@
     "population": 160000,
     "gdp": 2478960000,
     "gdpPerCapita": 15494,
-    "nativeScript": "Kon Trang-Or",
+    "nativeScript": "",
     "irlParallel": "Kon Tum",
     "alpha3": "GAI",
     "x": 4338,
@@ -11862,7 +11862,7 @@
     "population": 147000,
     "gdp": 2407629000,
     "gdpPerCapita": 16378,
-    "nativeScript": "B'Lao",
+    "nativeScript": "",
     "irlParallel": "Bao Loc",
     "alpha3": "GAI",
     "x": 4399,
@@ -11870,7 +11870,7 @@
   },
   {
     "id": 916,
-    "name": "Mộ Đức",
+    "name": "Mo Duc",
     "nation": "Great Ai",
     "population": 151000,
     "gdp": 2332756000,
@@ -11883,7 +11883,7 @@
   },
   {
     "id": 917,
-    "name": "Tam Dương",
+    "name": "Tam Duong",
     "nation": "Great Ai",
     "population": 113000,
     "gdp": 1973741000,
@@ -11896,7 +11896,7 @@
   },
   {
     "id": 918,
-    "name": "Bạc Hạc",
+    "name": "Bac Hac",
     "nation": "Great Ai",
     "population": 105000,
     "gdp": 1827286000,
@@ -11909,7 +11909,7 @@
   },
   {
     "id": 919,
-    "name": "Hòa Tường",
+    "name": "Hoa Tuong",
     "nation": "Great Ai",
     "population": 142000,
     "gdp": 1748730000,
@@ -11922,7 +11922,7 @@
   },
   {
     "id": 920,
-    "name": "Hà Đông",
+    "name": "Ha Dong",
     "nation": "Great Ai",
     "population": 128000,
     "gdp": 1735789000,
@@ -11935,7 +11935,7 @@
   },
   {
     "id": 921,
-    "name": "Hòa Bình",
+    "name": "Hoa Binh",
     "nation": "Great Ai",
     "population": 123000,
     "gdp": 1664665000,
@@ -11948,7 +11948,7 @@
   },
   {
     "id": 922,
-    "name": "Rát Bu Ri",
+    "name": "Rat Bu Ri",
     "nation": "Great Ai",
     "population": 60000,
     "gdp": 1613557000,
@@ -11961,7 +11961,7 @@
   },
   {
     "id": 923,
-    "name": "Hải Hưng",
+    "name": "Hai Hung",
     "nation": "Great Ai",
     "population": 100000,
     "gdp": 1550858000,
@@ -11974,7 +11974,7 @@
   },
   {
     "id": 924,
-    "name": "Lưỡng Giới Thương Thành",
+    "name": "Luong Gioi Thuong Thanh",
     "nation": "Great Ai",
     "population": 151000,
     "gdp": 1496590000,
@@ -11987,7 +11987,7 @@
   },
   {
     "id": 925,
-    "name": "Bình Khang",
+    "name": "Binh Khang",
     "nation": "Great Ai",
     "population": 87000,
     "gdp": 1422550000,
@@ -12000,7 +12000,7 @@
   },
   {
     "id": 926,
-    "name": "Pắc Xế",
+    "name": "Pac Xe",
     "nation": "Great Ai",
     "population": 101000,
     "gdp": 1349745000,
@@ -12013,7 +12013,7 @@
   },
   {
     "id": 927,
-    "name": "Hoài Phố",
+    "name": "Hoai Pho",
     "nation": "Great Ai",
     "population": 87000,
     "gdp": 1343612000,
@@ -12026,7 +12026,7 @@
   },
   {
     "id": 928,
-    "name": "Tam Lộ",
+    "name": "Tam Lo",
     "nation": "Great Ai",
     "population": 86000,
     "gdp": 1327401000,
@@ -12039,7 +12039,7 @@
   },
   {
     "id": 929,
-    "name": "An Lộc",
+    "name": "An Loc",
     "nation": "Great Ai",
     "population": 57000,
     "gdp": 1305595000,
@@ -12052,7 +12052,7 @@
   },
   {
     "id": 930,
-    "name": "Cẩm Xuyên",
+    "name": "Cam Xuyen",
     "nation": "Great Ai",
     "population": 83000,
     "gdp": 1181516000,
@@ -12065,7 +12065,7 @@
   },
   {
     "id": 931,
-    "name": "Quỳnh Thiện",
+    "name": "Quynh Thien",
     "nation": "Great Ai",
     "population": 114000,
     "gdp": 1156871000,
@@ -12078,7 +12078,7 @@
   },
   {
     "id": 932,
-    "name": "Kăm M'ran",
+    "name": "Kam M'ran",
     "nation": "Great Ai",
     "population": 70000,
     "gdp": 1132205000,
@@ -12091,7 +12091,7 @@
   },
   {
     "id": 933,
-    "name": "Bát Tầm Môn",
+    "name": "Bat Tam Mon",
     "nation": "Great Ai",
     "population": 123000,
     "gdp": 1102472000,
@@ -12104,7 +12104,7 @@
   },
   {
     "id": 934,
-    "name": "Quy Hóa",
+    "name": "Quy Hoa",
     "nation": "Great Ai",
     "population": 80000,
     "gdp": 1066896000,
@@ -12117,7 +12117,7 @@
   },
   {
     "id": 935,
-    "name": "Đoàn Thành",
+    "name": "Doan Thanh",
     "nation": "Great Ai",
     "population": 95000,
     "gdp": 1055869000,
@@ -12130,7 +12130,7 @@
   },
   {
     "id": 936,
-    "name": "Lũy Thầy",
+    "name": "Luy Thay",
     "nation": "Great Ai",
     "population": 82000,
     "gdp": 1026345000,
@@ -12143,7 +12143,7 @@
   },
   {
     "id": 937,
-    "name": "Nghĩa Tín",
+    "name": "Nghia Tin",
     "nation": "Great Ai",
     "population": 64000,
     "gdp": 1005531000,
@@ -12156,7 +12156,7 @@
   },
   {
     "id": 938,
-    "name": "Bảo Thắng",
+    "name": "Bao Thang",
     "nation": "Great Ai",
     "population": 75000,
     "gdp": 996992000,
@@ -12169,7 +12169,7 @@
   },
   {
     "id": 939,
-    "name": "Xa Van Na Khẹt",
+    "name": "Xa Van Na Khet",
     "nation": "Great Ai",
     "population": 92000,
     "gdp": 959264000,
@@ -12182,7 +12182,7 @@
   },
   {
     "id": 940,
-    "name": "Hàm Hoan",
+    "name": "Ham Hoan",
     "nation": "Great Ai",
     "population": 68000,
     "gdp": 958390000,
@@ -12195,7 +12195,7 @@
   },
   {
     "id": 941,
-    "name": "Hà Tuyên",
+    "name": "Ha Tuyen",
     "nation": "Great Ai",
     "population": 105000,
     "gdp": 893219000,
@@ -12213,7 +12213,7 @@
     "population": 70000,
     "gdp": 869244000,
     "gdpPerCapita": 12418,
-    "nativeScript": "Khe Sanh",
+    "nativeScript": "",
     "irlParallel": "Dong Ha",
     "alpha3": "GAI",
     "x": 4269,
@@ -12221,7 +12221,7 @@
   },
   {
     "id": 943,
-    "name": "Kâm Póng Sao",
+    "name": "Kam Pong Sao",
     "nation": "Great Ai",
     "population": 96000,
     "gdp": 806743000,
@@ -12234,7 +12234,7 @@
   },
   {
     "id": 944,
-    "name": "Sê-rây Sao-phoan",
+    "name": "Se-ray Sao-phoan",
     "nation": "Great Ai",
     "population": 79000,
     "gdp": 758029000,
@@ -12247,7 +12247,7 @@
   },
   {
     "id": 945,
-    "name": "Chư Prông",
+    "name": "Chu Prong",
     "nation": "Great Ai",
     "population": 57000,
     "gdp": 711378000,
@@ -12260,7 +12260,7 @@
   },
   {
     "id": 946,
-    "name": "Hưng Hóa",
+    "name": "Hung Hoa",
     "nation": "Great Ai",
     "population": 62000,
     "gdp": 700243000,
@@ -12273,7 +12273,7 @@
   },
   {
     "id": 947,
-    "name": "Phôn Xa Vẳn",
+    "name": "Phon Xa Van",
     "nation": "Great Ai",
     "population": 49000,
     "gdp": 620918000,
@@ -12286,7 +12286,7 @@
   },
   {
     "id": 948,
-    "name": "Êa Ryu",
+    "name": "Ea Ryu",
     "nation": "Great Ai",
     "population": 54000,
     "gdp": 605690000,
@@ -12299,7 +12299,7 @@
   },
   {
     "id": 949,
-    "name": "Nam Chưởng",
+    "name": "Nam Chuong",
     "nation": "Great Ai",
     "population": 65000,
     "gdp": 584505000,
@@ -12312,7 +12312,7 @@
   },
   {
     "id": 950,
-    "name": "Mục Mã",
+    "name": "Muc Ma",
     "nation": "Great Ai",
     "population": 74000,
     "gdp": 574830000,
@@ -12325,7 +12325,7 @@
   },
   {
     "id": 951,
-    "name": "Phong Thổ",
+    "name": "Phong Tho",
     "nation": "Great Ai",
     "population": 42000,
     "gdp": 524274000,
@@ -12338,7 +12338,7 @@
   },
   {
     "id": 952,
-    "name": "Mường Thanh",
+    "name": "Muong Thanh",
     "nation": "Great Ai",
     "population": 58000,
     "gdp": 485915000,
@@ -12351,7 +12351,7 @@
   },
   {
     "id": 953,
-    "name": "Cam Môn",
+    "name": "Cam Mon",
     "nation": "Great Ai",
     "population": 39000,
     "gdp": 456204000,
@@ -12364,7 +12364,7 @@
   },
   {
     "id": 954,
-    "name": "Cẩm Bài",
+    "name": "Cam Bai",
     "nation": "Great Ai",
     "population": 53000,
     "gdp": 455467000,
@@ -12377,7 +12377,7 @@
   },
   {
     "id": 955,
-    "name": "Phúc Túc",
+    "name": "Phuc Tuc",
     "nation": "Great Ai",
     "population": 63000,
     "gdp": 452502000,
@@ -12390,7 +12390,7 @@
   },
   {
     "id": 956,
-    "name": "Cam-pông Cam",
+    "name": "Cam-pong Cam",
     "nation": "Great Ai",
     "population": 55000,
     "gdp": 444963000,
@@ -12403,7 +12403,7 @@
   },
   {
     "id": 957,
-    "name": "Chơ-ba Mon",
+    "name": "Cho-ba Mon",
     "nation": "Great Ai",
     "population": 51000,
     "gdp": 417166000,
@@ -12416,7 +12416,7 @@
   },
   {
     "id": 958,
-    "name": "Ý Dĩ",
+    "name": "Y Di",
     "nation": "Great Ai",
     "population": 54000,
     "gdp": 385924000,
