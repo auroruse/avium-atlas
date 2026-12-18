@@ -20,7 +20,7 @@ import sys, os, json, shutil, time; sys.path.insert(0, os.path.dirname(os.path.a
 from common import *
 from scipy import ndimage as ndi
 
-N, M = 6000, 12000
+N = int(os.environ.get("FIT_N", 6000)); M = 2 * N
 BANK = 3           # px (12000) of bank either side that the split decides too: the 6000 line can stand 2 px off the river
 GROW = 12          # px (12000) along the river from a border that the split may reach
 MAXOFF = 2.5       # px (12000): the furthest any px may lie from the 6000 line and still change holder

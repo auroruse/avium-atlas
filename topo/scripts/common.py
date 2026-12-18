@@ -7,9 +7,11 @@ warnings.filterwarnings("ignore", category=rasterio.errors.NotGeoreferencedWarni
 
 TOPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MAP = os.path.dirname(TOPO)
-LAYERS = os.path.join(MAP, "layers")
+# fitregion.py runs the border fit on a cropped copy of the inputs: FIT_MAP (src/data/), FIT_LAYERS and FIT_WORK point at it
+LAYERS = os.environ.get("FIT_LAYERS") or os.path.join(MAP, "layers")
+MAP = os.environ.get("FIT_MAP") or MAP
 DATA = os.path.join(TOPO, "data")
-WORK = os.path.join(TOPO, "work")
+WORK = os.environ.get("FIT_WORK") or os.path.join(TOPO, "work")
 
 def read_png(path):
     """-> uint8 array (H, W, C)"""

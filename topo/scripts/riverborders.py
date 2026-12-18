@@ -53,7 +53,9 @@ RIVER_SHARE = 1.5          # a patch's new border must be this many px of river 
 SCALE, BIG = 1000, 2_000_000
 WA, WD = 0.3927, 0.2777    # 8-neighbour weights that make a cut's cost its length (Cauchy-Crofton)
 NONE, U = -9, -1           # not ground a border can cross (sea, coastline stroke, soft pixels); land no nation holds
-N = 6000
+N = int(os.environ.get("FIT_N", 6000))              # the whole map; fitregion.py runs a square piece of it, at FIT_OFF = x0,y0
+NF = 6000
+OFF = tuple(int(v) for v in os.environ.get("FIT_OFF", "0,0").split(","))
 t0 = time.time()
 def tick(s): print("[%4d s] %s" % (time.time() - t0, s), flush=True)
 
@@ -105,9 +107,16 @@ fe = node & (d_e < EVREACH) & (d_r <= REACH + 5); free |= fe; Z |= fe & (d_e + d
 # a link's cost is uneven from px to px, so it is drawn with the small steps of a hand-drawn line and not with a ruler
 # (px-to-px grain for the small jogs, a broader swell for the drift: smoothed noise alone leaves neighbouring columns alike
 # and the cut still picks one and runs straight down it)
-rng = np.random.default_rng(7); nz = rng.standard_normal((N, N)).astype(np.float32); sw = ndi.gaussian_filter(rng.standard_normal((N, N)).astype(np.float32), 2.5)
-nz = 0.75 * nz + 0.65 * sw / sw.std(); del sw
-nz = np.clip(np.exp(0.9 * nz / nz.std()), 0.55, 3.0) * (1 + 1.2 * np.minimum(np.minimum((d_b + d_r) / REACH, (d_e + d_r) / EVREACH), 2) ** 2)
+# The noise is one field over the whole map, normalised over all of it and cached, so a piece of the map gets the values the
+# whole-map fit gives it and the two fits agree.
+nzp = os.environ.get("FIT_NOISE") or os.path.join(WORK, "fit_noise.npy")
+if os.path.exists(nzp): nzf = np.load(nzp, mmap_mode="r")
+else:
+    rng = np.random.default_rng(7); nzf = rng.standard_normal((NF, NF)).astype(np.float32); sw = ndi.gaussian_filter(rng.standard_normal((NF, NF)).astype(np.float32), 2.5)
+    nzf = 0.75 * nzf + 0.65 * sw / sw.std(); del sw
+    nzf = nzf / nzf.std(); np.save(nzp, nzf)
+nz = np.array(nzf[OFF[1]:OFF[1] + N, OFF[0]:OFF[0] + N])
+nz = np.clip(np.exp(0.9 * nz), 0.55, 3.0) * (1 + 1.2 * np.minimum(np.minimum((d_b + d_r) / REACH, (d_e + d_r) / EVREACH), 2) ** 2)
 def caps(dep, old, za, zb, na, nb, w, ea=None, eb=None):
     open_ = np.where(za & zb, LINK * (na + nb) / 2, BIG / (SCALE * w))
     mult = np.where(dep >= UNDER, rivercost(dep), np.where(old, 1.0 if ea is None else np.where(ea | eb, EVCOST, 1.0), open_))

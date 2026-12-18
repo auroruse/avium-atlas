@@ -234,6 +234,19 @@ areas; that was chosen over streaks.
   coastline stroke, stray pieces of 40 px or less. `borderprev.py` draws before/after pictures; the report is
   `work/riverborders_report.txt` and `work/borders12_report.txt`. Earlier tries that
   failed: a zone round borders on drawn rivers (caught 35 patches), any border near any river, a watershed, boxes.
+- **Regional fit** (`fitregion.py`; `npm run borders` uses it by default, 18 Dec 2026). The fit is local, so after a change only the box the drawing
+  changed in (against `work/fit_drawn_last.PNG`, plus a 160 px margin) is fitted, on cropped inputs, and the middle is pasted back: about 8 s
+  against 96 s, byte-identical to a whole-map fit (tested on Huanyu's border). It falls back to the whole map when there is no snapshot, the rivers
+  changed, or the change is over 2,600 px; `npm run borders -- --full` forces the whole map, and so does `npm run borders` when the drawing has
+  not changed (so dots moved into a river still go back onto their bank; the app's own refit on start does nothing then). Its reports go to
+  the usual `work/*_report.txt`, headed with where the piece lies, as their coordinates are the piece's. City dots are moved only in the
+  middle that is pasted back. The noise field is cached in `work/fit_noise.npy`.
+- **Painting new land** (`paintland.py`, `npm run paint -- ...`; 18 Dec 2026). Give it a loose outline (`--poly` points in the 6000 px grid, or a
+  `--mask` PNG) and a colour; it makes the land exact on `borders-drawn.PNG`: land only, never over another nation's paint, river and coast
+  slivers filled, and the paint taken up to a river and down its middle on its own bank only (the fill starts from paint that is not on a
+  river and may not cross one). Without `write` it only reports and writes `work/paintland_preview.png` (new paint in its colour, river pixels
+  still unpainted in red); it takes about 10 s. `write` backs the layer up to `work/` first. Run `npm run borders` once afterwards, when the
+  preview is right: it fits only the part that changed (about 10 s; the whole map, about two minutes, if the change is over 2,600 px across).
 - **Cities out of rivers** (`citybanks.py write`, run by `npm run borders` after `riverborders.py`, then the TOES exports).
   `riverlayer.py` runs a traced river through every city that stood on a drawn one, so the dot sat on the river's line.
   Each such dot goes to the nearest px clear of the river, on ground, in the country it was in, at most 8 px away; a city

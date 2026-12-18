@@ -13,7 +13,7 @@ Run after riverborders.py."""
 import sys, os, json; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import *
 from scipy import ndimage as ndi
-MAXMOVE, CLEAR, APART, N = 8, 2.0, 2.0, 6000        # px; clear of the river's drawn line in 12000 px; px between two cities
+MAXMOVE, CLEAR, APART, N = 8, 2.0, 2.0, int(os.environ.get("FIT_N", 6000))        # px; clear of the river's drawn line in 12000 px; px between two cities
 NONE, U = -9, -1
 path = os.path.join(MAP, "src", "data", "cities.json"); raw = open(path, encoding="utf-8").read(); cities = json.loads(raw)
 assert json.dumps(cities, indent=2, ensure_ascii=False) + "\n" == raw, "cities.json is not in the form this script writes back"

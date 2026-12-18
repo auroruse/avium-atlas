@@ -13,7 +13,8 @@
     "exports": "node scripts/toes.mjs",
     "zones": "node --max-old-space-size=6144 scripts/zones.mjs",
     "tile": "node scripts/tile.mjs",
-    "borders": "node scripts/borderfit.mjs"
+    "borders": "node scripts/borderfit.mjs",
+    "paint": "topo/.venv/bin/python topo/scripts/paintland.py"
   },
   "dependencies": {
     "html2canvas": "^1.4.1",
