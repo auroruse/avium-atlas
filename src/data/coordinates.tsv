@@ -86,7 +86,7 @@ city	Argungu	Côte de Saumon		2552	3750	-4.5300	-37.8449	4.53°SE 37.84°SW
 city	Århaus	Skjarnland		2879	2497	9.3600	12.7902	9.36°NW 12.79°NE
 city	Arisca	Vicily		3201	3237	-6.5700	-1.1650	6.57°SE 1.17°SW
 city	Arkaim	Rudania		3189	1839	14.5800	48.3294	14.58°NW 48.33°NE
-city	Arkankeli	Karjania		2845	2019	17.0400	30.5674	17.04°NW 30.57°NE
+city	Arkankeli	Karjania		2848	2023	16.9350	30.4866	16.93°NW 30.49°NE
 city	Armadillo	Hollosend		1337	3269	20.9100	-75.5015	20.91°NW 75.50°SW
 city	Arpi	Vicily		3085	3099	-2.7600	-0.4333	2.76°SE 0.43°SW
 city	Artemisia	Santee		1669	3152	17.6850	-55.3703	17.68°NW 55.37°SW
@@ -170,6 +170,7 @@ city	Balukiser	Selmira		3398	3242	-9.6000	5.2388	9.60°SE 5.24°NE
 city	Balulang	Cahaya		4605	988	6.1050	116.4062	6.10°NW 116.41°NE
 city	Bandar Mehr	Varahmehr		4229	3756	-29.7750	21.2055	29.77°SE 21.21°NE
 city	Bandar Qasim	Sehreno		3858	4118	-29.6400	-11.6302	29.64°SE 11.63°SW
+city	Banff	Huanyu		1523	2555	28.8300	-45.5517	28.83°NW 45.55°SW
 city	Bang Cuong	Great Ai		4399	1074	7.9050	109.3550	7.91°NW 109.36°NE
 city	Bankhan	Mekha		4192	1072	11.0400	106.6869	11.04°NW 106.69°NE
 city	Banpha	Mekha		4186	1280	8.0100	95.6970	8.01°NW 95.70°NE
@@ -277,6 +278,7 @@ city	Brimund	Alemannia		2925	2601	7.1100	10.5537	7.11°NW 10.55°NE
 city	Britannica	Giathka		3662	1764	8.6100	62.9635	8.61°NW 62.96°NE
 city	Britelme	Elvester		2831	2764	6.0750	2.1555	6.08°NW 2.16°NE
 city	Brogesne	Arverne		3022	2831	2.2050	5.8739	2.21°NW 5.87°NE
+city	Brooks	Huanyu		1551	2609	27.6000	-45.7788	27.60°NW 45.78°SW
 city	Brulignon	Arverne		2915	2709	5.6400	6.5932	5.64°NW 6.59°NE
 city	Bruna	Alemannia		3024	2698	4.1700	10.2552	4.17°NW 10.26°NE
 city	Bruncaester	Eivorie		2332	3893	-3.3750	-48.6545	3.37°SE 48.65°SW
@@ -290,6 +292,7 @@ city	Buktoon	Hollosend		2373	3583	0.6600	-36.5682	0.66°NW 36.57°SW
 city	Bungaloo	Southeast Aphirica		3305	4205	-22.6500	-36.0802	22.65°SE 36.08°SW
 city	Buranachesk	Rudania		3120	2356	7.8600	25.1132	7.86°NW 25.11°NE
 city	Burghersville	E.S.U.		2035	3267	10.4700	-41.8257	10.47°NW 41.83°SW
+city	Burns Lake	Huanyu		1493	2379	31.9200	-41.1880	31.92°NW 41.19°SW
 city	Buzrâbekhaz	Demâruz		3565	2239	2.9400	41.1234	2.94°NW 41.12°NE
 city	Buzrâgethlar	Demâruz		3551	2173	4.1400	43.3333	4.14°NW 43.33°NE
 city	Cadounie	Côte de Saumon		2599	3844	-6.6450	-40.3275	6.64°SE 40.33°SW
@@ -300,6 +303,7 @@ city	Caldrin	E.S.U.		1718	2944	20.0700	-47.3359	20.07°NW 47.34°SW
 city	Calé	Askurias		2637	2850	7.6950	-6.9874	7.69°NW 6.99°SW
 city	Calète	Arverne		2883	2737	5.7000	4.6762	5.70°NW 4.68°NE
 city	Calgaich	Elvester		2721	2613	9.9900	3.6445	9.99°NW 3.64°NE
+city	Calgary	Huanyu		1541	2569	28.3500	-45.0219	28.35°NW 45.02°SW
 city	Calumet	Hollosend		1572	3210	18.2700	-61.6562	18.27°NW 61.66°SW
 city	Cam Bai	Great Ai		4378	1039	8.7450	110.9507	8.74°NW 110.95°NE
 city	Cam Mon	Great Ai		4263	899	12.5700	117.3034	12.57°NW 117.30°NE
@@ -307,6 +311,7 @@ city	Cam Xuyen	Great Ai		4212	827	14.4150	120.9168	14.41°NW 120.92°NE
 city	Cam-pong Cam	Great Ai		4399	996	9.0750	113.5385	9.08°NW 113.54°NE
 city	Camberford	Hollosend		2037	3701	3.9300	-52.1994	3.93°NW 52.20°SW
 city	Camberlyn	Hollosend		1513	3443	15.6600	-70.0969	15.66°NW 70.10°SW
+city	Camrose	Huanyu		1583	2535	28.2300	-41.6124	28.23°NW 41.61°SW
 city	Çanakalesi	Selmira		3358	3229	-8.8050	4.2897	8.80°SE 4.29°NE
 city	Canas	Arverne		3038	2877	1.2750	4.8994	1.27°NW 4.90°NE
 city	Canebreak	Hollosend		1652	3364	14.7600	-61.4354	14.76°NW 61.44°SW
@@ -419,6 +424,7 @@ city	Dashtvār	Varahmehr		4020	3543	-23.4450	19.3509	23.45°SE 19.35°NE
 city	Daston	Dias		3021	5352	-35.5950	-115.6824	35.59°SE 115.68°SW
 city	Dayan	Seignid		3961	713	19.8900	125.0834	19.89°NW 125.08°NE
 city	Daycott	E.S.U.		1744	3077	17.6850	-49.7698	17.68°NW 49.77°SW
+city	Dease Lake	Huanyu		1557	2209	33.5100	-31.1630	33.51°NW 31.16°SW
 city	Dedeagach	East Astriya		3294	3205	-7.4850	2.9122	7.48°SE 2.91°NE
 city	Delacruz	Marskapia		2425	3072	7.5450	-21.1861	7.54°NW 21.19°SW
 city	Delano	Hollosend		1786	3451	11.4450	-57.2274	11.44°NW 57.23°SW
@@ -508,6 +514,7 @@ city	Ebizome	Kinshū		3073	5631	-40.5600	-139.6966	40.56°SE 139.70°SW
 city	Éburonne	Arverne		2943	2699	5.3700	7.7845	5.37°NW 7.78°NE
 city	Edessa	Divia		3727	3243	-14.5500	17.3201	14.55°SE 17.32°NE
 city	Edlawada	Arunya		3806	4756	-38.4300	-49.7382	38.43°SE 49.74°SW
+city	Edmonton	Huanyu		1585	2517	28.4700	-40.8971	28.47°NW 40.90°SW
 city	Efricia	Vicily		2985	3077	-0.9300	-2.7888	0.93°SE 2.79°SW
 city	Ehecatépetl	Auritania		1231	3856	13.6950	-92.8838	13.70°NW 92.88°SW
 city	Ehomdubân	Demâruz		3532	2168	4.5000	43.0737	4.50°NW 43.07°NE
@@ -571,6 +578,7 @@ city	Fort Jones	E.S.U.		2072	2941	14.8050	-31.2029	14.80°NW 31.20°SW
 city	Fort Lannahechee	Santee		1741	3072	17.8050	-49.7777	17.80°NW 49.78°SW
 city	Fort Liberty	Hollosend		1551	3115	20.0100	-60.3343	20.01°NW 60.33°SW
 city	Fort Madison	Hollosend		2042	3768	2.8500	-53.4733	2.85°NW 53.47°SW
+city	Fort Nelson	Huanyu		1617	2297	31.2900	-31.2724	31.29°NW 31.27°SW
 city	Fort Pinevale	E.S.U.		1823	3269	13.6200	-51.1155	13.62°NW 51.12°SW
 city	Fort Sigismund	Ponurvia		1108	3067	27.3750	-84.4599	27.37°NW 84.46°SW
 city	Fort St. Louis	Hollosend		1749	3551	10.5000	-61.2000	10.50°NW 61.20°SW
@@ -641,7 +649,7 @@ city	Greyholm	Zephran		3875	2134	-0.1350	52.3085	0.14°SE 52.31°NE
 city	Greywick	Hollosend		1901	3635	6.9600	-56.3801	6.96°NW 56.38°SW
 city	Gromovsk	Giathka		3669	2088	3.6450	49.4320	3.65°NW 49.43°NE
 city	Großschloss	Ponurvia		1131	3160	25.6350	-85.1130	25.63°NW 85.11°SW
-city	Growinas	Cortesia		3039	2494	7.0050	17.7300	7.00°NW 17.73°NE
+city	Growinas	Cortesia		3039	2496	6.9750	17.6585	6.97°NW 17.66°NE
 city	Grunnen	Alemannia		2885	2622	7.3950	8.5963	7.39°NW 8.60°NE
 city	Grünstadt	Alemannia		3021	2539	6.6000	15.6043	6.60°NW 15.60°NE
 city	Gudapa	Arunya		3671	4834	-37.5750	-59.8970	37.58°SE 59.90°SW
@@ -784,6 +792,7 @@ city	Izovoretso	Slytlia		3314	2423	3.9450	27.9554	3.95°NW 27.96°NE
 city	Iztatlac	Auritania		1175	4106	10.7850	-99.9015	10.78°NW 99.90°SW
 city	Izuminone	Nichirin		2862	547	38.8650	122.2353	38.87°NW 122.24°NE
 city	Jangsak	Cahaya		4490	1171	5.0850	105.5326	5.08°NW 105.53°NE
+city	Jasper	Huanyu		1531	2489	29.7000	-42.8955	29.70°NW 42.90°SW
 city	Jastrzob-Jezioro	Sylesyjo		3211	2419	5.5500	25.3215	5.55°NW 25.32°NE
 city	Jatōkip	Woxza		3490	5251	-41.1150	-97.2630	41.11°SE 97.26°SW
 city	Jelgawa	Cortesia		3111	2511	5.6700	19.2102	5.67°NW 19.21°NE
@@ -860,7 +869,7 @@ city	Karlsberg	Alemannia		3021	2726	3.7950	9.2396	3.79°NW 9.24°NE
 city	Karlsheim	Ponurvia		1049	3026	28.8750	-87.3276	28.88°NW 87.33°SW
 city	Karsbrück	Ponurvia		1202	2810	29.8200	-72.1436	29.82°NW 72.14°SW
 city	Kasantina	Barbary		2877	3076	0.7050	-6.0171	0.70°NW 6.02°SW
-city	Kasczelowyck	Cortesia		3025	2408	8.5050	20.4417	8.51°NW 20.44°NE
+city	Kasczelowyck	Cortesia		3024	2409	8.5050	20.3755	8.51°NW 20.38°NE
 city	Kaseki	Perovska		3629	1691	10.2000	65.5714	10.20°NW 65.57°NE
 city	Kashthapura	Mekha		4329	1067	9.0600	108.8139	9.06°NW 108.81°NE
 city	Kasil	Seignid		3848	555	23.9550	134.6218	23.96°NW 134.62°NE
@@ -1000,6 +1009,7 @@ city	Lacutun	Eivorie		2353	3836	-2.8350	-45.9370	2.83°SE 45.94°SW
 city	Lada	Cahaya		4683	1318	-0.0150	100.9668	0.01°SE 100.97°NE
 city	Lagras	Côte de Saumon		2410	3758	-2.5200	-41.6049	2.52°SE 41.60°SW
 city	Lainval	Arverne		2949	2700	5.2650	7.9341	5.26°NW 7.93°NE
+city	Lake Louise	Huanyu		1521	2543	29.0400	-45.2657	29.04°NW 45.27°SW
 city	Lampam	Cahaya		4627	1295	1.1700	101.2766	1.17°NW 101.28°NE
 city	Lang Thuong	Great Ai		4117	868	15.2250	117.3159	15.22°NW 117.32°NE
 city	Långdalshamn	Spetsbergen		2533	1905	23.4300	25.4709	23.43°NW 25.47°NE
@@ -1458,6 +1468,7 @@ city	Prauvenberg	Alemannia		3063	2581	5.3400	15.3721	5.34°NW 15.37°NE
 city	Pravdinsk	Giathka		3723	2030	3.7050	52.9706	3.71°NW 52.97°NE
 city	Prestune	Elvester		2810	2680	7.6500	4.2623	7.65°NW 4.26°NE
 city	Pribalhashstroy	Perovska		3455	1601	14.1600	66.0047	14.16°NW 66.00°NE
+city	Prince George	Huanyu		1511	2419	31.0500	-41.5878	31.05°NW 41.59°SW
 city	Pris	Hollosend		1786	3359	12.8250	-55.0321	12.82°NW 55.03°SW
 city	Pristinia	East Astriya		3323	3115	-6.5700	6.7314	6.57°SE 6.73°NE
 city	Przyiny	Zephran		3820	2123	0.8550	51.3983	0.85°NW 51.40°NE
@@ -1481,6 +1492,7 @@ city	Qiegħa	Sehreno		3935	4337	-34.0800	-19.4099	34.08°SE 19.41°SW
 city	Qingliu	Guandong		3426	586	29.8200	127.4177	29.82°NW 127.42°NE
 city	Qingyang	Furan		3626	658	25.7400	124.7059	25.74°NW 124.71°NE
 city	Qormi	Sehreno		3769	4298	-31.0050	-24.2105	31.00°SE 24.21°SW
+city	Quesnel	Huanyu		1494	2446	30.9000	-43.4924	30.90°NW 43.49°SW
 city	Quitasana	Marskapia		2593	3051	5.3400	-14.6067	5.34°NW 14.61°SW
 city	Qulunam	Axerfreditenshin		3371	871	26.3700	106.0820	26.37°NW 106.08°NE
 city	Qusu	Axerfreditenshin		3231	795	29.6100	108.9121	29.61°NW 108.91°NE
@@ -1511,6 +1523,7 @@ city	Rautaniemi	Karjania		2748	2146	16.5900	22.1414	16.59°NW 22.14°NE
 city	Ravenford	Hollosend		1894	3674	6.4800	-57.5431	6.48°NW 57.54°SW
 city	Rayachooru	Arunya		3683	4748	-36.4650	-53.7125	36.46°SE 53.71°SW
 city	Rechinsk	Giathka		3802	2092	1.5900	52.2226	1.59°NW 52.22°NE
+city	Red Deer	Huanyu		1563	2545	28.3800	-43.0282	28.38°NW 43.03°SW
 city	Redville	Hollosend		2034	3328	9.5700	-43.4390	9.57°NW 43.44°SW
 city	Reighfyl	Hollosend		1463	3506	15.4650	-74.0068	15.46°NW 74.01°SW
 city	Reisawa	Nichirin		2562	781	39.8550	95.8959	39.85°NW 95.90°NE
@@ -1710,11 +1723,12 @@ city	Siyahkaya	Selmira		3496	3231	-10.9050	9.0461	10.91°SE 9.05°NE
 city	Siyezda	Rudania		3172	1362	21.9900	71.8571	21.99°NW 71.86°NE
 city	Sjöbo	Skjarnland		2909	2360	10.9650	18.7550	10.96°NW 18.75°NE
 city	Slav	Sylesyjo		3335	2360	4.5750	30.8165	4.57°NW 30.82°NE
-city	Slavagrad	Rudania		3070	2101	12.4350	33.7304	12.44°NW 33.73°NE
+city	Slavagrad	Rudania		3068	2101	12.4650	33.6738	12.46°NW 33.67°NE
 city	Sliema	Sehreno		3766	4098	-27.9600	-14.4487	27.96°SE 14.45°SW
 city	Slin	Alemannia		3120	2560	4.8000	17.7465	4.80°NW 17.75°NE
 city	Słoneczna	Cortesia		3159	2472	5.5350	21.9606	5.53°NW 21.96°NE
 city	Slynsk	Sylesyjo		3374	2336	4.3500	32.7215	4.35°NW 32.72°NE
+city	Smithers	Huanyu		1495	2349	32.3400	-39.9896	32.34°NW 39.99°SW
 city	Snegorod	Rudania		3082	1835	16.2450	45.6498	16.24°NW 45.65°NE
 city	Sniezno-ojla	Sylesyjo		3167	2296	8.0550	28.6985	8.05°NW 28.70°NE
 city	Soboltsk	Rudania		3079	1719	18.0300	51.0213	18.03°NW 51.02°NE
@@ -1732,6 +1746,7 @@ city	Speskan	Rudania		2764	1638	23.9700	46.0427	23.97°NW 46.04°NE
 city	Śreka	Zephran		3835	2230	-0.9750	48.6773	0.97°SE 48.68°NE
 city	Stalia	Vicily		2963	2945	1.3800	0.5484	1.38°NW 0.55°NE
 city	Starfell	E.S.U.		2070	3278	9.7800	-40.6582	9.78°NW 40.66°SW
+city	Stettler	Huanyu		1575	2557	28.0200	-42.7783	28.02°NW 42.78°SW
 city	Stjärnvik	Skjarnland		2848	2519	9.4950	11.0341	9.49°NW 11.03°NE
 city	Stonebridge	Hollosend		1867	3639	7.4100	-57.9295	7.41°NW 57.93°SW
 city	Strålholm	Skjarnland		2892	2321	11.8050	19.7161	11.80°NW 19.72°NE
@@ -1821,6 +1836,7 @@ city	Tengeres	Cortesia		3235	2579	2.7900	20.3096	2.79°NW 20.31°NE
 city	Tenzato	Nichirin		2529	797	40.1100	93.7342	40.11°NW 93.73°NE
 city	Terao	Nichirin		2879	524	38.9550	124.5666	38.95°NW 124.57°NE
 city	Terki	Demâruz		3540	2163	4.4550	43.4613	4.45°NW 43.46°NE
+city	Terrace	Huanyu		1477	2337	32.7900	-40.5873	32.79°NW 40.59°SW
 city	Terusan Nipah	Cahaya		4462	1017	7.8150	113.1776	7.81°NW 113.18°NE
 city	Tessano	Vicily		3081	2941	-0.3300	4.2155	0.33°SE 4.22°NE
 city	Tesserad	Giathka		3806	1874	4.8000	61.2254	4.80°NW 61.23°NE
@@ -1940,6 +1956,7 @@ city	Varangala	Arunya		3776	4814	-38.8500	-54.7918	38.85°SE 54.79°SW
 city	Vasco	Askurias		2791	2914	4.4250	-3.8808	4.42°NW 3.88°SW
 city	Vätterna	Skjarnland		2890	2403	10.6050	16.5615	10.61°NW 16.56°NE
 city	Vedapuri	Arunya		3606	4898	-37.5600	-66.5217	37.56°SE 66.52°SW
+city	Vegreville	Huanyu		1599	2533	28.0200	-40.6873	28.02°NW 40.69°SW
 city	Velanpur	Arunya		3624	4861	-37.2750	-63.3457	37.27°SE 63.35°SW
 city	Velazquita	Askurias		2772	3020	3.1200	-7.7072	3.12°NW 7.71°SW
 city	Veligandula	Arunya		3783	4797	-38.7000	-53.3684	38.70°SE 53.37°SW
@@ -2007,11 +2024,13 @@ city	Weinertitz	Ponurvia		1291	2683	30.3900	-63.0498	30.39°NW 63.05°SW
 city	Welstenberg	Alemannia		3019	2663	4.7700	11.2777	4.77°NW 11.28°NE
 city	Werpestade	Alemannia		2948	2656	5.9400	9.3790	5.94°NW 9.38°NE
 city	Westrel	Dias		2984	5306	-34.3500	-112.6577	34.35°SE 112.66°SW
+city	Wetaskiwin	Huanyu		1577	2531	28.3800	-41.8014	28.38°NW 41.80°SW
 city	Wied il-Għajn	Sehreno		3845	4136	-29.7150	-13.0331	29.71°SE 13.03°SW
 city	Wied l-Għaqda	Sehreno		3946	4336	-34.2300	-18.8811	34.23°SE 18.88°SW
 city	Wijayakarta	Cahaya		4455	991	8.3100	114.4914	8.31°NW 114.49°NE
 city	Wilcze Doły	Zephran		3858	2086	0.8400	53.6608	0.84°NW 53.66°NE
 city	Willard	Hollosend		1672	3177	17.2650	-55.8672	17.26°NW 55.87°SW
+city	Williams Lake	Huanyu		1475	2469	30.8400	-45.3651	30.84°NW 45.37°SW
 city	Williamsby	Elvester		2770	2649	8.7150	4.0192	8.71°NW 4.02°NE
 city	Wilna	Alemannia		3046	2345	9.1350	23.4057	9.13°NW 23.41°NE
 city	Windau	Alemannia		2943	2340	10.7550	20.5451	10.75°NW 20.55°NE
@@ -2178,6 +2197,7 @@ label	Hellenican Sea		sea	3299	3255	-8.3100	1.4543	8.31°SE 1.45°NE
 label	HIMALAYAN SEA		ocean	4155	1533	4.6800	82.9747	4.68°NW 82.97°NE
 label	HOCHBRUNN-AM-SAHARAMEER		colony	3198	3895	-16.3950	-25.5676	16.39°SE 25.57°SW
 label	HOLLOSEND		nation	1649	3429	13.8300	-63.0957	13.83°NW 63.10°SW
+label	HUANYU		nation	1488	2428	31.2600	-43.2074	31.26°NW 43.21°SW
 label	HYPERBOREAN OCEAN		ocean	984	1573	51.6450	-41.4627	51.64°NW 41.46°SW
 label	ILLYRIAN SEA		sea	3069	3060	-1.9350	0.2759	1.94°SE 0.28°NE
 label	IRIRIA		colony	1465	4480	0.8250	-91.2868	0.82°NW 91.29°SW

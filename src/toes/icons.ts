@@ -40,6 +40,7 @@ export const I = {
   jump: '<svg class="tz-jump" width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 2h6v6M10 2L3 9"/></svg>',
   check: '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M2.5 6.3l2.3 2.3 4.7-5"/></svg>',
   sort: '<svg width="10" height="12" viewBox="0 0 10 12"><path d="M5 1l3.5 4h-7z M5 11L1.5 7h7z" fill="currentColor"/></svg>',
+  filter: s(14, '<path d="M4 5h16l-6 7.5V19l-4 1.5v-8z"/>'),
   download: s(14, '<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>'),
   undo: s(14, '<path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>'),
   redo: s(14, '<path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/>'),

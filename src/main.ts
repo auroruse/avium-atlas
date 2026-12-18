@@ -6149,7 +6149,7 @@ halfSwitch.addEventListener('click', e => {
 })
 
 if (DEV) syncSaveCount()
-if (toesApi.wantedAtLoad) showHalf('toes', toesApi.wantedAtLoad)
+if (toesApi.wantedAtLoad) showHalf('toes', toesApi.wantedAtLoad, undefined, toesApi.queryAtLoad ?? undefined)
 
 // --- Edit Mode switch (localhost only) ---
 // On a local server the sidebar carries a switch between the reader's Atlas and

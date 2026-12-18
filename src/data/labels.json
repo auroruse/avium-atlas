@@ -1402,5 +1402,14 @@
     "maxZoom": 5,
     "tier": 13,
     "size": 11
+  },
+  {
+    "text": "HUANYU",
+    "type": "nation",
+    "x": 1488,
+    "y": 2428,
+    "minZoom": 3.5,
+    "maxZoom": 5,
+    "size": 11
   }
 ]

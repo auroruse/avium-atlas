@@ -334,6 +334,76 @@ td.tz-dd > .tz-car { display: none; color: var(--tz-ink3); }
 .tz-drop { position: fixed; z-index: 1600; background: var(--tz-accent); pointer-events: none; }
 .tz-drop[hidden] { display: none; }
 
+/* filter: a button in the bar, and a panel of conditions under it */
+.tz-filterbtn {
+  flex: none;
+  height: 30px;
+  padding: 0 10px 0 9px;
+  box-sizing: border-box;
+  border: 1px solid var(--tz-line2);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--tz-ink2);
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font: 500 13px/1 inherit;
+  font-family: inherit;
+  cursor: pointer;
+}
+.tz-filterbtn:hover { color: #fff; background: rgba(255, 255, 255, 0.09); }
+.tz-filterbtn.on { color: #fff; border-color: var(--tz-accent); }
+.tz-filterbtn svg { flex: none; }
+.tz-fn { font-weight: 600; font-variant-numeric: tabular-nums; color: var(--tz-accent); }
+.tz-filtermenu { width: 340px; max-width: calc(100vw - 16px); padding: 6px 8px 8px; }
+.tz-frow {
+  display: grid;
+  grid-template-columns: 1fr 28px;
+  gap: 6px;
+  padding: 8px 0 10px;
+  border-bottom: 1px solid var(--tz-line);
+}
+.tz-menu .tz-fcol {
+  height: 30px;
+  justify-content: space-between;
+  border: 1px solid var(--tz-line2);
+  background: rgba(255, 255, 255, 0.05);
+  font-weight: 600;
+}
+.tz-menu .tz-fx { width: 28px; height: 30px; padding: 0; justify-content: center; color: var(--tz-ink3); }
+.tz-menu .tz-fx:hover { color: #fff; }
+.tz-fop {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  padding: 2px;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.07);
+}
+.tz-menu .tz-fop button { justify-content: center; padding: 6px 0; border-radius: 7px; color: var(--tz-ink2); font-weight: 600; font-size: 12.5px; }
+.tz-menu .tz-fop button.on { background: rgba(255, 255, 255, 0.16); color: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35); }
+.tz-fvals { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; }
+.tz-fvals input {
+  flex: 1;
+  min-width: 0;
+  box-sizing: border-box;
+  height: 30px;
+  border-radius: 7px;
+  border: 1px solid var(--tz-line2);
+  background: rgba(255, 255, 255, 0.05);
+  color: #fff;
+  padding: 0 9px;
+  font: 13px inherit;
+  font-family: inherit;
+  font-variant-numeric: tabular-nums;
+  outline: none;
+}
+.tz-fvals input:focus { border-color: var(--tz-accent); }
+.tz-fto { color: var(--tz-ink3); font-size: 12px; }
+.tz-ffoot { display: flex; justify-content: space-between; padding-top: 6px; }
+.tz-menu .tz-ffoot button { width: auto; font-weight: 600; color: var(--tz-accent); }
+.tz-menu .tz-ffoot button[data-a='clear'] { color: var(--tz-ink3); }
+
 /* menus */
 .tz-menu {
   position: fixed;
@@ -476,6 +546,9 @@ td.tz-dd > .tz-car { display: none; color: var(--tz-ink3); }
     font-family: inherit;
     cursor: pointer;
   }
+  .tz-filterbtn { height: 34px; }
+  .tz-filterbtn span { display: none; }
+  .tz-fvals input { font-size: 16px; }
   .tz-sortbtn svg { flex: none; }
   .tz-sortbtn span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .tz-sortmenu { max-height: min(60vh, 420px); }

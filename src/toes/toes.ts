@@ -24,7 +24,9 @@ export interface ToesHost {
 }
 
 interface Range { r0: number; c0: number; r1: number; c1: number }
-interface View { sortKey: string | null; asc: boolean; q: string }
+// A filter is one column held above, below or between amounts, typed as the user wrote them ("250B"); a sheet's filters all have to hold
+interface Filt { key: string; op: 'above' | 'below' | 'between'; a: string; b: string }
+interface View { sortKey: string | null; asc: boolean; q: string; f: Filt[] }
 interface Snap { rows: Row[]; fmt: string }
 
 const esc = (s: unknown) => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!)
@@ -35,7 +37,7 @@ export function initToes(host: ToesHost) {
   const editor = host.editor
   let cur: Sheet = sheets[0]
   let mode: 'edit' | 'view' = editor ? 'edit' : 'view'
-  const views = new Map<string, View>(sheets.map(s => [s.key, { sortKey: s.def.sort?.key ?? null, asc: s.def.sort?.asc ?? true, q: '' }]))
+  const views = new Map<string, View>(sheets.map(s => [s.key, { sortKey: s.def.sort?.key ?? null, asc: s.def.sort?.asc ?? true, q: '', f: [] }]))
   const undo = new Map<string, Snap[]>(sheets.map(s => [s.key, []]))
   const redo = new Map<string, Snap[]>(sheets.map(s => [s.key, []]))
   let vis: Row[] = []
@@ -93,6 +95,7 @@ export function initToes(host: ToesHost) {
         </div>
         <span class="tz-grow"></span>
         <input class="tz-search" type="search" placeholder="Search" autocomplete="off">
+        <button class="tz-filterbtn" aria-haspopup="menu"></button>
         <button class="tz-sortbtn" aria-haspopup="menu"></button>
         <button class="tz-ib tz-dl" title="Download TSV">${I.download}</button>
         ${editor ? `<div class="tz-seg tz-mode"><button data-m="edit">Edit</button><button data-m="view">Preview</button></div>` : ''}
@@ -162,6 +165,7 @@ export function initToes(host: ToesHost) {
     commitEdit()
     const down = sheets.indexOf(next) > sheets.indexOf(cur)
     transition(down ? 'sheet-down' : 'sheet-up', () => {
+      if (menu.classList.contains('tz-filtermenu')) closeMenu()
       cur = next
       ranges = []; act = { r: 0, c: 0 }
       search.value = views.get(cur.key)!.q
@@ -229,6 +233,27 @@ export function initToes(host: ToesHost) {
     return esc(r[c.key])
   }
 
+  // ---------- filters ----------
+  // 1,500,000  $2.5B  900m  12%  all read as numbers; blank or unreadable is NaN
+  function amount(s: string): number {
+    const m = s.trim().replace(/[$,%\s]/g, '').match(/^(-?\d*\.?\d+)([kmbt])?$/i)
+    if (!m) return NaN
+    const unit: Record<string, number> = { k: 1e3, m: 1e6, b: 1e9, t: 1e12 }
+    return parseFloat(m[1]) * (unit[(m[2] ?? '').toLowerCase()] ?? 1)
+  }
+  // a filter with nothing typed yet does not hide anything
+  const live = (f: Filt) => !isNaN(amount(f.a)) || (f.op === 'between' && !isNaN(amount(f.b)))
+  function passes(f: Filt, r: Row): boolean {
+    const c = cur.def.columns.find(x => x.key === f.key)
+    if (!c) return true
+    const x = sortValue(cur, c, r)
+    if (typeof x !== 'number' || isNaN(x)) return false
+    const a = amount(f.a), b = amount(f.b)
+    if (f.op === 'above') return x >= a
+    if (f.op === 'below') return x <= a
+    return (isNaN(a) || x >= a) && (isNaN(b) || x <= b)
+  }
+
   // ---------- rows in view ----------
   function rowsInView(): Row[] {
     const v = view()
@@ -259,6 +284,8 @@ export function initToes(host: ToesHost) {
       const textCols = cur.def.columns.filter(c => !isNumeric(cur, c) && c.type !== 'computed' && (editor || !c.editorOnly))
       rows = rows.filter(r => pin.has(r.id) || textCols.some(c => fold(String(sortValue(cur, c, r))).includes(q)))
     }
+    const fs = v.f.filter(live)
+    if (fs.length) rows = rows.filter(r => pin.has(r.id) || fs.every(f => passes(f, r)))
     return rows
   }
 
@@ -278,6 +305,7 @@ export function initToes(host: ToesHost) {
     vis = rowsInView()
     cols = cur.cols.filter(c => editor || !c.editorOnly)
     drawSortBtn()
+    drawFilterBtn()
     // a redraw can take rows away (undo, a filter, a delete); the selection never
     // points past what is shown
     const lastR = vis.length - 1, lastC = cols.length - 1
@@ -618,7 +646,7 @@ export function initToes(host: ToesHost) {
     menu.style.top = Math.min(anchor.bottom + 4, window.innerHeight - 320) + 'px'
     menu.hidden = false
   }
-  const closeMenu = () => { menu.hidden = true; menu.innerHTML = ''; menu.classList.remove('tz-sortmenu'); menu.onclick = null; menu.oninput = null; menu.onchange = null }
+  const closeMenu = () => { menu.hidden = true; menu.innerHTML = ''; menu.classList.remove('tz-sortmenu', 'tz-filtermenu'); menu.onclick = null; menu.oninput = null; menu.onchange = null }
   // The mousedown that opens a menu also reaches the page's click-outside check;
   // it is remembered here so that check lets it through
   let opening: Event | null = null
@@ -717,9 +745,90 @@ export function initToes(host: ToesHost) {
     openSortMenu()
   })
 
+  // ---------- filter ----------
+  // Above, Below or Between on any numeric column, as many as wanted, all of
+  // which have to hold. Typed amounts take K, M, B and T. Rows keep their place
+  // in the whole sheet, as under a search.
+  const filterBtn = $<HTMLButtonElement>('.tz-filterbtn')
+  function drawFilterBtn() {
+    const n = view().f.filter(live).length
+    filterBtn.classList.toggle('on', n > 0)
+    filterBtn.innerHTML = `${I.filter}<span>Filter</span>${n ? `<b class="tz-fn">${n}</b>` : ''}`
+    setHash()
+  }
+  const numericCols = () => cols.filter(c => cur.rows.some(r => { const x = sortValue(cur, c, r); return typeof x === 'number' && !isNaN(x) }))
+  const labelOf = (k: string) => cur.def.columns.find(c => c.key === k)?.label ?? k
+  const OPS: Filt['op'][] = ['above', 'below', 'between']
+  const cap = (s: string) => s[0].toUpperCase() + s.slice(1)
+
+  function openFilterMenu() {
+    const v = view()
+    menu.classList.add('tz-filtermenu')
+    const draw = () => {
+      menu.innerHTML = v.f.map((f, i) => `<div class="tz-frow" data-i="${i}">` +
+        `<button class="tz-fcol" data-a="col">${esc(labelOf(f.key))}${I.caretDown}</button>` +
+        `<button class="tz-fx" data-a="del" title="Remove">${I.close}</button>` +
+        `<div class="tz-fop">${OPS.map(o => `<button data-o="${o}"${f.op === o ? ' class="on"' : ''}>${cap(o)}</button>`).join('')}</div>` +
+        `<div class="tz-fvals"><input data-v="a" value="${esc(f.a)}" placeholder="${f.op === 'between' ? 'Min' : 'Amount'}" autocomplete="off" spellcheck="false">` +
+        (f.op === 'between' ? `<span class="tz-fto">To</span><input data-v="b" value="${esc(f.b)}" placeholder="Max" autocomplete="off" spellcheck="false">` : '') +
+        `</div></div>`).join('') +
+        `<div class="tz-ffoot"><button data-a="add">Add Filter</button>${v.f.length ? '<button data-a="clear">Clear</button>' : ''}</div>`
+      menu.querySelector<HTMLInputElement>('input')?.focus()
+    }
+    const pick = (i: number) => {
+      let h = '', group = ''
+      for (const c of numericCols()) {
+        if (c.group !== group) { group = c.group; h += `<div class="tz-mhead">${esc(group)}</div>` }
+        const on = v.f[i].key === c.key
+        h += `<button data-k="${c.key}"${on ? ' class="on"' : ''}>${esc(c.label)}${on ? `<span class="tz-ck">${I.check}</span>` : ''}</button>`
+      }
+      menu.innerHTML = h
+      menu.onclick = e => {
+        const b = (e.target as HTMLElement).closest('[data-k]') as HTMLElement | null
+        if (!b) return
+        v.f[i].key = b.dataset.k!
+        menu.onclick = onClick
+        draw(); ranges = []; render()
+      }
+    }
+    const onClick = (e: MouseEvent) => {
+      const el = e.target as HTMLElement
+      const row = el.closest('.tz-frow') as HTMLElement | null
+      const i = row ? Number(row.dataset.i) : -1
+      const o = el.closest('[data-o]') as HTMLElement | null
+      const a = (el.closest('[data-a]') as HTMLElement | null)?.dataset.a
+      if (o && i >= 0) { v.f[i].op = o.dataset.o as Filt['op']; draw(); ranges = []; render(); return }
+      if (a === 'col' && i >= 0) return pick(i)
+      if (a === 'del' && i >= 0) { v.f.splice(i, 1); draw(); ranges = []; render(); return }
+      if (a === 'clear') { v.f = []; closeMenu(); ranges = []; render(); return }
+      if (a === 'add') {
+        const nc = numericCols()
+        const key = (nc.find(c => c.key === v.sortKey) ?? nc[0])?.key
+        if (!key) return
+        v.f.push({ key, op: 'above', a: '', b: '' })
+        draw(); drawFilterBtn()
+      }
+    }
+    menu.onclick = onClick
+    menu.oninput = e => {
+      const el = e.target as HTMLInputElement
+      const row = el.closest('.tz-frow') as HTMLElement | null
+      if (!row || !el.dataset.v) return
+      v.f[Number(row.dataset.i)][el.dataset.v as 'a' | 'b'] = el.value
+      ranges = []; render()
+    }
+    if (!v.f.length) v.f.push({ key: (numericCols().find(c => c.key === v.sortKey) ?? numericCols()[0])?.key ?? '', op: 'above', a: '', b: '' })
+    draw()
+    placeMenu(filterBtn.getBoundingClientRect(), 340)
+  }
+  filterBtn.addEventListener('click', () => {
+    if (!menu.hidden && menu.classList.contains('tz-filtermenu')) return closeMenu()
+    openFilterMenu()
+  })
+
   document.addEventListener('mousedown', e => {
     if (e === opening) return
-    if (!menu.hidden && !menu.contains(e.target as Node) && !(e.target as HTMLElement).closest('.tz-sortbtn')) closeMenu()
+    if (!menu.hidden && !menu.contains(e.target as Node) && !(e.target as HTMLElement).closest('.tz-sortbtn, .tz-filterbtn')) closeMenu()
   })
 
   // ---------- toolbar ----------
@@ -816,7 +925,7 @@ export function initToes(host: ToesHost) {
     render()
     wrap.scrollTo(0, 0)
   })
-  search.addEventListener('input', () => { view().q = search.value.trim(); ranges = []; render() })
+  search.addEventListener('input', () => { view().q = search.value.trim(); ranges = []; setHash(); render() })
   $('.tz-dl').addEventListener('click', () => {
     const head = cols.map(c => c.label)
     const lines = vis.map(r => cols.map(c => {
@@ -1133,7 +1242,11 @@ export function initToes(host: ToesHost) {
 
   // ---------- open, close, save ----------
   function setHash() {
-    if (open) history.replaceState(null, '', `#toes=${cur.key}`)
+    if (!open) return
+    const v = view()
+    // each filter is key:op:a:b, parts percent-encoded so a comma or colon in an amount cannot split it
+    const f = v.f.filter(x => x.a || x.b).map(x => [x.key, x.op, x.a, x.b].map(encodeURIComponent).join(':')).join(',')
+    history.replaceState(null, '', `#toes=${cur.key}${v.q ? '&q=' + encodeURIComponent(v.q) : ''}${f ? '&f=' + f : ''}`)
   }
   // rowId opens the sheet on that row, lit, clearing whatever would hide it
   function openToes(key?: string, rowId?: string, q?: string) {
@@ -1143,7 +1256,7 @@ export function initToes(host: ToesHost) {
     root.hidden = false
     back.hidden = true
     document.body.classList.add('toes-open')
-    if (rowId && !rowsInView().some(r => r.id === rowId)) { view().q = ''; search.value = '' }
+    if (rowId && !rowsInView().some(r => r.id === rowId)) { view().q = ''; view().f = []; search.value = '' }
     search.value = view().q
     setHash()
     drawNav(); render()
@@ -1205,6 +1318,16 @@ export function initToes(host: ToesHost) {
   function revert() { for (const s of sheets) localStorage.removeItem(JKEY(s)) }
 
   const wanted = /^#toes=(\w+)/.exec(location.hash)?.[1]
+  const wantedQ = /[&?]q=([^&]*)/.exec(location.hash)?.[1]
+  // filters in the link go back onto their sheet; a column or word the sheet lacks is dropped
+  const wantedF = /[&?]f=([^&]*)/.exec(location.hash)?.[1]
+  const wantedSheet = wanted ? sheets.find(s => s.key === wanted) : undefined
+  if (wantedF && wantedSheet) {
+    try {
+      views.get(wantedSheet.key)!.f = wantedF.split(',').map(x => x.split(':').map(decodeURIComponent)).flatMap(([key, op, a = '', b = '']) =>
+        wantedSheet.def.columns.some(c => c.key === key) && (op === 'above' || op === 'below' || op === 'between') ? [{ key, op, a, b } as Filt] : [])
+    } catch { /* a hand-edited link with a stray % */ }
+  }
   drawNav()
   return {
     open: openToes,
@@ -1216,6 +1339,8 @@ export function initToes(host: ToesHost) {
     dirtyCount,
     revert,
     wantedAtLoad: wanted ?? null,
+    // a hand-edited link with a stray % would throw; the box is then just empty
+    queryAtLoad: wantedQ ? (() => { try { return decodeURIComponent(wantedQ) } catch { return null } })() : null,
     hideBack: () => { back.hidden = true },
   }
 }
