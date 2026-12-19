@@ -1625,27 +1625,6 @@ id	name	nation	native_script	alpha3	population	gdp	stat_donor
 1676	Fort Abigail	58	-	SAL	12000	826236000	Ontario, OR
 1677	Falkenheim	7	-	ALE	313000	4899604000	Sorong
 1678	Branitzburg	7	-	ALE	17000	230059000	Kaimana
-1679	Owamni	71	-	SNT	710000	83883053000	Minneapolis
-1680	Freiheit	71	-	SNT	372000	37864336000	Omaha
-1681	Washunga	71	-	SNT	330000	31798790000	Kansas City (North of River)
-1682	Wisaka	71	-	SNT	245000	26050338000	Des Moines
-1683	Kras Mazov	71	-	SNT	228000	21136284000	Lincoln
-1684	Zitkahan	71	-	SNT	135000	12440030000	Fargo
-1685	Artemisia	71	-	SNT	132000	11542429000	Columbia
-1686	Keshewa	71	-	SNT	125000	10326877000	Waterloo
-1687	Bebbel	71	-	SNT	96000	8696726000	Bismarck
-1688	Moingona	71	-	SNT	80000	7540580000	Sioux Falls
-1689	Fort Lannahechee	71	-	SNT	89000	7228913000	Davenport
-1690	Lasalia	71	-	SNT	86000	6973276000	Sioux City
-1691	Ozaagi	71	-	SNT	85000	6888162000	Rapid City
-1692	New Brunswich	71	-	SNT	69000	6640278000	Rochester
-1693	Eshkwiha	71	-	SNT	80000	6104279000	St. Joseph
-1694	Dhegiha	71	-	SNT	69000	5656533000	Grand Forks
-1695	Illychno	71	-	SNT	68000	5449390000	Ames
-1696	Zetkinburg	71	-	SNT	66000	5398585000	Mankato
-1697	Keokuk	71	-	SNT	56000	4938197000	Cedar Rapids
-1698	Ponca	71	-	SNT	54000	4515523000	Iowa City
-1699	Erxel-Stadt	71	-	SNT	54000	4182800000	Grand Island
 1700	Marsakbir	59	-	SEH	10808000	921111800000	Karachi
 1701	San Pawl tal-Baħar	59	-	SEH	1518000	105848622000	Hyderabad, PA
 1702	Rabat Għaden	59	-	SEH	1784000	51668208000	Peshawar
@@ -2054,11 +2033,6 @@ id	name	nation	native_script	alpha3	population	gdp	stat_donor
 2110	Dibandar	80	-	MKH	372000	5630510000	Aizawl
 2111	Dvipa	80	-	MKH	333000	831932000	Lashio
 2112	Harapura	80	-	MKH	328000	2865774000	Tezpur
-2113	Montohejmo	79	-	ORD	639000	10657640000	Salta
-2114	Haveneco	79	-	ORD	363000	24075168000	Antofagasta
-2115	Hiacinto	79	-	ORD	993000	18470149000	San Miguel de Tucumán
-2116	Heramara	79	-	ORD	282000	4104441000	San Salvador de Jujuy
-2117	Rokeca	79	-	ORD	182000	6996706000	Copiapó
 2118	Paulineia	47	-	MSK	599000	7713346000	Kenitra
 2119	Casavella	47	-	MSK	491000	5660715000	Tétouan
 2120	Montero	47	-	MSK	253000	4171704000	El Jadida

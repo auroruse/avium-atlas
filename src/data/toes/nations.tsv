@@ -66,10 +66,8 @@ id	name	official	capital	continent	alpha3	population	gdp	life_expectancy	literac
 68	Vikomte Islands	Territoriet Vikomte-Öarna	Torvbukta	Pelagonia	SKJ	3000	172000000	36.3	22.8	Colony	0			
 69	Adelsköldland	Territoriet Adelsköldland	Maasvik	Elysia	SKJ	17000	1230000000	58.1	92.4	Colony	0			
 80	Mekha	People's State of Mekha	Sirapura	Valtheria	MKH	165496000	1651337000000	33.8	26.3	Pending		mekha	Mekhan	/assets/flags/mekha.png
-79	Orodia	Kingdom of Orodia	Montohejmo	Pelagonia	ORD	4965000	221192000000	44.3	62.5	Pending		orodia	Orodian	/assets/flags/orodia.png
 78	Jiang	Empire of Jiang	Shanggang	Valtheria	JIA	209193000	11960000000000	35.9	25.5	Pending		jiang	Jiang	/assets/flags/jiang.png
 70	Slytlia	Kingdom of Slytlia	Rětny	Evria	SLY	22320000	945000000000	41.7	40.2	Pending	9	slytlia	Slytlian	/assets/flags/slytlia.png
-71	Santee	Social Republic of Santee	Wisaka	Elysia	SNT	12070000	1199577689000	62.0	97.0	Pending	12	santee		/assets/flags/santee.png
 72	Sylesyjo	Grand Duchy of Sylesyjo	Bramytolne	Evria	SYL	31926000	770934000000	42.5	66.7	Pending	9	sylesyjo	Sylesyan	/assets/flags/sylesyjo.png
 73	Varahmehr	Federal Republic of Varahmehr	Nourabad	Evria	VAR	50519000	2726185000000	32.1	6.4	Active	9	varahmehr	Varahmehri	/assets/flags/varahmehr.png
 74	Vicily	Kingdom of Vicily	Trinacria	Evria	VIC	100160000	5311000000000	48.0	60.3	Active	6	vicily	Vicilian	/assets/flags/vicily.png

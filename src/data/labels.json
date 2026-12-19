@@ -1314,16 +1314,6 @@
     "span": 30.96108428825291
   },
   {
-    "text": "SANTEE",
-    "type": "nation",
-    "x": 1630,
-    "y": 2942,
-    "minZoom": 3.5,
-    "maxZoom": 5,
-    "tier": 13,
-    "size": 13
-  },
-  {
     "text": "ZEPHRAN",
     "type": "nation",
     "x": 3911,
@@ -1358,16 +1348,6 @@
     "type": "nation",
     "x": 3355,
     "y": 516,
-    "minZoom": 3.5,
-    "maxZoom": 5,
-    "tier": 13,
-    "size": 11
-  },
-  {
-    "text": "ORODIA",
-    "type": "nation",
-    "x": 2049,
-    "y": 4796,
     "minZoom": 3.5,
     "maxZoom": 5,
     "tier": 13,
