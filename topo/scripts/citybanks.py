@@ -14,6 +14,10 @@ import sys, os, json; sys.path.insert(0, os.path.dirname(os.path.abspath(__file_
 from common import *
 from scipy import ndimage as ndi
 MAXMOVE, CLEAR, APART, N = 8, 2.0, 2.0, int(os.environ.get("FIT_N", 6000))        # px; clear of the river's drawn line in 12000 px; px between two cities
+# A city a moved border left in another nation's land goes to its own nation's nearest land, on the river's shore and never in
+# it, however far the border moved (riverborders.py reach 32; user, 18 Dec 2026: "Onto the SHORE of a river, not INSIDE the
+# river" and "In their own nation's closest land, not the closest land")
+AWAYMOVE = 48
 NONE, U = -9, -1
 path = os.path.join(MAP, "src", "data", "cities.json"); raw = open(path, encoding="utf-8").read(); cities = json.loads(raw)
 assert json.dumps(cities, indent=2, ensure_ascii=False) + "\n" == raw, "cities.json is not in the form this script writes back"
@@ -30,14 +34,15 @@ def clear(y, x):                                       # of the four 12000 px ce
     return float(dist[max(0, 2 * y - 1):2 * y + 1, max(0, 2 * x - 1):2 * x + 1].min())
 placed = [c for c in cities if c.get("x") is not None and c.get("y") is not None]
 pos = np.array([(c["y"], c["x"]) for c in placed]); taken = {(int(y), int(x)) for y, x in pos}
-offs = sorted(((dy, dx) for dy in range(-MAXMOVE, MAXMOVE + 1) for dx in range(-MAXMOVE, MAXMOVE + 1) if 0 < dy * dy + dx * dx <= MAXMOVE * MAXMOVE), key=lambda o: (o[0] ** 2 + o[1] ** 2, o))
+offs = sorted(((dy, dx) for dy in range(-AWAYMOVE, AWAYMOVE + 1) for dx in range(-AWAYMOVE, AWAYMOVE + 1) if 0 < dy * dy + dx * dx <= AWAYMOVE * AWAYMOVE), key=lambda o: (o[0] ** 2 + o[1] ** 2, o))
+near_offs = [o for o in offs if o[0] ** 2 + o[1] ** 2 <= MAXMOVE * MAXMOVE]
 moves, stuck = [], []
 for i, c in enumerate(placed):
     y, x = int(c["y"]), int(c["x"])
     if not (0 <= y < N and 0 <= x < N): continue
     home = int(orig[y, x]); wet = clear(y, x) < 1.0; away = home != int(now[y, x]) and now[y, x] != NONE and ground[y, x]
     if not (wet or away): continue
-    for dy, dx in offs:
+    for dy, dx in (offs if away else near_offs):
         yy, xx = y + dy, x + dx
         if not (0 <= yy < N and 0 <= xx < N) or not ground[yy, xx] or clear(yy, xx) < CLEAR: continue
         if ground[y, x] and int(now[yy, xx]) != home: continue
@@ -50,7 +55,7 @@ far = [m for m in moves if m[5] > 4]; crossed = [m for m in moves if "far bank" 
 lines = ["City dots moved off rivers: %d of %d placed cities, %.1f px on average, %.1f at most." % (len(moves), len(placed), np.mean([m[5] for m in moves]) if moves else 0, max([m[5] for m in moves]) if moves else 0),
          "Brought back across a river that became their country's border: %d" % len(crossed)] + ["  %s (%s): (%d, %d) -> (%d, %d), %.1f px" % (m[0]["name"], m[0]["nation"], m[1], m[2], m[3], m[4], m[5]) for m in crossed]
 lines += ["Moved more than 4 px: %d" % len(far)] + ["  %s (%s): (%d, %d) -> (%d, %d), %.1f px, %s" % (m[0]["name"], m[0]["nation"], m[1], m[2], m[3], m[4], m[5], m[6]) for m in far]
-lines += ["Could not be placed within %d px and left where they were: %d" % (MAXMOVE, len(stuck))] + ["  %s (%s) at (%d, %d), %s" % s for s in stuck]
+lines += ["Could not be placed within %d px (%d for a city left in another nation's land) and left where they were: %d" % (MAXMOVE, AWAYMOVE, len(stuck))] + ["  %s (%s) at (%d, %d), %s" % s for s in stuck]
 print("\n".join(lines))
 if "write" in sys.argv[1:]:
     for c, x, y, xx, yy, *_ in moves: c["x"], c["y"] = int(xx), int(yy)

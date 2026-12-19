@@ -2,7 +2,7 @@
 // (?dev) it is edited in place and saved straight to src/data/toes/.
 import './toes.css'
 import {
-  sheets, sheet, Sheet, OPTIONS, computed, colType, decimals, isNumeric, sortValue, linkName, mergedNations, setMergeIds,
+  sheets, sheet, Sheet, OPTIONS, computed, cellOf, colType, decimals, isNumeric, sortValue, linkName, mergedNations, setMergeIds,
   formatNumber, parseNumber, flagOf, photoOf, bannerPos, fold, num,
   type Col, type Row, type CellStyle, type Rule,
 } from './model'
@@ -211,8 +211,9 @@ export function initToes(host: ToesHost) {
       return mode === 'view' && c.none ? `<span class="tz-none">${esc(c.none)}</span>` : esc(r[c.key])
     }
     if (c.type === 'select') {
-      const o = OPTIONS[c.options!]?.find(o => o.value === r[c.key])
-      return o ? `<span class="tz-opt" style="--c:${o.color}">${preset(o.icon, o.color)}${esc(o.value)}</span>` : esc(r[c.key])
+      const v = cellOf(cur, c, r)
+      const o = OPTIONS[c.options!]?.find(o => o.value === v)
+      return o ? `<span class="tz-opt" style="--c:${o.color}">${preset(o.icon, o.color)}${esc(o.value)}</span>` : esc(v)
     }
     if (c.type === 'link') {
       const name = linkName(c, r[c.key])
@@ -331,7 +332,7 @@ export function initToes(host: ToesHost) {
       // the sort caret hangs outside the label (after it, or before a right-aligned
       // one), so sorting never moves the label off its column's edge
       const sorted = v.sortKey === c.key ? (v.asc ? I.caretUp : I.caretDown) : ''
-      h += `<th data-c="${i}" class="tz-${alignOf(c)}${i === 0 ? ' tz-name' : ''}${groupEnd(i) ? ' tz-gend' : ''}${c.type === 'computed' ? ' tz-comp' : ''}">` +
+      h += `<th data-c="${i}" class="tz-${alignOf(c)}${i === 0 ? ' tz-name' : ''}${groupEnd(i) ? ' tz-gend' : ''}${c.type === 'computed' || c.from ? ' tz-comp' : ''}">` +
         `<span class="tz-hl">${esc(c.label)}${sorted}</span><span class="tz-cr"></span></th>`
     })
     h += `</tr></thead>`
@@ -369,7 +370,7 @@ export function initToes(host: ToesHost) {
     cols.forEach((c, ci) => {
       const st = styleOf(r, c)
       const a = st.a ?? alignOf(c)
-      let cls = `tz-${a}${st.b ? ' tz-b' : ''}${st.i ? ' tz-i' : ''}${st.m ? ' tz-m' : ''}${groupEnd(ci) ? ' tz-gend' : ''}${c.type === 'computed' ? ' tz-comp' : ''}${c.type === 'select' ? ' tz-dd' : ''}`
+      let cls = `tz-${a}${st.b ? ' tz-b' : ''}${st.i ? ' tz-i' : ''}${st.m ? ' tz-m' : ''}${groupEnd(ci) ? ' tz-gend' : ''}${c.type === 'computed' || c.from ? ' tz-comp' : ''}${c.type === 'select' && !c.from ? ' tz-dd' : ''}`
       let pic = ''
       if (ci === 0) {
         cls += ' tz-name'
@@ -377,7 +378,7 @@ export function initToes(host: ToesHost) {
         const url = c.picture === 'flag' ? flagOf('nation' in r ? r.nation : r.id) : c.picture === 'photo' ? photoOf(r.name) : undefined
         if (url) { cls += c.picture === 'photo' ? ' tz-pic tz-photo' : ' tz-pic'; pic = ` style="--pic:url('${url}')${c.picture === 'photo' ? `;--pp:${bannerPos(r.name)}` : ''}"` }
       }
-      h += `<td class="${cls}"${pic}><span class="tz-v">${display(c, r)}</span>${c.type === 'select' ? I.caretDown : ''}</td>`
+      h += `<td class="${cls}"${pic}><span class="tz-v">${display(c, r)}</span>${c.type === 'select' && !c.from ? I.caretDown : ''}</td>`
     })
     return h + `</tr>`
   }
@@ -560,7 +561,7 @@ export function initToes(host: ToesHost) {
   }
 
   // ---------- editing ----------
-  const editable = (c: Col) => c.type !== 'computed'
+  const editable = (c: Col) => c.type !== 'computed' && !c.from
   // Why the last refused value was refused, for the toast
   let refused = ''
   function setValue(r: Row, c: Col, text: string): boolean {
@@ -931,7 +932,7 @@ export function initToes(host: ToesHost) {
     const lines = vis.map(r => cols.map(c => {
       if (c.type === 'computed') { const v = computed(cur, c, r); return isFinite(v) ? String(Math.round(v * 1000) / 1000) : '' }
       if (c.type === 'link') return linkName(c, r[c.key])
-      return r[c.key] ?? ''
+      return cellOf(cur, c, r)
     }).join('\t'))
     const blob = new Blob([[head.join('\t'), ...lines].join('\n') + '\n'], { type: 'text/tab-separated-values' })
     const a = document.createElement('a')
@@ -1181,7 +1182,7 @@ export function initToes(host: ToesHost) {
     const lines: string[] = []
     for (let r = g.r0; r <= g.r1; r++) {
       const row = vis[r]
-      lines.push(cols.slice(g.c0, g.c1 + 1).map(c => c.type === 'computed' ? String(computed(cur, c, row)) : c.type === 'link' ? linkName(c, row[c.key]) : row[c.key] ?? '').join('\t'))
+      lines.push(cols.slice(g.c0, g.c1 + 1).map(c => c.type === 'computed' ? String(computed(cur, c, row)) : c.type === 'link' ? linkName(c, row[c.key]) : cellOf(cur, c, row)).join('\t'))
     }
     e.clipboardData?.setData('text/plain', lines.join('\n'))
     e.preventDefault()
@@ -1225,7 +1226,7 @@ export function initToes(host: ToesHost) {
       for (const j of order) {
         const col = target[j], val = line[j] ?? ''
         // calculated columns work themselves out: whatever was pasted there is dropped
-        if (!col || col.type === 'computed') continue
+        if (!col || col.type === 'computed' || col.from) continue
         if (!setValue(row, col, val)) bad++
       }
     })

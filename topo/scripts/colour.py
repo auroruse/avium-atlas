@@ -5,7 +5,7 @@ Every pixel of land is a real pixel wherever one exists. NASA Blue Marble Next G
 mosaics at 60 arc-seconds, data/bluemarble/world.2004MM.3x21600x10800.jpg from
 assets.science.nasa.gov/content/dam/science/esd/eo/images/bmng/bmng-base/<month>/) is carried through the same warps as
 the elevation: sampled per region through its warp and the relaxation, cross-faded where regions meet, mirrored across
-a real coast where ground lands on real sea, then moved by the river calibration (work/nudge_field.npy).
+a real coast where ground lands on real sea, then moved by the coast fit (work/mapshift.npy).
 
 The picture is of summer everywhere: each real place in its own midsummer month. What the imagery cannot be trusted for
 is Earth's climate, which comes with it: the Canadian Arctic's ice caps stand at 21-24 N on Avium (user: "if northern
@@ -118,13 +118,11 @@ def through_warps(bm):
     return acc, has
 
 def nudged(acc):
-    """nudge.py's shift, on the colour"""
-    F = np.load(os.path.join(WORK, "nudge_field.npy")); out = np.empty_like(acc)
+    """the coast fit's shift (shift.py does the same to the elevation), on the colour"""
+    MS = MapShift(); out = np.empty_like(acc)
     for r0 in range(0, OUT, 1500):
         yy, xx = np.meshgrid(np.arange(r0, r0 + 1500, dtype=np.float32), np.arange(OUT, dtype=np.float32), indexing="ij")
-        gy = ((yy + 0.5) / 2 - 4) / 8; gx = ((xx + 0.5) / 2 - 4) / 8
-        fx = ndi.map_coordinates(F[..., 0], [gy, gx], order=1, mode="nearest"); fy = ndi.map_coordinates(F[..., 1], [gy, gx], order=1, mode="nearest")
-        sy = yy - 2 * fy; sx = xx - 2 * fx
+        sy, sx = MS.pull12(yy, xx)
         for c in range(3): out[r0:r0 + 1500, :, c] = ndi.map_coordinates(acc[..., c], [sy, sx], order=1, mode="nearest")
     return out
 
@@ -209,14 +207,31 @@ ISO_FROM, ISO_FULL = 1.7, 2.2    # stretch at which the unstretched detail start
 FEATHER = 2.5                    # px either side of a seam over which two cells cross-fade
 SPLIT = 6.0                      # px: colour broader than this follows the warp; finer comes from the cells
 
-def cells(land, has):
+def iso_weight(pl, ok):
+    """How much of a pixel's fine detail is laid from the cells (3000 grid): by its stretch, and none of it beside a real
+    river, whose valley has to stay under it (place.py, river_corridor)"""
+    w = ndi.gaussian_filter((_ss((pl["stretch"] - ISO_FROM) / (ISO_FULL - ISO_FROM)) * ok).astype(np.float32), 2.0)
+    return w * (1 - pl["river"]) if "river" in pl else w
+
+def cell_scale(sv):
+    """km per px a cell is laid at, from the warp's two scales there (the longer first). Not the mean of the two: where
+    one way is magnified, a cell at the mean reaches further that way than the warp itself does, and on a narrow land
+    (Japan) runs off the real coast on both sides. A cell is laid at the finer of the two, so it never reaches past what
+    the warp shows; no finer than 1.2, where the 60s data gives out, and no coarser than the mean. (Until 18 Dec 2026 it
+    was the mean. The ground then reads up to a third larger than true where the squeeze is hard, and has a coast.)"""
+    return np.clip(np.minimum(np.sqrt(sv[:, 0] * sv[:, 1]), np.maximum(sv[:, 1], 1.2)), 1.2, 2.3)
+
+def cells(land, has, feather=None, offshore=True):
     """For ground the overlay stretches: each pixel's place on the imagery if its neighbourhood were laid on the map true
     to scale and unstretched. The map is cut into cells with ragged edges; each has one rigid placement, turned as the
     warp turns there and scaled as it scales on average. -> ys, xs, (row, col) on the 60s grid in its own cell and in the
-    next nearest, how much of its own, weight"""
+    next nearest, how much of its own, weight
+    truescale.py lays the relief from the same cells: with a wider seam (feather) and without the weight going to
+    nothing where a cell runs off the real coast (offshore=False), since it has its own way with that."""
+    feather = FEATHER if feather is None else feather
     from scipy.spatial import cKDTree
-    pl = np.load(os.path.join(WORK, "place.npz")); lat, lon, st = pl["lat"], pl["lon"], pl["stretch"]; ok = np.isfinite(lat)
-    w3 = ndi.gaussian_filter((_ss((st - ISO_FROM) / (ISO_FULL - ISO_FROM)) * ok).astype(np.float32), 2.0)
+    pl = np.load(os.path.join(WORK, "place.npz")); lat, lon = pl["lat"], pl["lon"]; ok = np.isfinite(lat)
+    w3 = iso_weight(pl, ok)
     wz = np.clip(ndi.zoom(w3, 4, order=1), 0, 1) * (land & has); del w3
     ys, xs = np.nonzero(wz > 0.02)
     _, (iy, ix) = ndi.distance_transform_edt(~ok, return_indices=True); la = np.radians(lat[iy, ix]); lo = np.radians(lon[iy, ix]); del iy, ix
@@ -229,7 +244,7 @@ def cells(land, has):
     la0 = np.arcsin(np.clip(V0[:, 2], -1, 1)); lo0 = np.arctan2(V0[:, 1], V0[:, 0])
     e = np.stack([-np.sin(lo0), np.cos(lo0), np.zeros_like(lo0)], -1); n = np.stack([-np.sin(la0) * np.cos(lo0), -np.sin(la0) * np.sin(lo0), np.cos(la0)], -1)
     J = np.stack([np.stack([(e * dx).sum(-1), (e * dy).sum(-1)], -1), np.stack([(n * dx).sum(-1), (n * dy).sum(-1)], -1)], -2)      # km east, north per px right, down
-    U, sv, Vt = np.linalg.svd(J); Q = U @ Vt; gs = np.clip(np.sqrt(sv[:, 0] * sv[:, 1]), 1.2, 2.3)                     # the turn (or turn and flip) and the mean scale
+    U, sv, Vt = np.linalg.svd(J); Q = U @ Vt; gs = cell_scale(sv)                                                    # the turn (or turn and flip) and the scale
     # ragged cell edges at every scale, so a seam reads as the edge of a wood or a field and never as a ruled line
     wy = 16.0 * _noise((OUT // 4, OUT // 4), 9, rng)[ys // 4, xs // 4] + 5.0 * _noise((OUT // 2, OUT // 2), 3, rng)[ys // 2, xs // 2]
     wx = 16.0 * _noise((OUT // 4, OUT // 4), 9, rng)[ys // 4, xs // 4] + 5.0 * _noise((OUT // 2, OUT // 2), 3, rng)[ys // 2, xs // 2]
@@ -239,8 +254,9 @@ def cells(land, has):
         te = gs[sid] * (Q[sid, 0, 0] * ddx + Q[sid, 0, 1] * ddy); tn = gs[sid] * (Q[sid, 1, 0] * ddx + Q[sid, 1, 1] * ddy)
         latp = np.degrees(la0[sid]) + tn / 111.19; lonp = np.degrees(lo0[sid]) + te / (111.19 * np.maximum(np.cos(la0[sid]), 0.05))
         return ((90 - latp) * 60 - 0.5).astype(np.float32), (((lonp + 180) * 60 - 0.5) % 21600).astype(np.float32)
-    mix = _ss(0.5 + (dd[:, 1] - dd[:, 0]) / (2 * FEATHER)).astype(np.float32)        # 1 inside its own cell, 0.5 on the seam
+    mix = _ss(0.5 + (dd[:, 1] - dd[:, 0]) / (2 * feather)).astype(np.float32)        # 1 inside its own cell, 0.5 on the seam
     p1 = where(sid[:, 0]); p2 = where(sid[:, 1])
+    if not offshore: return ys, xs, p1, p2, mix, wz[ys, xs].astype(np.float32)
     # a cell laid true to scale can run off the real coast, where the imagery is only paint: there the warp's own colour stays
     sea = ndi.gaussian_filter((np.load(os.path.join(WORK, "real_lab.npy")) == 0).astype(np.float32), 2.0)
     dry = lambda q: 1 - _ss(ndi.map_coordinates(sea, [np.clip(q[0], 0, 10799), q[1]], order=1, mode="grid-wrap") / 0.35)
@@ -421,7 +437,7 @@ def seam_mask(land, has, pm):
     sea |= ndi.binary_dilation(sea, iterations=3) & land & ~pm & ~own & (E < 10.0); del E      # the shore blended toward the paint
     ys, xs, _, _, _, w = cells(land, has)
     pl = np.load(os.path.join(WORK, "place.npz")); ok = np.isfinite(pl["lat"])
-    w3 = ndi.gaussian_filter((_ss((pl["stretch"] - ISO_FROM) / (ISO_FULL - ISO_FROM)) * ok).astype(np.float32), 2.0)
+    w3 = iso_weight(pl, ok)
     wz = np.clip(ndi.zoom(w3, 4, order=1), 0, 1) * (land & has); del w3
     smear = np.zeros((OUT, OUT), bool); smear[ys, xs] = wz[ys, xs] - w > 0.5; del wz
     seam = sea | (smear & ~pm & ~own)

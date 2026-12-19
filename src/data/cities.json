@@ -49,7 +49,7 @@
     "irlParallel": "Ruhr MA",
     "alpha3": "ALE",
     "x": 2932,
-    "y": 2655
+    "y": 2654
   },
   {
     "id": 5,
@@ -100,8 +100,8 @@
     "nativeScript": "",
     "irlParallel": "Vienna",
     "alpha3": "ALE",
-    "x": 3138,
-    "y": 2597
+    "x": 3137,
+    "y": 2595
   },
   {
     "id": 9,
@@ -127,7 +127,7 @@
     "irlParallel": "Amsterdam",
     "alpha3": "ALE",
     "x": 2892,
-    "y": 2666
+    "y": 2667
   },
   {
     "id": 11,
@@ -139,8 +139,8 @@
     "nativeScript": "",
     "irlParallel": "Bonn",
     "alpha3": "ALE",
-    "x": 2964,
-    "y": 2685
+    "x": 2963,
+    "y": 2686
   },
   {
     "id": 12,
@@ -152,8 +152,8 @@
     "nativeScript": "",
     "irlParallel": "Köln",
     "alpha3": "ALE",
-    "x": 2947,
-    "y": 2675
+    "x": 2945,
+    "y": 2676
   },
   {
     "id": 13,
@@ -191,8 +191,8 @@
     "nativeScript": "",
     "irlParallel": "Basel",
     "alpha3": "ALE",
-    "x": 3032,
-    "y": 2756
+    "x": 3033,
+    "y": 2755
   },
   {
     "id": 16,
@@ -204,8 +204,8 @@
     "nativeScript": "",
     "irlParallel": "Düsseldorf",
     "alpha3": "ALE",
-    "x": 2940,
-    "y": 2666
+    "x": 2941,
+    "y": 2665
   },
   {
     "id": 17,
@@ -243,8 +243,8 @@
     "nativeScript": "",
     "irlParallel": "Mannheim",
     "alpha3": "ALE",
-    "x": 3008,
-    "y": 2696
+    "x": 3006,
+    "y": 2697
   },
   {
     "id": 20,
@@ -321,7 +321,7 @@
     "nativeScript": "",
     "irlParallel": "Karlsruhe",
     "alpha3": "ALE",
-    "x": 3021,
+    "x": 3019,
     "y": 2726
   },
   {
@@ -334,8 +334,8 @@
     "nativeScript": "",
     "irlParallel": "Wrocław",
     "alpha3": "ALE",
-    "x": 3062,
-    "y": 2531
+    "x": 3054,
+    "y": 2536
   },
   {
     "id": 27,
@@ -374,7 +374,7 @@
     "irlParallel": "Mainz",
     "alpha3": "ALE",
     "x": 2977,
-    "y": 2687
+    "y": 2689
   },
   {
     "id": 30,
@@ -464,8 +464,8 @@
     "nativeScript": "",
     "irlParallel": "Regensburg",
     "alpha3": "ALE",
-    "x": 3060,
-    "y": 2652
+    "x": 3062,
+    "y": 2653
   },
   {
     "id": 37,
@@ -477,7 +477,7 @@
     "nativeScript": "",
     "irlParallel": "Haarlem",
     "alpha3": "ALE",
-    "x": 2882,
+    "x": 2883,
     "y": 2669
   },
   {
@@ -529,7 +529,7 @@
     "nativeScript": "",
     "irlParallel": "Linz",
     "alpha3": "ALE",
-    "x": 3110,
+    "x": 3108,
     "y": 2626
   },
   {
@@ -569,7 +569,7 @@
     "irlParallel": "Kiel",
     "alpha3": "ALE",
     "x": 2927,
-    "y": 2550
+    "y": 2551
   },
   {
     "id": 45,
@@ -646,7 +646,7 @@
     "nativeScript": "",
     "irlParallel": "Magdeburg",
     "alpha3": "ALE",
-    "x": 2979,
+    "x": 2977,
     "y": 2580
   },
   {
@@ -867,8 +867,8 @@
     "nativeScript": "",
     "irlParallel": "Ulm",
     "alpha3": "ALE",
-    "x": 3046,
-    "y": 2704
+    "x": 3044,
+    "y": 2703
   },
   {
     "id": 68,
@@ -893,8 +893,8 @@
     "nativeScript": "",
     "irlParallel": "Ostrava",
     "alpha3": "ALE",
-    "x": 3114,
-    "y": 2537
+    "x": 3113,
+    "y": 2543
   },
   {
     "id": 70,
@@ -919,8 +919,8 @@
     "nativeScript": "",
     "irlParallel": "Klagenfurt",
     "alpha3": "ALE",
-    "x": 3159,
-    "y": 2659
+    "x": 3158,
+    "y": 2658
   },
   {
     "id": 72,
@@ -959,7 +959,7 @@
     "irlParallel": "Villach",
     "alpha3": "ALE",
     "x": 3151,
-    "y": 2672
+    "y": 2671
   },
   {
     "id": 75,
@@ -971,8 +971,8 @@
     "nativeScript": "",
     "irlParallel": "Győr",
     "alpha3": "ALE",
-    "x": 3170,
-    "y": 2590
+    "x": 3159,
+    "y": 2597
   },
   {
     "id": 76,
@@ -997,8 +997,8 @@
     "nativeScript": "",
     "irlParallel": "Wels",
     "alpha3": "ALE",
-    "x": 3105,
-    "y": 2632
+    "x": 3104,
+    "y": 2630
   },
   {
     "id": 78,
@@ -1127,8 +1127,8 @@
     "nativeScript": "",
     "irlParallel": "Frýdek-Místek",
     "alpha3": "ALE",
-    "x": 3119,
-    "y": 2541
+    "x": 3118,
+    "y": 2545
   },
   {
     "id": 88,
@@ -1153,8 +1153,8 @@
     "nativeScript": "",
     "irlParallel": "Szombathely",
     "alpha3": "ALE",
-    "x": 3174,
-    "y": 2616
+    "x": 3166,
+    "y": 2618
   },
   {
     "id": 90,
@@ -1413,8 +1413,8 @@
     "nativeScript": "",
     "irlParallel": "Talara",
     "alpha3": "ANT",
-    "x": 1417,
-    "y": 4358
+    "x": 1425,
+    "y": 4363
   },
   {
     "id": 110,
@@ -1439,8 +1439,8 @@
     "nativeScript": "",
     "irlParallel": "Tumbes",
     "alpha3": "ANT",
-    "x": 1414,
-    "y": 4334
+    "x": 1434,
+    "y": 4340
   },
   {
     "id": 112,
@@ -1517,8 +1517,8 @@
     "nativeScript": "சென்னனூர்",
     "irlParallel": "Chennai",
     "alpha3": "ARU",
-    "x": 3637,
-    "y": 4891
+    "x": 3638,
+    "y": 4890
   },
   {
     "id": 118,
@@ -1933,7 +1933,7 @@
     "nativeScript": "नंदीग्राम",
     "irlParallel": "Nanded",
     "alpha3": "ARU",
-    "x": 3770,
+    "x": 3772,
     "y": 4697
   },
   {
@@ -2011,8 +2011,8 @@
     "nativeScript": "बालाजीपूर",
     "irlParallel": "Dhule",
     "alpha3": "ARU",
-    "x": 3794,
-    "y": 4603
+    "x": 3790,
+    "y": 4601
   },
   {
     "id": 156,
@@ -2206,8 +2206,8 @@
     "nativeScript": "కంబమెట్టు",
     "irlParallel": "Khammam",
     "alpha3": "ARU",
-    "x": 3762,
-    "y": 4849
+    "x": 3764,
+    "y": 4851
   },
   {
     "id": 171,
@@ -2310,7 +2310,7 @@
     "nativeScript": "గుడప",
     "irlParallel": "Kadapa",
     "alpha3": "ARU",
-    "x": 3671,
+    "x": 3672,
     "y": 4834
   },
   {
@@ -2336,8 +2336,8 @@
     "nativeScript": "भुसावळ पेठ",
     "irlParallel": "Bhusawal",
     "alpha3": "ARU",
-    "x": 3794,
-    "y": 4643
+    "x": 3792,
+    "y": 4644
   },
   {
     "id": 181,
@@ -2362,8 +2362,8 @@
     "nativeScript": "ಹರನ್",
     "irlParallel": "Hassan",
     "alpha3": "ARU",
-    "x": 3587,
-    "y": 4741
+    "x": 3588,
+    "y": 4740
   },
   {
     "id": 183,
@@ -2453,8 +2453,8 @@
     "nativeScript": "पांडवग्राम",
     "irlParallel": "Ratnagiri",
     "alpha3": "ARU",
-    "x": 3640,
-    "y": 4599
+    "x": 3644,
+    "y": 4600
   },
   {
     "id": 190,
@@ -2544,8 +2544,8 @@
     "nativeScript": "",
     "irlParallel": "Lyon",
     "alpha3": "ARV",
-    "x": 2990,
-    "y": 2828
+    "x": 2988,
+    "y": 2830
   },
   {
     "id": 197,
@@ -2610,7 +2610,7 @@
     "irlParallel": "Nantes",
     "alpha3": "ARV",
     "x": 2837,
-    "y": 2821
+    "y": 2823
   },
   {
     "id": 202,
@@ -2714,7 +2714,7 @@
     "irlParallel": "Tours",
     "alpha3": "ARV",
     "x": 2857,
-    "y": 2815
+    "y": 2817
   },
   {
     "id": 210,
@@ -2727,7 +2727,7 @@
     "irlParallel": "Orléans, FR",
     "alpha3": "ARV",
     "x": 2899,
-    "y": 2794
+    "y": 2793
   },
   {
     "id": 211,
@@ -2778,7 +2778,7 @@
     "nativeScript": "",
     "irlParallel": "Charleroi",
     "alpha3": "ARV",
-    "x": 2931,
+    "x": 2929,
     "y": 2717
   },
   {
@@ -3117,7 +3117,7 @@
     "irlParallel": "Córdoba, AR",
     "alpha3": "ASK",
     "x": 2642,
-    "y": 2983
+    "y": 2981
   },
   {
     "id": 241,
@@ -3142,8 +3142,8 @@
     "nativeScript": "",
     "irlParallel": "Seville",
     "alpha3": "ASK",
-    "x": 2597,
-    "y": 2987
+    "x": 2596,
+    "y": 2986
   },
   {
     "id": 243,
@@ -3454,8 +3454,8 @@
     "nativeScript": "",
     "irlParallel": "Toledo, ES",
     "alpha3": "ASK",
-    "x": 2654,
-    "y": 2933
+    "x": 2653,
+    "y": 2932
   },
   {
     "id": 267,
@@ -3623,8 +3623,8 @@
     "nativeScript": "",
     "irlParallel": "Guadalupe",
     "alpha3": "AUR",
-    "x": 1158,
-    "y": 3715
+    "x": 1157,
+    "y": 3713
   },
   {
     "id": 280,
@@ -3689,7 +3689,7 @@
     "irlParallel": "Cartagena, CO",
     "alpha3": "AUR",
     "x": 1428,
-    "y": 3769
+    "y": 3767
   },
   {
     "id": 285,
@@ -3870,8 +3870,8 @@
     "nativeScript": "",
     "irlParallel": "Tepic",
     "alpha3": "AUR",
-    "x": 1060,
-    "y": 3735
+    "x": 1061,
+    "y": 3733
   },
   {
     "id": 299,
@@ -3935,7 +3935,7 @@
     "nativeScript": "",
     "irlParallel": "Barrancabermeja",
     "alpha3": "AUR",
-    "x": 1491,
+    "x": 1489,
     "y": 3844
   },
   {
@@ -3961,7 +3961,7 @@
     "nativeScript": "",
     "irlParallel": "Neiva",
     "alpha3": "AUR",
-    "x": 1488,
+    "x": 1487,
     "y": 4024
   },
   {
@@ -4104,7 +4104,7 @@
     "nativeScript": "",
     "irlParallel": "Girardot",
     "alpha3": "AUR",
-    "x": 1491,
+    "x": 1489,
     "y": 3977
   },
   {
@@ -4351,8 +4351,8 @@
     "nativeScript": "",
     "irlParallel": "Yinchuan",
     "alpha3": "AXE",
-    "x": 3391,
-    "y": 861
+    "x": 3390,
+    "y": 859
   },
   {
     "id": 336,
@@ -4377,8 +4377,8 @@
     "nativeScript": "",
     "irlParallel": "Shizuishan",
     "alpha3": "AXE",
-    "x": 3371,
-    "y": 871
+    "x": 3372,
+    "y": 869
   },
   {
     "id": 338,
@@ -4403,8 +4403,8 @@
     "nativeScript": "",
     "irlParallel": "Ulan-Ude",
     "alpha3": "AXE",
-    "x": 3028,
-    "y": 1034
+    "x": 3029,
+    "y": 1033
   },
   {
     "id": 340,
@@ -4417,7 +4417,7 @@
     "irlParallel": "Wuhai",
     "alpha3": "AXE",
     "x": 3353,
-    "y": 865
+    "y": 863
   },
   {
     "id": 341,
@@ -4442,8 +4442,8 @@
     "nativeScript": "",
     "irlParallel": "Kyzyl",
     "alpha3": "AXE",
-    "x": 3203,
-    "y": 1250
+    "x": 3205,
+    "y": 1248
   },
   {
     "id": 343,
@@ -4456,7 +4456,7 @@
     "irlParallel": "Darkhan",
     "alpha3": "AXE",
     "x": 3150,
-    "y": 1020
+    "y": 1018
   },
   {
     "id": 344,
@@ -4586,7 +4586,7 @@
     "irlParallel": "Surabaya",
     "alpha3": "CAH",
     "x": 4678,
-    "y": 1208
+    "y": 1206
   },
   {
     "id": 354,
@@ -4949,7 +4949,7 @@
     "nativeScript": "ꨓꨓꨮꨭ",
     "irlParallel": "Vung Tau",
     "alpha3": "CAH",
-    "x": 4445,
+    "x": 4444,
     "y": 936
   },
   {
@@ -5482,8 +5482,8 @@
     "nativeScript": "ꨝꨪꨊꨪ",
     "irlParallel": "Hong Ngu",
     "alpha3": "CAH",
-    "x": 4441,
-    "y": 1006
+    "x": 4440,
+    "y": 1004
   },
   {
     "id": 423,
@@ -5521,7 +5521,7 @@
     "nativeScript": "",
     "irlParallel": "Toulouse",
     "alpha3": "ARV",
-    "x": 2870,
+    "x": 2868,
     "y": 2938
   },
   {
@@ -5573,8 +5573,8 @@
     "nativeScript": "",
     "irlParallel": "Toulon",
     "alpha3": "ARV",
-    "x": 3023,
-    "y": 2887
+    "x": 3040,
+    "y": 2884
   },
   {
     "id": 430,
@@ -5716,8 +5716,8 @@
     "nativeScript": "",
     "irlParallel": "Avignon",
     "alpha3": "ARV",
-    "x": 2973,
-    "y": 2873
+    "x": 2972,
+    "y": 2871
   },
   {
     "id": 441,
@@ -5782,7 +5782,7 @@
     "irlParallel": "Warsaw",
     "alpha3": "COR",
     "x": 3076,
-    "y": 2452
+    "y": 2450
   },
   {
     "id": 446,
@@ -5821,7 +5821,7 @@
     "irlParallel": "Kraków",
     "alpha3": "COR",
     "x": 3131,
-    "y": 2502
+    "y": 2501
   },
   {
     "id": 449,
@@ -5834,7 +5834,7 @@
     "irlParallel": "Poznań",
     "alpha3": "COR",
     "x": 3039,
-    "y": 2494
+    "y": 2496
   },
   {
     "id": 450,
@@ -5846,8 +5846,8 @@
     "nativeScript": "",
     "irlParallel": "Bratislava",
     "alpha3": "COR",
-    "x": 3144,
-    "y": 2583
+    "x": 3146,
+    "y": 2582
   },
   {
     "id": 451,
@@ -5885,8 +5885,8 @@
     "nativeScript": "",
     "irlParallel": "Bydgoszcz",
     "alpha3": "COR",
-    "x": 3022,
-    "y": 2473
+    "x": 3040,
+    "y": 2469
   },
   {
     "id": 454,
@@ -5937,8 +5937,8 @@
     "nativeScript": "",
     "irlParallel": "Toruń",
     "alpha3": "COR",
-    "x": 3036,
-    "y": 2465
+    "x": 3035,
+    "y": 2464
   },
   {
     "id": 458,
@@ -5976,8 +5976,8 @@
     "nativeScript": "",
     "irlParallel": "Debrecen",
     "alpha3": "COR",
-    "x": 3215,
-    "y": 2524
+    "x": 3210,
+    "y": 2523
   },
   {
     "id": 461,
@@ -5989,8 +5989,8 @@
     "nativeScript": "",
     "irlParallel": "Olsztyn",
     "alpha3": "COR",
-    "x": 3040,
-    "y": 2420
+    "x": 3043,
+    "y": 2418
   },
   {
     "id": 462,
@@ -6028,7 +6028,7 @@
     "nativeScript": "",
     "irlParallel": "Chernivtsi",
     "alpha3": "COR",
-    "x": 3239,
+    "x": 3236,
     "y": 2454
   },
   {
@@ -6080,7 +6080,7 @@
     "nativeScript": "",
     "irlParallel": "Satu Mare",
     "alpha3": "COR",
-    "x": 3225,
+    "x": 3223,
     "y": 2500
   },
   {
@@ -6184,8 +6184,8 @@
     "nativeScript": "",
     "irlParallel": "Békéscsaba",
     "alpha3": "COR",
-    "x": 3237,
-    "y": 2554
+    "x": 3225,
+    "y": 2567
   },
   {
     "id": 477,
@@ -6262,7 +6262,7 @@
     "nativeScript": "",
     "irlParallel": "Chernyakhovsk",
     "alpha3": "COR",
-    "x": 3022,
+    "x": 3029,
     "y": 2392
   },
   {
@@ -6275,8 +6275,8 @@
     "nativeScript": "",
     "irlParallel": "Bartoszyce",
     "alpha3": "COR",
-    "x": 3025,
-    "y": 2408
+    "x": 3033,
+    "y": 2406
   },
   {
     "id": 484,
@@ -6289,7 +6289,7 @@
     "irlParallel": "Kano",
     "alpha3": "ARV",
     "x": 2701,
-    "y": 3832
+    "y": 3834
   },
   {
     "id": 485,
@@ -6484,7 +6484,7 @@
     "irlParallel": "Djougou",
     "alpha3": "ARV",
     "x": 2453,
-    "y": 3805
+    "y": 3803
   },
   {
     "id": 500,
@@ -6587,8 +6587,8 @@
     "nativeScript": "新中京",
     "irlParallel": "Khartoum-Omdurman",
     "alpha3": "NCH",
-    "x": 3451,
-    "y": 3894
+    "x": 3453,
+    "y": 3892
   },
   {
     "id": 508,
@@ -6600,8 +6600,8 @@
     "nativeScript": "鶴瀬",
     "irlParallel": "Atbara-Damir",
     "alpha3": "NCH",
-    "x": 3504,
-    "y": 3845
+    "x": 3501,
+    "y": 3847
   },
   {
     "id": 509,
@@ -6615,656 +6615,6 @@
     "alpha3": "NCH",
     "x": 3474,
     "y": 3873
-  },
-  {
-    "id": 510,
-    "name": "Buzrâbekhaz",
-    "nation": "Demâruz",
-    "population": 1983000,
-    "gdp": 68475263000,
-    "gdpPerCapita": 34531,
-    "nativeScript": "",
-    "irlParallel": "Baku",
-    "alpha3": "DEM",
-    "x": 3565,
-    "y": 2239
-  },
-  {
-    "id": 511,
-    "name": "Hrabukh-dûm",
-    "nation": "Demâruz",
-    "population": 992000,
-    "gdp": 49488626000,
-    "gdpPerCapita": 49888,
-    "nativeScript": "",
-    "irlParallel": "Tbilisi",
-    "alpha3": "DEM",
-    "x": 3500,
-    "y": 2313
-  },
-  {
-    "id": 512,
-    "name": "Khudshelgethlar",
-    "nation": "Demâruz",
-    "population": 1031000,
-    "gdp": 32761715000,
-    "gdpPerCapita": 31777,
-    "nativeScript": "",
-    "irlParallel": "Yerevan",
-    "alpha3": "DEM",
-    "x": 3540,
-    "y": 2350
-  },
-  {
-    "id": 513,
-    "name": "Khebbâr",
-    "nation": "Demâruz",
-    "population": 741000,
-    "gdp": 29115579000,
-    "gdpPerCapita": 39292,
-    "nativeScript": "",
-    "irlParallel": "Krasnodar",
-    "alpha3": "DEM",
-    "x": 3449,
-    "y": 2283
-  },
-  {
-    "id": 514,
-    "name": "Demâr-dûm",
-    "nation": "Demâruz",
-    "population": 1333000,
-    "gdp": 27777757000,
-    "gdpPerCapita": 20839,
-    "nativeScript": "",
-    "irlParallel": "Tabriz",
-    "alpha3": "DEM",
-    "x": 3635,
-    "y": 2338
-  },
-  {
-    "id": 515,
-    "name": "Markarth",
-    "nation": "Demâruz",
-    "population": 204000,
-    "gdp": 22705257000,
-    "gdpPerCapita": 111300,
-    "nativeScript": "",
-    "irlParallel": "Atyrau",
-    "alpha3": "DEM",
-    "x": 3429,
-    "y": 2041
-  },
-  {
-    "id": 516,
-    "name": "Belegost",
-    "nation": "Demâruz",
-    "population": 663000,
-    "gdp": 21133965000,
-    "gdpPerCapita": 31876,
-    "nativeScript": "",
-    "irlParallel": "Sumqayit",
-    "alpha3": "DEM",
-    "x": 3557,
-    "y": 2239
-  },
-  {
-    "id": 517,
-    "name": "Astrakhân",
-    "nation": "Demâruz",
-    "population": 520000,
-    "gdp": 20216577000,
-    "gdpPerCapita": 38878,
-    "nativeScript": "",
-    "irlParallel": "Astrakhan",
-    "alpha3": "DEM",
-    "x": 3445,
-    "y": 2118
-  },
-  {
-    "id": 518,
-    "name": "Sundabâr",
-    "nation": "Demâruz",
-    "population": 686000,
-    "gdp": 14242597000,
-    "gdpPerCapita": 20762,
-    "nativeScript": "",
-    "irlParallel": "Urmia",
-    "alpha3": "DEM",
-    "x": 3640,
-    "y": 2354
-  },
-  {
-    "id": 519,
-    "name": "Gêmdubân",
-    "nation": "Demâruz",
-    "population": 750000,
-    "gdp": 10937777000,
-    "gdpPerCapita": 14584,
-    "nativeScript": "",
-    "irlParallel": "Makhachkala",
-    "alpha3": "DEM",
-    "x": 3561,
-    "y": 2163
-  },
-  {
-    "id": 520,
-    "name": "Maguzmgethlar",
-    "nation": "Demâruz",
-    "population": 404000,
-    "gdp": 9267571000,
-    "gdpPerCapita": 22940,
-    "nativeScript": "",
-    "irlParallel": "Ganja",
-    "alpha3": "DEM",
-    "x": 3547,
-    "y": 2292
-  },
-  {
-    "id": 521,
-    "name": "Novorodubân",
-    "nation": "Demâruz",
-    "population": 245000,
-    "gdp": 9108371000,
-    "gdpPerCapita": 37177,
-    "nativeScript": "",
-    "irlParallel": "Novorossiysk",
-    "alpha3": "DEM",
-    "x": 3452,
-    "y": 2305
-  },
-  {
-    "id": 522,
-    "name": "Karâz-id-Karâk",
-    "nation": "Demâruz",
-    "population": 400000,
-    "gdp": 7216459000,
-    "gdpPerCapita": 18041,
-    "nativeScript": "",
-    "irlParallel": "Ardabil",
-    "alpha3": "DEM",
-    "x": 3639,
-    "y": 2295
-  },
-  {
-    "id": 523,
-    "name": "Felbâr",
-    "nation": "Demâruz",
-    "population": 189000,
-    "gdp": 6935875000,
-    "gdpPerCapita": 36698,
-    "nativeScript": "",
-    "irlParallel": "Sochi",
-    "alpha3": "DEM",
-    "x": 3477,
-    "y": 2294
-  },
-  {
-    "id": 524,
-    "name": "Adbâr",
-    "nation": "Demâruz",
-    "population": 179000,
-    "gdp": 6551067000,
-    "gdpPerCapita": 36598,
-    "nativeScript": "",
-    "irlParallel": "Armavir, RU",
-    "alpha3": "DEM",
-    "x": 3462,
-    "y": 2262
-  },
-  {
-    "id": 525,
-    "name": "Stravrobûl",
-    "nation": "Demâruz",
-    "population": 353000,
-    "gdp": 6126553000,
-    "gdpPerCapita": 17356,
-    "nativeScript": "",
-    "irlParallel": "Stavropol",
-    "alpha3": "DEM",
-    "x": 3466,
-    "y": 2242
-  },
-  {
-    "id": 526,
-    "name": "Vladikavkaz",
-    "nation": "Demâruz",
-    "population": 313000,
-    "gdp": 5353804000,
-    "gdpPerCapita": 17105,
-    "nativeScript": "",
-    "irlParallel": "Vladikavkaz",
-    "alpha3": "DEM",
-    "x": 3551,
-    "y": 2208
-  },
-  {
-    "id": 527,
-    "name": "Hundkhebbâr",
-    "nation": "Demâruz",
-    "population": 170000,
-    "gdp": 5146572000,
-    "gdpPerCapita": 30274,
-    "nativeScript": "",
-    "irlParallel": "Batumi",
-    "alpha3": "DEM",
-    "x": 3485,
-    "y": 2364
-  },
-  {
-    "id": 528,
-    "name": "Simtherbûl",
-    "nation": "Demâruz",
-    "population": 293000,
-    "gdp": 4980328000,
-    "gdpPerCapita": 16998,
-    "nativeScript": "",
-    "irlParallel": "Simferopol",
-    "alpha3": "DEM",
-    "x": 3415,
-    "y": 2360
-  },
-  {
-    "id": 529,
-    "name": "Sevastobûl",
-    "nation": "Demâruz",
-    "population": 221000,
-    "gdp": 4883934000,
-    "gdpPerCapita": 22099,
-    "nativeScript": "",
-    "irlParallel": "Sevastopol",
-    "alpha3": "DEM",
-    "x": 3417,
-    "y": 2373
-  },
-  {
-    "id": 530,
-    "name": "Hrakhamâr",
-    "nation": "Demâruz",
-    "population": 179000,
-    "gdp": 4265214000,
-    "gdpPerCapita": 23828,
-    "nativeScript": "",
-    "irlParallel": "Nakhichevan",
-    "alpha3": "DEM",
-    "x": 3586,
-    "y": 2324
-  },
-  {
-    "id": 531,
-    "name": "Volgodonsk",
-    "nation": "Demâruz",
-    "population": 129000,
-    "gdp": 3999636000,
-    "gdpPerCapita": 31005,
-    "nativeScript": "",
-    "irlParallel": "Volgodonsk",
-    "alpha3": "DEM",
-    "x": 3387,
-    "y": 2200
-  },
-  {
-    "id": 532,
-    "name": "Khvoy",
-    "nation": "Demâruz",
-    "population": 192000,
-    "gdp": 3740375000,
-    "gdpPerCapita": 19481,
-    "nativeScript": "",
-    "irlParallel": "Khvoy",
-    "alpha3": "DEM",
-    "x": 3601,
-    "y": 2343
-  },
-  {
-    "id": 533,
-    "name": "Nogrod",
-    "nation": "Demâruz",
-    "population": 211000,
-    "gdp": 3569023000,
-    "gdpPerCapita": 16915,
-    "nativeScript": "",
-    "irlParallel": "Pyatigorsk",
-    "alpha3": "DEM",
-    "x": 3510,
-    "y": 2231
-  },
-  {
-    "id": 534,
-    "name": "Bintuhf",
-    "nation": "Demâruz",
-    "population": 111000,
-    "gdp": 3415784000,
-    "gdpPerCapita": 30773,
-    "nativeScript": "",
-    "irlParallel": "Bataysk",
-    "alpha3": "DEM",
-    "x": 3389,
-    "y": 2234
-  },
-  {
-    "id": 535,
-    "name": "Zirinkhebbâr",
-    "nation": "Demâruz",
-    "population": 152000,
-    "gdp": 2926744000,
-    "gdpPerCapita": 19255,
-    "nativeScript": "",
-    "irlParallel": "Mahabad",
-    "alpha3": "DEM",
-    "x": 3662,
-    "y": 2352
-  },
-  {
-    "id": 536,
-    "name": "Mikilgethlar",
-    "nation": "Demâruz",
-    "population": 129000,
-    "gdp": 2906411000,
-    "gdpPerCapita": 22530,
-    "nativeScript": "",
-    "irlParallel": "Mingechaur",
-    "alpha3": "DEM",
-    "x": 3544,
-    "y": 2280
-  },
-  {
-    "id": 537,
-    "name": "Rustavi",
-    "nation": "Demâruz",
-    "population": 133000,
-    "gdp": 2902254000,
-    "gdpPerCapita": 21821,
-    "nativeScript": "",
-    "irlParallel": "Rustavi",
-    "alpha3": "DEM",
-    "x": 3506,
-    "y": 2310
-  },
-  {
-    "id": 538,
-    "name": "Buzrâgethlar",
-    "nation": "Demâruz",
-    "population": 210000,
-    "gdp": 2873724000,
-    "gdpPerCapita": 13684,
-    "nativeScript": "",
-    "irlParallel": "Khasavyurt",
-    "alpha3": "DEM",
-    "x": 3551,
-    "y": 2173
-  },
-  {
-    "id": 539,
-    "name": "Zhikgethlar",
-    "nation": "Demâruz",
-    "population": 81000,
-    "gdp": 2849218000,
-    "gdpPerCapita": 35176,
-    "nativeScript": "",
-    "irlParallel": "Gelendzhik",
-    "alpha3": "DEM",
-    "x": 3462,
-    "y": 2298
-  },
-  {
-    "id": 540,
-    "name": "Zarinbad",
-    "nation": "Demâruz",
-    "population": 148000,
-    "gdp": 2763124000,
-    "gdpPerCapita": 18670,
-    "nativeScript": "",
-    "irlParallel": "Maragheh",
-    "alpha3": "DEM",
-    "x": 3652,
-    "y": 2337
-  },
-  {
-    "id": 541,
-    "name": "Lankharân",
-    "nation": "Demâruz",
-    "population": 122000,
-    "gdp": 2627749000,
-    "gdpPerCapita": 21539,
-    "nativeScript": "",
-    "irlParallel": "Lankaran",
-    "alpha3": "DEM",
-    "x": 3617,
-    "y": 2276
-  },
-  {
-    "id": 542,
-    "name": "Mirovuz",
-    "nation": "Demâruz",
-    "population": 132000,
-    "gdp": 2603310000,
-    "gdpPerCapita": 19722,
-    "nativeScript": "",
-    "irlParallel": "Kutaisi",
-    "alpha3": "DEM",
-    "x": 3467,
-    "y": 2337
-  },
-  {
-    "id": 543,
-    "name": "Nuldubân",
-    "nation": "Demâruz",
-    "population": 125000,
-    "gdp": 2462021000,
-    "gdpPerCapita": 19696,
-    "nativeScript": "",
-    "irlParallel": "Maykop",
-    "alpha3": "DEM",
-    "x": 3463,
-    "y": 2278
-  },
-  {
-    "id": 544,
-    "name": "Nilakhîn",
-    "nation": "Demâruz",
-    "population": 85000,
-    "gdp": 2233629000,
-    "gdpPerCapita": 26278,
-    "nativeScript": "",
-    "irlParallel": "Gyumri",
-    "alpha3": "DEM",
-    "x": 3527,
-    "y": 2349
-  },
-  {
-    "id": 545,
-    "name": "Azov",
-    "nation": "Demâruz",
-    "population": 71000,
-    "gdp": 2136597000,
-    "gdpPerCapita": 30093,
-    "nativeScript": "",
-    "irlParallel": "Azov",
-    "alpha3": "DEM",
-    "x": 3392,
-    "y": 2239
-  },
-  {
-    "id": 546,
-    "name": "Danakhdubân",
-    "nation": "Demâruz",
-    "population": 124000,
-    "gdp": 2042423000,
-    "gdpPerCapita": 16471,
-    "nativeScript": "",
-    "irlParallel": "Kislovodsk",
-    "alpha3": "DEM",
-    "x": 3513,
-    "y": 2236
-  },
-  {
-    "id": 547,
-    "name": "Baruk-Khizdîn",
-    "nation": "Demâruz",
-    "population": 109000,
-    "gdp": 2004119000,
-    "gdpPerCapita": 18386,
-    "nativeScript": "",
-    "irlParallel": "Marand",
-    "alpha3": "DEM",
-    "x": 3622,
-    "y": 2341
-  },
-  {
-    "id": 548,
-    "name": "Khudshel-dûm",
-    "nation": "Demâruz",
-    "population": 139000,
-    "gdp": 1988517000,
-    "gdpPerCapita": 14306,
-    "nativeScript": "",
-    "irlParallel": "Cherkessk",
-    "alpha3": "DEM",
-    "x": 3494,
-    "y": 2249
-  },
-  {
-    "id": 549,
-    "name": "Demâriddîn",
-    "nation": "Demâruz",
-    "population": 120000,
-    "gdp": 1973300000,
-    "gdpPerCapita": 16444,
-    "nativeScript": "",
-    "irlParallel": "Yessentuki",
-    "alpha3": "DEM",
-    "x": 3507,
-    "y": 2237
-  },
-  {
-    "id": 550,
-    "name": "Ehomgethlar",
-    "nation": "Demâruz",
-    "population": 99000,
-    "gdp": 1811518000,
-    "gdpPerCapita": 18298,
-    "nativeScript": "",
-    "irlParallel": "Ahar",
-    "alpha3": "DEM",
-    "x": 3622,
-    "y": 2315
-  },
-  {
-    "id": 551,
-    "name": "Vanadzor",
-    "nation": "Demâruz",
-    "population": 79000,
-    "gdp": 1808367000,
-    "gdpPerCapita": 22891,
-    "nativeScript": "",
-    "irlParallel": "Vanadzor",
-    "alpha3": "DEM",
-    "x": 3533,
-    "y": 2332
-  },
-  {
-    "id": 552,
-    "name": "Elst",
-    "nation": "Demâruz",
-    "population": 96000,
-    "gdp": 1767442000,
-    "gdpPerCapita": 18411,
-    "nativeScript": "",
-    "irlParallel": "Elista",
-    "alpha3": "DEM",
-    "x": 3434,
-    "y": 2180
-  },
-  {
-    "id": 553,
-    "name": "Mikil-id-Karâk",
-    "nation": "Demâruz",
-    "population": 104000,
-    "gdp": 1698001000,
-    "gdpPerCapita": 16327,
-    "nativeScript": "",
-    "irlParallel": "Nevinnomyssk",
-    "alpha3": "DEM",
-    "x": 3481,
-    "y": 2247
-  },
-  {
-    "id": 554,
-    "name": "Dankhul",
-    "nation": "Demâruz",
-    "population": 113000,
-    "gdp": 1499157000,
-    "gdpPerCapita": 13267,
-    "nativeScript": "",
-    "irlParallel": "Derbent",
-    "alpha3": "DEM",
-    "x": 3596,
-    "y": 2162
-  },
-  {
-    "id": 555,
-    "name": "Ziringethlar",
-    "nation": "Demâruz",
-    "population": 91000,
-    "gdp": 1475864000,
-    "gdpPerCapita": 16218,
-    "nativeScript": "",
-    "irlParallel": "Mineralnyye Vody",
-    "alpha3": "DEM",
-    "x": 3506,
-    "y": 2226
-  },
-  {
-    "id": 556,
-    "name": "Ehomdubân",
-    "nation": "Demâruz",
-    "population": 91000,
-    "gdp": 1458950000,
-    "gdpPerCapita": 16032,
-    "nativeScript": "",
-    "irlParallel": "Yevpatoria",
-    "alpha3": "DEM",
-    "x": 3532,
-    "y": 2168
-  },
-  {
-    "id": 557,
-    "name": "Nazran",
-    "nation": "Demâruz",
-    "population": 145000,
-    "gdp": 1220385000,
-    "gdpPerCapita": 8416,
-    "nativeScript": "",
-    "irlParallel": "Nazran",
-    "alpha3": "DEM",
-    "x": 3543,
-    "y": 2203
-  },
-  {
-    "id": 558,
-    "name": "Danakh-Khizdîn",
-    "nation": "Demâruz",
-    "population": 113000,
-    "gdp": 1129375000,
-    "gdpPerCapita": 9994,
-    "nativeScript": "",
-    "irlParallel": "Grozny",
-    "alpha3": "DEM",
-    "x": 3548,
-    "y": 2189
-  },
-  {
-    "id": 559,
-    "name": "Terki",
-    "nation": "Demâruz",
-    "population": 74000,
-    "gdp": 961188000,
-    "gdpPerCapita": 12989,
-    "nativeScript": "",
-    "irlParallel": "Kizlyar",
-    "alpha3": "DEM",
-    "x": 3540,
-    "y": 2163
   },
   {
     "id": 560,
@@ -7393,8 +6743,8 @@
     "nativeScript": "",
     "irlParallel": "Baghdad",
     "alpha3": "ALE",
-    "x": 3919,
-    "y": 3411
+    "x": 3920,
+    "y": 3410
   },
   {
     "id": 570,
@@ -7432,8 +6782,8 @@
     "nativeScript": "",
     "irlParallel": "Mosul",
     "alpha3": "ALE",
-    "x": 3859,
-    "y": 3294
+    "x": 3860,
+    "y": 3292
   },
   {
     "id": 573,
@@ -7458,7 +6808,7 @@
     "nativeScript": "",
     "irlParallel": "Najaf",
     "alpha3": "ALE",
-    "x": 3950,
+    "x": 3948,
     "y": 3470
   },
   {
@@ -7523,7 +6873,7 @@
     "nativeScript": "",
     "irlParallel": "Nasiriyah",
     "alpha3": "ALE",
-    "x": 3987,
+    "x": 3985,
     "y": 3497
   },
   {
@@ -7549,8 +6899,8 @@
     "nativeScript": "",
     "irlParallel": "Kut",
     "alpha3": "ALE",
-    "x": 3997,
-    "y": 3444
+    "x": 4001,
+    "y": 3443
   },
   {
     "id": 582,
@@ -7575,8 +6925,8 @@
     "nativeScript": "",
     "irlParallel": "Al-Aziziyah",
     "alpha3": "ALE",
-    "x": 3954,
-    "y": 3430
+    "x": 3955,
+    "y": 3429
   },
   {
     "id": 584,
@@ -7589,7 +6939,7 @@
     "irlParallel": "Ar Raqqah",
     "alpha3": "ALE",
     "x": 3749,
-    "y": 3300
+    "y": 3298
   },
   {
     "id": 585,
@@ -7614,7 +6964,7 @@
     "nativeScript": "",
     "irlParallel": "Samarra",
     "alpha3": "ALE",
-    "x": 3883,
+    "x": 3881,
     "y": 3359
   },
   {
@@ -7653,8 +7003,8 @@
     "nativeScript": "",
     "irlParallel": "Al Qa’im",
     "alpha3": "ALE",
-    "x": 3798,
-    "y": 3342
+    "x": 3800,
+    "y": 3339
   },
   {
     "id": 590,
@@ -7718,8 +7068,8 @@
     "nativeScript": "",
     "irlParallel": "Washington, DC",
     "alpha3": "ESU",
-    "x": 2058,
-    "y": 3234
+    "x": 2057,
+    "y": 3232
   },
   {
     "id": 595,
@@ -7744,8 +7094,8 @@
     "nativeScript": "",
     "irlParallel": "Philadelphia",
     "alpha3": "ESU",
-    "x": 2125,
-    "y": 3208
+    "x": 2126,
+    "y": 3209
   },
   {
     "id": 597,
@@ -7809,7 +7159,7 @@
     "nativeScript": "",
     "irlParallel": "Columbus, OH",
     "alpha3": "ESU",
-    "x": 1913,
+    "x": 1911,
     "y": 3171
   },
   {
@@ -7861,8 +7211,8 @@
     "nativeScript": "",
     "irlParallel": "Saint Paul",
     "alpha3": "ESU",
-    "x": 1718,
-    "y": 2944
+    "x": 1720,
+    "y": 2943
   },
   {
     "id": 606,
@@ -7887,7 +7237,7 @@
     "nativeScript": "",
     "irlParallel": "Pittsburgh",
     "alpha3": "ESU",
-    "x": 1972,
+    "x": 1970,
     "y": 3177
   },
   {
@@ -7913,8 +7263,8 @@
     "nativeScript": "",
     "irlParallel": "Ottawa",
     "alpha3": "ESU",
-    "x": 2120,
-    "y": 3036
+    "x": 2119,
+    "y": 3037
   },
   {
     "id": 610,
@@ -7926,8 +7276,8 @@
     "nativeScript": "",
     "irlParallel": "Louisville",
     "alpha3": "ESU",
-    "x": 1828,
-    "y": 3223
+    "x": 1826,
+    "y": 3222
   },
   {
     "id": 611,
@@ -7991,7 +7341,7 @@
     "nativeScript": "",
     "irlParallel": "Kitchener",
     "alpha3": "ESU",
-    "x": 1989,
+    "x": 1987,
     "y": 3072
   },
   {
@@ -8069,8 +7419,8 @@
     "nativeScript": "",
     "irlParallel": "Windsor, ON",
     "alpha3": "ESU",
-    "x": 1917,
-    "y": 3104
+    "x": 1919,
+    "y": 3102
   },
   {
     "id": 622,
@@ -8173,7 +7523,7 @@
     "nativeScript": "",
     "irlParallel": "Albany, NY",
     "alpha3": "ESU",
-    "x": 2164,
+    "x": 2166,
     "y": 3123
   },
   {
@@ -8238,8 +7588,8 @@
     "nativeScript": "",
     "irlParallel": "Moline",
     "alpha3": "ESU",
-    "x": 1744,
-    "y": 3077
+    "x": 1745,
+    "y": 3080
   },
   {
     "id": 635,
@@ -8732,7 +8082,7 @@
     "nativeScript": "",
     "irlParallel": "Istanbul (European)",
     "alpha3": "AST",
-    "x": 3365,
+    "x": 3364,
     "y": 3209
   },
   {
@@ -8759,7 +8109,7 @@
     "irlParallel": "Plovdiv",
     "alpha3": "AST",
     "x": 3281,
-    "y": 3159
+    "y": 3157
   },
   {
     "id": 675,
@@ -8849,7 +8199,7 @@
     "nativeScript": "",
     "irlParallel": "Abidjan",
     "alpha3": "EIV",
-    "x": 2273,
+    "x": 2276,
     "y": 3732
   },
   {
@@ -8888,7 +8238,7 @@
     "nativeScript": "",
     "irlParallel": "Ouagadougou",
     "alpha3": "EIV",
-    "x": 2065,
+    "x": 2070,
     "y": 3819
   },
   {
@@ -8902,7 +8252,7 @@
     "irlParallel": "Lome",
     "alpha3": "EIV",
     "x": 2507,
-    "y": 3860
+    "y": 3855
   },
   {
     "id": 686,
@@ -9135,8 +8485,8 @@
     "nativeScript": "",
     "irlParallel": "Nzérékoré",
     "alpha3": "EIV",
-    "x": 2054,
-    "y": 3810
+    "x": 2071,
+    "y": 3817
   },
   {
     "id": 704,
@@ -9291,8 +8641,8 @@
     "nativeScript": "",
     "irlParallel": "Atakpame",
     "alpha3": "EIV",
-    "x": 2066,
-    "y": 3812
+    "x": 2072,
+    "y": 3815
   },
   {
     "id": 716,
@@ -9396,7 +8746,7 @@
     "irlParallel": "London, GB",
     "alpha3": "ELV",
     "x": 2841,
-    "y": 2738
+    "y": 2736
   },
   {
     "id": 724,
@@ -9864,7 +9214,7 @@
     "irlParallel": "Nanjing",
     "alpha3": "JIA",
     "x": 3331,
-    "y": 578
+    "y": 576
   },
   {
     "id": 760,
@@ -9877,7 +9227,7 @@
     "irlParallel": "Wuhan",
     "alpha3": "FUR",
     "x": 3509,
-    "y": 649
+    "y": 647
   },
   {
     "id": 761,
@@ -9890,7 +9240,7 @@
     "irlParallel": "Hangzhou-Shaoxing",
     "alpha3": "JIA",
     "x": 3304,
-    "y": 537
+    "y": 536
   },
   {
     "id": 762,
@@ -9954,8 +9304,8 @@
     "nativeScript": "长安",
     "irlParallel": "Xi'an",
     "alpha3": "FUR",
-    "x": 3516,
-    "y": 777
+    "x": 3517,
+    "y": 776
   },
   {
     "id": 767,
@@ -9967,8 +9317,8 @@
     "nativeScript": "金口",
     "irlParallel": "Quanzhou",
     "alpha3": "FUR",
-    "x": 3700,
-    "y": 436
+    "x": 3699,
+    "y": 437
   },
   {
     "id": 768,
@@ -10033,7 +9383,7 @@
     "irlParallel": "Wuhu",
     "alpha3": "JIA",
     "x": 3351,
-    "y": 579
+    "y": 577
   },
   {
     "id": 773,
@@ -10071,8 +9421,8 @@
     "nativeScript": "宜家",
     "irlParallel": "Yichang",
     "alpha3": "FUR",
-    "x": 3632,
-    "y": 724
+    "x": 3634,
+    "y": 722
   },
   {
     "id": 776,
@@ -10240,8 +9590,8 @@
     "nativeScript": "綢州",
     "irlParallel": "Leiyang",
     "alpha3": "FUR",
-    "x": 3713,
-    "y": 644
+    "x": 3716,
+    "y": 632
   },
   {
     "id": 789,
@@ -10318,8 +9668,8 @@
     "nativeScript": "云平",
     "irlParallel": "Hengyang",
     "alpha3": "FUR",
-    "x": 3686,
-    "y": 660
+    "x": 3677,
+    "y": 643
   },
   {
     "id": 795,
@@ -10435,8 +9785,8 @@
     "nativeScript": "安易",
     "irlParallel": "Tongling",
     "alpha3": "FUR",
-    "x": 3390,
-    "y": 580
+    "x": 3389,
+    "y": 578
   },
   {
     "id": 804,
@@ -10461,8 +9811,8 @@
     "nativeScript": "檀宫",
     "irlParallel": "Xiangtan",
     "alpha3": "FUR",
-    "x": 3655,
-    "y": 664
+    "x": 3652,
+    "y": 659
   },
   {
     "id": 806,
@@ -10475,7 +9825,7 @@
     "irlParallel": "Xiantao",
     "alpha3": "FUR",
     "x": 3576,
-    "y": 674
+    "y": 672
   },
   {
     "id": 807,
@@ -10760,8 +10110,8 @@
     "nativeScript": "",
     "irlParallel": "Namangan",
     "alpha3": "GIA",
-    "x": 3669,
-    "y": 1714
+    "x": 3671,
+    "y": 1715
   },
   {
     "id": 831,
@@ -10786,8 +10136,8 @@
     "nativeScript": "",
     "irlParallel": "Andijan",
     "alpha3": "GIA",
-    "x": 3676,
-    "y": 1701
+    "x": 3674,
+    "y": 1715
   },
   {
     "id": 833,
@@ -10799,8 +10149,8 @@
     "nativeScript": "",
     "irlParallel": "Farg'ona-Margilan",
     "alpha3": "GIA",
-    "x": 3688,
-    "y": 1716
+    "x": 3677,
+    "y": 1721
   },
   {
     "id": 834,
@@ -10826,7 +10176,7 @@
     "irlParallel": "Turkestan",
     "alpha3": "GIA",
     "x": 3606,
-    "y": 1775
+    "y": 1773
   },
   {
     "id": 836,
@@ -10865,7 +10215,7 @@
     "irlParallel": "Türkmenabat",
     "alpha3": "GIA",
     "x": 3717,
-    "y": 1906
+    "y": 1905
   },
   {
     "id": 839,
@@ -10891,7 +10241,7 @@
     "irlParallel": "Daşoguz",
     "alpha3": "GIA",
     "x": 3623,
-    "y": 1947
+    "y": 1945
   },
   {
     "id": 841,
@@ -10903,7 +10253,7 @@
     "nativeScript": "",
     "irlParallel": "Kokand",
     "alpha3": "GIA",
-    "x": 3685,
+    "x": 3679,
     "y": 1729
   },
   {
@@ -11112,7 +10462,7 @@
     "irlParallel": "Khujand",
     "alpha3": "GIA",
     "x": 3700,
-    "y": 1775
+    "y": 1777
   },
   {
     "id": 858,
@@ -11125,7 +10475,7 @@
     "irlParallel": "Kizyl-Arvat",
     "alpha3": "GIA",
     "x": 3723,
-    "y": 2030
+    "y": 2032
   },
   {
     "id": 859,
@@ -11267,8 +10617,8 @@
     "nativeScript": "",
     "irlParallel": "Isfara",
     "alpha3": "GIA",
-    "x": 3703,
-    "y": 1748
+    "x": 3688,
+    "y": 1756
   },
   {
     "id": 870,
@@ -11423,7 +10773,7 @@
     "nativeScript": "Thăng Long",
     "irlParallel": "Ha Noi",
     "alpha3": "GAI",
-    "x": 4124,
+    "x": 4125,
     "y": 876
   },
   {
@@ -11501,8 +10851,8 @@
     "nativeScript": "Vạn Tượng",
     "irlParallel": "Vientiane",
     "alpha3": "GAI",
-    "x": 4219,
-    "y": 968
+    "x": 4217,
+    "y": 965
   },
   {
     "id": 888,
@@ -11514,8 +10864,8 @@
     "nativeScript": "Chợ Lớn",
     "irlParallel": "Tay Ninh",
     "alpha3": "GAI",
-    "x": 4407,
-    "y": 945
+    "x": 4403,
+    "y": 937
   },
   {
     "id": 889,
@@ -12009,7 +11359,7 @@
     "irlParallel": "Pakse",
     "alpha3": "GAI",
     "x": 4311,
-    "y": 901
+    "y": 892
   },
   {
     "id": 927,
@@ -12099,8 +11449,8 @@
     "nativeScript": "Bát Tầm Bôn",
     "irlParallel": "Battambang",
     "alpha3": "GAI",
-    "x": 4376,
-    "y": 1011
+    "x": 4377,
+    "y": 1010
   },
   {
     "id": 934,
@@ -12177,8 +11527,8 @@
     "nativeScript": "Xa Van Na Khẹt",
     "irlParallel": "Savannakhet",
     "alpha3": "GAI",
-    "x": 4278,
-    "y": 905
+    "x": 4271,
+    "y": 897
   },
   {
     "id": 940,
@@ -12268,8 +11618,8 @@
     "nativeScript": "Hưng Hóa",
     "irlParallel": "Son La",
     "alpha3": "GAI",
-    "x": 4126,
-    "y": 912
+    "x": 4125,
+    "y": 911
   },
   {
     "id": 947,
@@ -12334,7 +11684,7 @@
     "irlParallel": "Lai Chau",
     "alpha3": "GAI",
     "x": 4109,
-    "y": 924
+    "y": 922
   },
   {
     "id": 952,
@@ -12360,7 +11710,7 @@
     "irlParallel": "Muang Khammouan",
     "alpha3": "GAI",
     "x": 4263,
-    "y": 899
+    "y": 897
   },
   {
     "id": 954,
@@ -12385,7 +11735,7 @@
     "nativeScript": "Phúc Túc",
     "irlParallel": "Pursat",
     "alpha3": "GAI",
-    "x": 4389,
+    "x": 4388,
     "y": 1009
   },
   {
@@ -12516,7 +11866,7 @@
     "irlParallel": "Jinan",
     "alpha3": "GUA",
     "x": 3161,
-    "y": 632
+    "y": 633
   },
   {
     "id": 966,
@@ -12620,7 +11970,7 @@
     "irlParallel": "Lianyungang",
     "alpha3": "JIA",
     "x": 3185,
-    "y": 592
+    "y": 587
   },
   {
     "id": 974,
@@ -12697,8 +12047,8 @@
     "nativeScript": "雁荡",
     "irlParallel": "Yangzhou",
     "alpha3": "JIA",
-    "x": 3293,
-    "y": 574
+    "x": 3291,
+    "y": 572
   },
   {
     "id": 980,
@@ -12737,7 +12087,7 @@
     "irlParallel": "Kaifeng",
     "alpha3": "GUA",
     "x": 3359,
-    "y": 680
+    "y": 679
   },
   {
     "id": 983,
@@ -12788,8 +12138,8 @@
     "nativeScript": "濮台",
     "irlParallel": "Binzhou",
     "alpha3": "GUA",
-    "x": 3134,
-    "y": 629
+    "x": 3135,
+    "y": 627
   },
   {
     "id": 987,
@@ -12802,7 +12152,7 @@
     "irlParallel": "Dongying",
     "alpha3": "GUA",
     "x": 3106,
-    "y": 628
+    "y": 626
   },
   {
     "id": 988,
@@ -12879,7 +12229,7 @@
     "nativeScript": "隧峰",
     "irlParallel": "Huangzhou",
     "alpha3": "GUA",
-    "x": 3500,
+    "x": 3496,
     "y": 633
   },
   {
@@ -12945,7 +12295,7 @@
     "irlParallel": "Heze",
     "alpha3": "JIA",
     "x": 3261,
-    "y": 635
+    "y": 633
   },
   {
     "id": 999,
@@ -13022,8 +12372,8 @@
     "nativeScript": "清流",
     "irlParallel": "Anqing",
     "alpha3": "GUA",
-    "x": 3426,
-    "y": 586
+    "x": 3424,
+    "y": 588
   },
   {
     "id": 1005,
@@ -13334,8 +12684,8 @@
     "nativeScript": "",
     "irlParallel": "Barranquilla",
     "alpha3": "HOL",
-    "x": 1439,
-    "y": 3720
+    "x": 1442,
+    "y": 3718
   },
   {
     "id": 1029,
@@ -13387,7 +12737,7 @@
     "irlParallel": "Kansas City (South of River)",
     "alpha3": "HOL",
     "x": 1622,
-    "y": 3133
+    "y": 3131
   },
   {
     "id": 1033,
@@ -13399,8 +12749,8 @@
     "nativeScript": "",
     "irlParallel": "Memphis",
     "alpha3": "HOL",
-    "x": 1704,
-    "y": 3321
+    "x": 1706,
+    "y": 3322
   },
   {
     "id": 1034,
@@ -13425,8 +12775,8 @@
     "nativeScript": "",
     "irlParallel": "Tulsa",
     "alpha3": "HOL",
-    "x": 1564,
-    "y": 3235
+    "x": 1565,
+    "y": 3234
   },
   {
     "id": 1036,
@@ -13659,8 +13009,8 @@
     "nativeScript": "",
     "irlParallel": "Baton Rouge",
     "alpha3": "HOL",
-    "x": 1666,
-    "y": 3541
+    "x": 1668,
+    "y": 3540
   },
   {
     "id": 1054,
@@ -13711,8 +13061,8 @@
     "nativeScript": "",
     "irlParallel": "Laredo",
     "alpha3": "HOL",
-    "x": 1401,
-    "y": 3572
+    "x": 1402,
+    "y": 3571
   },
   {
     "id": 1058,
@@ -13854,8 +13204,8 @@
     "nativeScript": "",
     "irlParallel": "Macon",
     "alpha3": "HOL",
-    "x": 1882,
-    "y": 3465
+    "x": 1883,
+    "y": 3464
   },
   {
     "id": 1069,
@@ -13919,8 +13269,8 @@
     "nativeScript": "",
     "irlParallel": "Brownsville, TX",
     "alpha3": "HOL",
-    "x": 1456,
-    "y": 3672
+    "x": 1458,
+    "y": 3670
   },
   {
     "id": 1074,
@@ -14180,7 +13530,7 @@
     "irlParallel": "Fort Smith, AR",
     "alpha3": "HOL",
     "x": 1615,
-    "y": 3296
+    "y": 3294
   },
   {
     "id": 1094,
@@ -14205,8 +13555,8 @@
     "nativeScript": "",
     "irlParallel": "Columbia, MO",
     "alpha3": "HOL",
-    "x": 1672,
-    "y": 3177
+    "x": 1670,
+    "y": 3179
   },
   {
     "id": 1096,
@@ -14270,7 +13620,7 @@
     "nativeScript": "",
     "irlParallel": "Santa Fe, NM",
     "alpha3": "HOL",
-    "x": 1327,
+    "x": 1325,
     "y": 3157
   },
   {
@@ -14374,7 +13724,7 @@
     "nativeScript": "",
     "irlParallel": "Little Rock",
     "alpha3": "HOL",
-    "x": 1636,
+    "x": 1634,
     "y": 3339
   },
   {
@@ -14426,7 +13776,7 @@
     "nativeScript": "",
     "irlParallel": "Ciudad Guayana",
     "alpha3": "HOL",
-    "x": 1737,
+    "x": 1739,
     "y": 3685
   },
   {
@@ -14543,8 +13893,8 @@
     "nativeScript": "",
     "irlParallel": "Johnson City, TN",
     "alpha3": "HOL",
-    "x": 1880,
-    "y": 3307
+    "x": 1881,
+    "y": 3308
   },
   {
     "id": 1122,
@@ -14569,8 +13919,8 @@
     "nativeScript": "",
     "irlParallel": "Stillwater, OK",
     "alpha3": "HOL",
-    "x": 1522,
-    "y": 3268
+    "x": 1521,
+    "y": 3269
   },
   {
     "id": 1124,
@@ -14582,8 +13932,8 @@
     "nativeScript": "",
     "irlParallel": "Jefferson City",
     "alpha3": "HOL",
-    "x": 1695,
-    "y": 3188
+    "x": 1692,
+    "y": 3191
   },
   {
     "id": 1125,
@@ -14608,8 +13958,8 @@
     "nativeScript": "",
     "irlParallel": "Cape Girardeau",
     "alpha3": "HOL",
-    "x": 1727,
-    "y": 3229
+    "x": 1725,
+    "y": 3231
   },
   {
     "id": 1127,
@@ -14764,8 +14114,8 @@
     "nativeScript": "",
     "irlParallel": "Pine Bluff",
     "alpha3": "HOL",
-    "x": 1652,
-    "y": 3364
+    "x": 1653,
+    "y": 3362
   },
   {
     "id": 1139,
@@ -14777,8 +14127,8 @@
     "nativeScript": "",
     "irlParallel": "Edinburg, TX",
     "alpha3": "HOL",
-    "x": 1409,
-    "y": 3647
+    "x": 1415,
+    "y": 3643
   },
   {
     "id": 1140,
@@ -14868,8 +14218,8 @@
     "nativeScript": "",
     "irlParallel": "Dodge City",
     "alpha3": "HOL",
-    "x": 1470,
-    "y": 3119
+    "x": 1471,
+    "y": 3117
   },
   {
     "id": 1147,
@@ -14959,8 +14309,8 @@
     "nativeScript": "",
     "irlParallel": "Greenville, MS",
     "alpha3": "HOL",
-    "x": 1668,
-    "y": 3424
+    "x": 1666,
+    "y": 3423
   },
   {
     "id": 1154,
@@ -15050,8 +14400,8 @@
     "nativeScript": "",
     "irlParallel": "San Fernando De Apure",
     "alpha3": "HOL",
-    "x": 1636,
-    "y": 3758
+    "x": 1638,
+    "y": 3757
   },
   {
     "id": 1161,
@@ -15076,8 +14426,8 @@
     "nativeScript": "",
     "irlParallel": "Port-de-Paix",
     "alpha3": "HOL",
-    "x": 1884,
-    "y": 3634
+    "x": 1885,
+    "y": 3635
   },
   {
     "id": 1163,
@@ -15297,8 +14647,8 @@
     "nativeScript": "",
     "irlParallel": "Arkhangelsk",
     "alpha3": "KAR",
-    "x": 2848,
-    "y": 2023
+    "x": 2851,
+    "y": 2027
   },
   {
     "id": 1180,
@@ -15362,8 +14712,8 @@
     "nativeScript": "",
     "irlParallel": "Kostroma",
     "alpha3": "KAR",
-    "x": 3066,
-    "y": 2068
+    "x": 3062,
+    "y": 2069
   },
   {
     "id": 1185,
@@ -15752,8 +15102,8 @@
     "nativeScript": "静澄",
     "irlParallel": "Sydney",
     "alpha3": "NCH",
-    "x": 3009,
-    "y": 5501
+    "x": 3006,
+    "y": 5506
   },
   {
     "id": 1215,
@@ -15765,8 +15115,8 @@
     "nativeScript": "文野",
     "irlParallel": "Melbourne",
     "alpha3": "NCH",
-    "x": 2976,
-    "y": 5352
+    "x": 2971,
+    "y": 5353
   },
   {
     "id": 1216,
@@ -15779,7 +15129,7 @@
     "irlParallel": "Brisbane",
     "alpha3": "NCH",
     "x": 3150,
-    "y": 5598
+    "y": 5602
   },
   {
     "id": 1217,
@@ -15804,8 +15154,8 @@
     "nativeScript": "黄金浜",
     "irlParallel": "Gold Coast",
     "alpha3": "NCH",
-    "x": 3139,
-    "y": 5606
+    "x": 3143,
+    "y": 5607
   },
   {
     "id": 1219,
@@ -15818,7 +15168,7 @@
     "irlParallel": "Christchurch",
     "alpha3": "NCH",
     "x": 3010,
-    "y": 5594
+    "y": 5597
   },
   {
     "id": 1220,
@@ -15843,8 +15193,8 @@
     "nativeScript": "青谷",
     "irlParallel": "Wellington",
     "alpha3": "NCH",
-    "x": 3058,
-    "y": 5648
+    "x": 3052,
+    "y": 5644
   },
   {
     "id": 1222,
@@ -15908,8 +15258,8 @@
     "nativeScript": "面影",
     "irlParallel": "New Plymouth",
     "alpha3": "NCH",
-    "x": 3139,
-    "y": 5613
+    "x": 3141,
+    "y": 5614
   },
   {
     "id": 1227,
@@ -16012,8 +15362,8 @@
     "nativeScript": "葡萄染",
     "irlParallel": "Blenheim",
     "alpha3": "NCH",
-    "x": 3073,
-    "y": 5631
+    "x": 3072,
+    "y": 5633
   },
   {
     "id": 1235,
@@ -16260,7 +15610,7 @@
     "irlParallel": "Daugavpils",
     "alpha3": "ALE",
     "x": 3025,
-    "y": 2295
+    "y": 2296
   },
   {
     "id": 1254,
@@ -16403,7 +15753,7 @@
     "irlParallel": "Agadir",
     "alpha3": "MSK",
     "x": 2336,
-    "y": 3162
+    "y": 3160
   },
   {
     "id": 1265,
@@ -16441,7 +15791,7 @@
     "nativeScript": "",
     "irlParallel": "Safi",
     "alpha3": "MSK",
-    "x": 2349,
+    "x": 2350,
     "y": 3082
   },
   {
@@ -16468,7 +15818,7 @@
     "irlParallel": "Ouarzazate",
     "alpha3": "MSK",
     "x": 2404,
-    "y": 3180
+    "y": 3178
   },
   {
     "id": 1270,
@@ -16545,8 +15895,8 @@
     "nativeScript": "",
     "irlParallel": "Whangārei",
     "alpha3": "ALE",
-    "x": 3255,
-    "y": 5619
+    "x": 3228,
+    "y": 5620
   },
   {
     "id": 1276,
@@ -16636,8 +15986,8 @@
     "nativeScript": "凪宮",
     "irlParallel": "Seoul",
     "alpha3": "NCH",
-    "x": 2852,
-    "y": 565
+    "x": 2851,
+    "y": 566
   },
   {
     "id": 1283,
@@ -16701,8 +16051,8 @@
     "nativeScript": "水原",
     "irlParallel": "Shenyang",
     "alpha3": "NCH",
-    "x": 2888,
-    "y": 699
+    "x": 2908,
+    "y": 685
   },
   {
     "id": 1288,
@@ -16792,8 +16142,8 @@
     "nativeScript": "氷浜",
     "irlParallel": "Harbin",
     "alpha3": "NCH",
-    "x": 2691,
-    "y": 743
+    "x": 2690,
+    "y": 742
   },
   {
     "id": 1295,
@@ -16844,7 +16194,7 @@
     "nativeScript": "唐原",
     "irlParallel": "Tangshan",
     "alpha3": "NCH",
-    "x": 3052,
+    "x": 3034,
     "y": 663
   },
   {
@@ -16871,7 +16221,7 @@
     "irlParallel": "Maebashi-Isesaki",
     "alpha3": "NCH",
     "x": 2440,
-    "y": 693
+    "y": 691
   },
   {
     "id": 1301,
@@ -16896,8 +16246,8 @@
     "nativeScript": "芦原",
     "irlParallel": "Okayama-Kurashiki",
     "alpha3": "NCH",
-    "x": 2663,
-    "y": 642
+    "x": 2662,
+    "y": 639
   },
   {
     "id": 1303,
@@ -17027,7 +16377,7 @@
     "irlParallel": "Matsue-Chongjin",
     "alpha3": "NCH",
     "x": 2691,
-    "y": 644
+    "y": 642
   },
   {
     "id": 1313,
@@ -17052,8 +16402,8 @@
     "nativeScript": "森口",
     "irlParallel": "Yingkou",
     "alpha3": "NCH",
-    "x": 2940,
-    "y": 666
+    "x": 2941,
+    "y": 665
   },
   {
     "id": 1315,
@@ -17065,8 +16415,8 @@
     "nativeScript": "桃源",
     "irlParallel": "Khabarovsk",
     "alpha3": "NCH",
-    "x": 2412,
-    "y": 882
+    "x": 2414,
+    "y": 881
   },
   {
     "id": 1316,
@@ -17209,7 +16559,7 @@
     "irlParallel": "Tongliao",
     "alpha3": "NCH",
     "x": 2880,
-    "y": 747
+    "y": 746
   },
   {
     "id": 1327,
@@ -17234,8 +16584,8 @@
     "nativeScript": "皇島",
     "irlParallel": "Qinhuangdao",
     "alpha3": "NCH",
-    "x": 3036,
-    "y": 657
+    "x": 3038,
+    "y": 651
   },
   {
     "id": 1329,
@@ -17247,8 +16597,8 @@
     "nativeScript": "野畑",
     "irlParallel": "Qiqihar",
     "alpha3": "NCH",
-    "x": 2716,
-    "y": 812
+    "x": 2715,
+    "y": 811
   },
   {
     "id": 1330,
@@ -17261,7 +16611,7 @@
     "irlParallel": "Liaoyang",
     "alpha3": "NCH",
     "x": 2898,
-    "y": 682
+    "y": 684
   },
   {
     "id": 1331,
@@ -17364,8 +16714,8 @@
     "nativeScript": "千島",
     "irlParallel": "Asahikawa",
     "alpha3": "NCH",
-    "x": 2191,
-    "y": 880
+    "x": 2190,
+    "y": 879
   },
   {
     "id": 1339,
@@ -17443,7 +16793,7 @@
     "irlParallel": "Jinzhou",
     "alpha3": "NCH",
     "x": 2950,
-    "y": 684
+    "y": 680
   },
   {
     "id": 1345,
@@ -17468,8 +16818,8 @@
     "nativeScript": "白山",
     "irlParallel": "Baishan",
     "alpha3": "NCH",
-    "x": 2806,
-    "y": 680
+    "x": 2799,
+    "y": 681
   },
   {
     "id": 1347,
@@ -17481,8 +16831,8 @@
     "nativeScript": "炭裂",
     "irlParallel": "Fuxin",
     "alpha3": "NCH",
-    "x": 2908,
-    "y": 721
+    "x": 2909,
+    "y": 720
   },
   {
     "id": 1348,
@@ -17533,8 +16883,8 @@
     "nativeScript": "葫島",
     "irlParallel": "Huludao",
     "alpha3": "NCH",
-    "x": 2981,
-    "y": 677
+    "x": 2982,
+    "y": 674
   },
   {
     "id": 1352,
@@ -17572,8 +16922,8 @@
     "nativeScript": "三江浜",
     "irlParallel": "Jiamusi",
     "alpha3": "NCH",
-    "x": 2561,
-    "y": 819
+    "x": 2560,
+    "y": 818
   },
   {
     "id": 1355,
@@ -17624,8 +16974,8 @@
     "nativeScript": "安東",
     "irlParallel": "Dandong-Sinujiu",
     "alpha3": "NCH",
-    "x": 2887,
-    "y": 650
+    "x": 2881,
+    "y": 636
   },
   {
     "id": 1359,
@@ -17637,8 +16987,8 @@
     "nativeScript": "赤峰",
     "irlParallel": "Chifeng",
     "alpha3": "NCH",
-    "x": 2960,
-    "y": 747
+    "x": 2952,
+    "y": 745
   },
   {
     "id": 1360,
@@ -17832,8 +17182,8 @@
     "nativeScript": "赤石",
     "irlParallel": "Ulanhot",
     "alpha3": "NCH",
-    "x": 2818,
-    "y": 802
+    "x": 2826,
+    "y": 809
   },
   {
     "id": 1375,
@@ -17871,8 +17221,8 @@
     "nativeScript": "青水",
     "irlParallel": "Hailar",
     "alpha3": "NCH",
-    "x": 2856,
-    "y": 862
+    "x": 2861,
+    "y": 863
   },
   {
     "id": 1378,
@@ -17885,7 +17235,7 @@
     "irlParallel": "Jixi",
     "alpha3": "NCH",
     "x": 2562,
-    "y": 781
+    "y": 779
   },
   {
     "id": 1379,
@@ -18054,7 +17404,7 @@
     "irlParallel": "Baicheng",
     "alpha3": "NCH",
     "x": 2799,
-    "y": 788
+    "y": 795
   },
   {
     "id": 1392,
@@ -18092,8 +17442,8 @@
     "nativeScript": "紅潟",
     "irlParallel": "Panshan",
     "alpha3": "NCH",
-    "x": 2940,
-    "y": 671
+    "x": 2942,
+    "y": 672
   },
   {
     "id": 1395,
@@ -18118,7 +17468,7 @@
     "nativeScript": "渦岩",
     "irlParallel": "Ishinomaki",
     "alpha3": "NCH",
-    "x": 2299,
+    "x": 2297,
     "y": 754
   },
   {
@@ -18171,7 +17521,7 @@
     "irlParallel": "Jagdaqi",
     "alpha3": "NCH",
     "x": 2672,
-    "y": 919
+    "y": 915
   },
   {
     "id": 1401,
@@ -18196,8 +17546,8 @@
     "nativeScript": "八輝士",
     "irlParallel": "Yakeshi",
     "alpha3": "NCH",
-    "x": 2833,
-    "y": 850
+    "x": 2832,
+    "y": 848
   },
   {
     "id": 1403,
@@ -18209,8 +17559,8 @@
     "nativeScript": "船泊",
     "irlParallel": "Fujin",
     "alpha3": "NCH",
-    "x": 2526,
-    "y": 823
+    "x": 2525,
+    "y": 822
   },
   {
     "id": 1404,
@@ -18249,7 +17599,7 @@
     "irlParallel": "Songyuan",
     "alpha3": "NCH",
     "x": 2759,
-    "y": 741
+    "y": 740
   },
   {
     "id": 1407,
@@ -18262,7 +17612,7 @@
     "irlParallel": "Tieling",
     "alpha3": "NCH",
     "x": 2828,
-    "y": 705
+    "y": 703
   },
   {
     "id": 1408,
@@ -18274,8 +17624,8 @@
     "nativeScript": "池澄",
     "irlParallel": "Jecheon",
     "alpha3": "NCH",
-    "x": 2835,
-    "y": 548
+    "x": 2836,
+    "y": 547
   },
   {
     "id": 1409,
@@ -18300,8 +17650,8 @@
     "nativeScript": "門原",
     "irlParallel": "Kaiyuan, LN",
     "alpha3": "NCH",
-    "x": 2816,
-    "y": 708
+    "x": 2810,
+    "y": 696
   },
   {
     "id": 1411,
@@ -18392,7 +17742,7 @@
     "irlParallel": "Joetsu",
     "alpha3": "NCH",
     "x": 2462,
-    "y": 704
+    "y": 707
   },
   {
     "id": 1418,
@@ -18405,7 +17755,7 @@
     "irlParallel": "Hulan Ergi",
     "alpha3": "NCH",
     "x": 2732,
-    "y": 806
+    "y": 805
   },
   {
     "id": 1419,
@@ -18443,7 +17793,7 @@
     "nativeScript": "即身",
     "irlParallel": "Tsuruoka",
     "alpha3": "NCH",
-    "x": 2322,
+    "x": 2324,
     "y": 776
   },
   {
@@ -18560,8 +17910,8 @@
     "nativeScript": "八重",
     "irlParallel": "Nenjiang",
     "alpha3": "NCH",
-    "x": 2655,
-    "y": 885
+    "x": 2659,
+    "y": 883
   },
   {
     "id": 1431,
@@ -18742,8 +18092,8 @@
     "nativeScript": "荒川",
     "irlParallel": "Nehe",
     "alpha3": "NCH",
-    "x": 2687,
-    "y": 864
+    "x": 2686,
+    "y": 862
   },
   {
     "id": 1445,
@@ -18794,8 +18144,8 @@
     "nativeScript": "恵森",
     "irlParallel": "Dalnerechensk",
     "alpha3": "NCH",
-    "x": 2445,
-    "y": 812
+    "x": 2444,
+    "y": 814
   },
   {
     "id": 1449,
@@ -18950,8 +18300,8 @@
     "nativeScript": "",
     "irlParallel": "Rajamahendravaram",
     "alpha3": "ELV",
-    "x": 3791,
-    "y": 4913
+    "x": 3793,
+    "y": 4915
   },
   {
     "id": 1461,
@@ -19458,7 +18808,7 @@
     "irlParallel": "Shache",
     "alpha3": "PER",
     "x": 3755,
-    "y": 1589
+    "y": 1591
   },
   {
     "id": 1500,
@@ -19548,8 +18898,8 @@
     "nativeScript": "",
     "irlParallel": "Naryn",
     "alpha3": "PER",
-    "x": 3652,
-    "y": 1616
+    "x": 3651,
+    "y": 1617
   },
   {
     "id": 1507,
@@ -19626,8 +18976,8 @@
     "nativeScript": "",
     "irlParallel": "Denver",
     "alpha3": "PON",
-    "x": 1408,
-    "y": 3011
+    "x": 1406,
+    "y": 3009
   },
   {
     "id": 1513,
@@ -19652,7 +19002,7 @@
     "nativeScript": "",
     "irlParallel": "Las Vegas",
     "alpha3": "PON",
-    "x": 1145,
+    "x": 1143,
     "y": 2977
   },
   {
@@ -19665,7 +19015,7 @@
     "nativeScript": "",
     "irlParallel": "Sacramento",
     "alpha3": "PON",
-    "x": 1164,
+    "x": 1162,
     "y": 2793
   },
   {
@@ -19743,7 +19093,7 @@
     "nativeScript": "",
     "irlParallel": "Colorado Springs",
     "alpha3": "PON",
-    "x": 1399,
+    "x": 1386,
     "y": 3035
   },
   {
@@ -19782,8 +19132,8 @@
     "nativeScript": "",
     "irlParallel": "Albuquerque",
     "alpha3": "PON",
-    "x": 1292,
-    "y": 3161
+    "x": 1290,
+    "y": 3160
   },
   {
     "id": 1525,
@@ -19964,7 +19314,7 @@
     "nativeScript": "",
     "irlParallel": "Chico, CA",
     "alpha3": "PON",
-    "x": 1184,
+    "x": 1182,
     "y": 2767
   },
   {
@@ -20003,7 +19353,7 @@
     "nativeScript": "",
     "irlParallel": "Merced, CA",
     "alpha3": "PON",
-    "x": 1124,
+    "x": 1123,
     "y": 2864
   },
   {
@@ -20016,8 +19366,8 @@
     "nativeScript": "",
     "irlParallel": "Grand Junction",
     "alpha3": "PON",
-    "x": 1329,
-    "y": 2982
+    "x": 1330,
+    "y": 2980
   },
   {
     "id": 1543,
@@ -20094,8 +19444,8 @@
     "nativeScript": "",
     "irlParallel": "Lake Havasu City",
     "alpha3": "PON",
-    "x": 1108,
-    "y": 3067
+    "x": 1107,
+    "y": 3066
   },
   {
     "id": 1549,
@@ -20263,8 +19613,8 @@
     "nativeScript": "Арзалма",
     "irlParallel": "Astana",
     "alpha3": "RUD",
-    "x": 3319,
-    "y": 1669
+    "x": 3318,
+    "y": 1668
   },
   {
     "id": 1562,
@@ -20315,8 +19665,8 @@
     "nativeScript": "Молотовска",
     "irlParallel": "Perm",
     "alpha3": "RUD",
-    "x": 3060,
-    "y": 1892
+    "x": 3059,
+    "y": 1891
   },
   {
     "id": 1566,
@@ -20341,7 +19691,7 @@
     "nativeScript": "Куйбышев",
     "irlParallel": "Samara",
     "alpha3": "RUD",
-    "x": 3241,
+    "x": 3243,
     "y": 2027
   },
   {
@@ -20354,8 +19704,8 @@
     "nativeScript": "Яр",
     "irlParallel": "Krasnoyarsk",
     "alpha3": "RUD",
-    "x": 3037,
-    "y": 1311
+    "x": 3036,
+    "y": 1312
   },
   {
     "id": 1569,
@@ -20367,8 +19717,8 @@
     "nativeScript": "Алебкин",
     "irlParallel": "Nizhnevartovsk",
     "alpha3": "RUD",
-    "x": 2984,
-    "y": 1561
+    "x": 2983,
+    "y": 1559
   },
   {
     "id": 1570,
@@ -20407,7 +19757,7 @@
     "irlParallel": "Voronezh",
     "alpha3": "RUD",
     "x": 3318,
-    "y": 2184
+    "y": 2182
   },
   {
     "id": 1573,
@@ -20419,7 +19769,7 @@
     "nativeScript": "Игыртск",
     "irlParallel": "Irkutsk",
     "alpha3": "RUD",
-    "x": 3037,
+    "x": 3039,
     "y": 1077
   },
   {
@@ -20433,7 +19783,7 @@
     "irlParallel": "Ufa",
     "alpha3": "RUD",
     "x": 3189,
-    "y": 1922
+    "y": 1920
   },
   {
     "id": 1575,
@@ -20484,7 +19834,7 @@
     "nativeScript": "Тунитск",
     "irlParallel": "Tomsk",
     "alpha3": "RUD",
-    "x": 3065,
+    "x": 3067,
     "y": 1461
   },
   {
@@ -20497,7 +19847,7 @@
     "nativeScript": "Славаград",
     "irlParallel": "Yaroslavl",
     "alpha3": "RUD",
-    "x": 3070,
+    "x": 3068,
     "y": 2101
   },
   {
@@ -20562,7 +19912,7 @@
     "nativeScript": "Яканис",
     "irlParallel": "Yakutsk",
     "alpha3": "RUD",
-    "x": 2432,
+    "x": 2430,
     "y": 1314
   },
   {
@@ -20576,7 +19926,7 @@
     "irlParallel": "Mogilev",
     "alpha3": "RUD",
     "x": 3112,
-    "y": 2298
+    "y": 2300
   },
   {
     "id": 1586,
@@ -20588,8 +19938,8 @@
     "nativeScript": "Алаш-Кала",
     "irlParallel": "Semey",
     "alpha3": "RUD",
-    "x": 3319,
-    "y": 1513
+    "x": 3321,
+    "y": 1514
   },
   {
     "id": 1587,
@@ -20653,8 +20003,8 @@
     "nativeScript": "Искиральск",
     "irlParallel": "Pavlodar",
     "alpha3": "RUD",
-    "x": 3263,
-    "y": 1583
+    "x": 3264,
+    "y": 1584
   },
   {
     "id": 1592,
@@ -20680,7 +20030,7 @@
     "irlParallel": "Ust'-Kamenogorsk",
     "alpha3": "RUD",
     "x": 3320,
-    "y": 1440
+    "y": 1438
   },
   {
     "id": 1594,
@@ -20718,8 +20068,8 @@
     "nativeScript": "Кызыл-Перовск",
     "irlParallel": "Kyzylorda",
     "alpha3": "RUD",
-    "x": 3583,
-    "y": 1786
+    "x": 3581,
+    "y": 1785
   },
   {
     "id": 1597,
@@ -20745,7 +20095,7 @@
     "irlParallel": "Ulyanovsk",
     "alpha3": "RUD",
     "x": 3194,
-    "y": 2029
+    "y": 2027
   },
   {
     "id": 1599,
@@ -20770,8 +20120,8 @@
     "nativeScript": "Говновка",
     "irlParallel": "Surgut",
     "alpha3": "RUD",
-    "x": 2963,
-    "y": 1625
+    "x": 2964,
+    "y": 1623
   },
   {
     "id": 1601,
@@ -20822,8 +20172,8 @@
     "nativeScript": "Курчаск",
     "irlParallel": "Kursk",
     "alpha3": "RUD",
-    "x": 3221,
-    "y": 2232
+    "x": 3220,
+    "y": 2231
   },
   {
     "id": 1605,
@@ -20900,8 +20250,8 @@
     "nativeScript": "Атоянск",
     "irlParallel": "Oral",
     "alpha3": "RUD",
-    "x": 3294,
-    "y": 1996
+    "x": 3296,
+    "y": 1995
   },
   {
     "id": 1611,
@@ -20965,8 +20315,8 @@
     "nativeScript": "Стыропол",
     "irlParallel": "Tolyatti",
     "alpha3": "RUD",
-    "x": 3224,
-    "y": 2019
+    "x": 3222,
+    "y": 2017
   },
   {
     "id": 1616,
@@ -21005,7 +20355,7 @@
     "irlParallel": "Sterlitamak",
     "alpha3": "RUD",
     "x": 3220,
-    "y": 1923
+    "y": 1925
   },
   {
     "id": 1619,
@@ -21043,7 +20393,7 @@
     "nativeScript": "Тухачевоск",
     "irlParallel": "Smolensk",
     "alpha3": "RUD",
-    "x": 3101,
+    "x": 3102,
     "y": 2235
   },
   {
@@ -21057,7 +20407,7 @@
     "irlParallel": "Petropavl",
     "alpha3": "RUD",
     "x": 3204,
-    "y": 1704
+    "y": 1702
   },
   {
     "id": 1623,
@@ -21069,8 +20419,8 @@
     "nativeScript": "Рудногорск",
     "irlParallel": "Rudnyy",
     "alpha3": "RUD",
-    "x": 3275,
-    "y": 1831
+    "x": 3276,
+    "y": 1830
   },
   {
     "id": 1624,
@@ -21147,8 +20497,8 @@
     "nativeScript": "Солорск",
     "irlParallel": "Orsk",
     "alpha3": "RUD",
-    "x": 3316,
-    "y": 1907
+    "x": 3318,
+    "y": 1906
   },
   {
     "id": 1630,
@@ -21174,7 +20524,7 @@
     "irlParallel": "Stary Oskol",
     "alpha3": "RUD",
     "x": 3251,
-    "y": 2200
+    "y": 2198
   },
   {
     "id": 1632,
@@ -21186,8 +20536,8 @@
     "nativeScript": "Уцинск",
     "irlParallel": "Bratsk",
     "alpha3": "RUD",
-    "x": 2943,
-    "y": 1186
+    "x": 2945,
+    "y": 1187
   },
   {
     "id": 1633,
@@ -21239,7 +20589,7 @@
     "irlParallel": "Neftekamsk",
     "alpha3": "RUD",
     "x": 3144,
-    "y": 1935
+    "y": 1937
   },
   {
     "id": 1637,
@@ -21264,8 +20614,8 @@
     "nativeScript": "Кургlin",
     "irlParallel": "Kurgan",
     "alpha3": "RUD",
-    "x": 3183,
-    "y": 1774
+    "x": 3184,
+    "y": 1772
   },
   {
     "id": 1639,
@@ -21329,8 +20679,8 @@
     "nativeScript": "Корыбущевский",
     "irlParallel": "Murom",
     "alpha3": "RUD",
-    "x": 3141,
-    "y": 2108
+    "x": 3142,
+    "y": 2106
   },
   {
     "id": 1644,
@@ -21342,7 +20692,7 @@
     "nativeScript": "Засратов",
     "irlParallel": "Ishim",
     "alpha3": "RUD",
-    "x": 3143,
+    "x": 3141,
     "y": 1692
   },
   {
@@ -21368,8 +20718,8 @@
     "nativeScript": "Сыкаран",
     "irlParallel": "Balakovo",
     "alpha3": "RUD",
-    "x": 3270,
-    "y": 2066
+    "x": 3272,
+    "y": 2064
   },
   {
     "id": 1647,
@@ -21381,8 +20731,8 @@
     "nativeScript": "Юлаев",
     "irlParallel": "Salavat",
     "alpha3": "RUD",
-    "x": 3235,
-    "y": 1929
+    "x": 3236,
+    "y": 1927
   },
   {
     "id": 1648,
@@ -21395,7 +20745,7 @@
     "irlParallel": "Votkinsk",
     "alpha3": "RUD",
     "x": 3107,
-    "y": 1928
+    "y": 1929
   },
   {
     "id": 1649,
@@ -21433,7 +20783,7 @@
     "nativeScript": "Оске",
     "irlParallel": "Pavlovo",
     "alpha3": "RUD",
-    "x": 3124,
+    "x": 3126,
     "y": 2085
   },
   {
@@ -21641,8 +20991,8 @@
     "nativeScript": "",
     "irlParallel": "Yakima",
     "alpha3": "SAL",
-    "x": 1370,
-    "y": 2649
+    "x": 1372,
+    "y": 2650
   },
   {
     "id": 1668,
@@ -21758,8 +21108,8 @@
     "nativeScript": "",
     "irlParallel": "Ontario, OR",
     "alpha3": "SAL",
-    "x": 1323,
-    "y": 2698
+    "x": 1324,
+    "y": 2697
   },
   {
     "id": 1677,
@@ -21810,8 +21160,8 @@
     "nativeScript": "",
     "irlParallel": "Omaha",
     "alpha3": "SNT",
-    "x": 1617,
-    "y": 3047
+    "x": 1619,
+    "y": 3045
   },
   {
     "id": 1681,
@@ -21823,8 +21173,8 @@
     "nativeScript": "",
     "irlParallel": "Kansas City (North of River)",
     "alpha3": "SNT",
-    "x": 1625,
-    "y": 3126
+    "x": 1628,
+    "y": 3125
   },
   {
     "id": 1682,
@@ -21849,8 +21199,8 @@
     "nativeScript": "",
     "irlParallel": "Lincoln",
     "alpha3": "SNT",
-    "x": 1601,
-    "y": 3054
+    "x": 1619,
+    "y": 3043
   },
   {
     "id": 1684,
@@ -21901,8 +21251,8 @@
     "nativeScript": "",
     "irlParallel": "Bismarck",
     "alpha3": "SNT",
-    "x": 1606,
-    "y": 2844
+    "x": 1604,
+    "y": 2842
   },
   {
     "id": 1688,
@@ -21927,8 +21277,8 @@
     "nativeScript": "",
     "irlParallel": "Davenport",
     "alpha3": "SNT",
-    "x": 1741,
-    "y": 3072
+    "x": 1740,
+    "y": 3070
   },
   {
     "id": 1690,
@@ -21940,8 +21290,8 @@
     "nativeScript": "",
     "irlParallel": "Sioux City",
     "alpha3": "SNT",
-    "x": 1625,
-    "y": 2987
+    "x": 1624,
+    "y": 2988
   },
   {
     "id": 1691,
@@ -21979,8 +21329,8 @@
     "nativeScript": "",
     "irlParallel": "St. Joseph",
     "alpha3": "SNT",
-    "x": 1625,
-    "y": 3097
+    "x": 1628,
+    "y": 3095
   },
   {
     "id": 1694,
@@ -22057,8 +21407,8 @@
     "nativeScript": "",
     "irlParallel": "Grand Island",
     "alpha3": "SNT",
-    "x": 1581,
-    "y": 3037
+    "x": 1577,
+    "y": 3029
   },
   {
     "id": 1700,
@@ -22291,7 +21641,7 @@
     "nativeScript": "",
     "irlParallel": "Al Hudaydah",
     "alpha3": "SEH",
-    "x": 3740,
+    "x": 3741,
     "y": 4060
   },
   {
@@ -22317,8 +21667,8 @@
     "nativeScript": "",
     "irlParallel": "Bannu",
     "alpha3": "SEH",
-    "x": 3946,
-    "y": 4336
+    "x": 3947,
+    "y": 4334
   },
   {
     "id": 1720,
@@ -22343,8 +21693,8 @@
     "nativeScript": "",
     "irlParallel": "Larkana",
     "alpha3": "SEH",
-    "x": 3933,
-    "y": 4325
+    "x": 3931,
+    "y": 4327
   },
   {
     "id": 1722,
@@ -22447,8 +21797,8 @@
     "nativeScript": "",
     "irlParallel": "Dhamar",
     "alpha3": "SEH",
-    "x": 3685,
-    "y": 4271
+    "x": 3687,
+    "y": 4270
   },
   {
     "id": 1730,
@@ -22474,7 +21824,7 @@
     "irlParallel": "Dadu",
     "alpha3": "SEH",
     "x": 3916,
-    "y": 4320
+    "y": 4319
   },
   {
     "id": 1732,
@@ -22603,8 +21953,8 @@
     "nativeScript": "",
     "irlParallel": "Kandhkot",
     "alpha3": "SEH",
-    "x": 3955,
-    "y": 4343
+    "x": 3956,
+    "y": 4341
   },
   {
     "id": 1742,
@@ -22811,8 +22161,8 @@
     "nativeScript": "",
     "irlParallel": "Chongqing",
     "alpha3": "SGD",
-    "x": 3803,
-    "y": 821
+    "x": 3805,
+    "y": 816
   },
   {
     "id": 1758,
@@ -22889,7 +22239,7 @@
     "nativeScript": "",
     "irlParallel": "Fuling",
     "alpha3": "SGD",
-    "x": 3786,
+    "x": 3787,
     "y": 801
   },
   {
@@ -23071,8 +22421,8 @@
     "nativeScript": "",
     "irlParallel": "Zhaoqing",
     "alpha3": "SGD",
-    "x": 3916,
-    "y": 561
+    "x": 3918,
+    "y": 560
   },
   {
     "id": 1778,
@@ -23175,8 +22525,8 @@
     "nativeScript": "",
     "irlParallel": "Guiping",
     "alpha3": "SGD",
-    "x": 3961,
-    "y": 713
+    "x": 3960,
+    "y": 712
   },
   {
     "id": 1786,
@@ -23188,7 +22538,7 @@
     "nativeScript": "",
     "irlParallel": "Wuzhou",
     "alpha3": "SGD",
-    "x": 3908,
+    "x": 3906,
     "y": 620
   },
   {
@@ -23357,7 +22707,7 @@
     "nativeScript": "",
     "irlParallel": "Istanbul (Asian)",
     "alpha3": "SEL",
-    "x": 3372,
+    "x": 3373,
     "y": 3208
   },
   {
@@ -23539,7 +22889,7 @@
     "nativeScript": "",
     "irlParallel": "Malatya",
     "alpha3": "SEL",
-    "x": 3709,
+    "x": 3708,
     "y": 3202
   },
   {
@@ -23670,7 +23020,7 @@
     "irlParallel": "Aydın",
     "alpha3": "SEL",
     "x": 3418,
-    "y": 3285
+    "y": 3283
   },
   {
     "id": 1824,
@@ -23695,8 +23045,8 @@
     "nativeScript": "",
     "irlParallel": "Çorum",
     "alpha3": "SEL",
-    "x": 3620,
-    "y": 3131
+    "x": 3618,
+    "y": 3130
   },
   {
     "id": 1826,
@@ -23981,8 +23331,8 @@
     "nativeScript": "津映",
     "irlParallel": "Dhaka, BD",
     "alpha3": "NCH",
-    "x": 4117,
-    "y": 5106
+    "x": 4116,
+    "y": 5107
   },
   {
     "id": 1848,
@@ -23994,8 +23344,8 @@
     "nativeScript": "潮嵐",
     "irlParallel": "Chittagong",
     "alpha3": "NCH",
-    "x": 4087,
-    "y": 5126
+    "x": 4106,
+    "y": 5121
   },
   {
     "id": 1849,
@@ -24580,7 +23930,7 @@
     "irlParallel": "Umeå",
     "alpha3": "SKJ",
     "x": 2795,
-    "y": 2260
+    "y": 2258
   },
   {
     "id": 1894,
@@ -24853,7 +24203,7 @@
     "irlParallel": "Râmnicu Vâlcea",
     "alpha3": "SLY",
     "x": 3318,
-    "y": 2528
+    "y": 2529
   },
   {
     "id": 1915,
@@ -24969,7 +24319,7 @@
     "nativeScript": "",
     "irlParallel": "Mossel Bay",
     "alpha3": "ARV",
-    "x": 2565,
+    "x": 2567,
     "y": 5267
   },
   {
@@ -25034,8 +24384,8 @@
     "nativeScript": "",
     "irlParallel": "Juba",
     "alpha3": "SHI",
-    "x": 3305,
-    "y": 4205
+    "x": 3304,
+    "y": 4203
   },
   {
     "id": 1929,
@@ -25204,7 +24554,7 @@
     "irlParallel": "Zaporizhzhia",
     "alpha3": "SYL",
     "x": 3338,
-    "y": 2342
+    "y": 2344
   },
   {
     "id": 1942,
@@ -25269,7 +24619,7 @@
     "irlParallel": "Luhansk",
     "alpha3": "SYL",
     "x": 3339,
-    "y": 2230
+    "y": 2232
   },
   {
     "id": 1947,
@@ -25281,8 +24631,8 @@
     "nativeScript": "",
     "irlParallel": "Cherkasy",
     "alpha3": "SYL",
-    "x": 3262,
-    "y": 2338
+    "x": 3261,
+    "y": 2336
   },
   {
     "id": 1948,
@@ -25606,8 +24956,8 @@
     "nativeScript": "دشتوار",
     "irlParallel": "Basra",
     "alpha3": "VAR",
-    "x": 4020,
-    "y": 3543
+    "x": 4024,
+    "y": 3539
   },
   {
     "id": 1973,
@@ -25840,8 +25190,8 @@
     "nativeScript": "",
     "irlParallel": "N'Djamena",
     "alpha3": "VIC",
-    "x": 2865,
-    "y": 3853
+    "x": 2863,
+    "y": 3874
   },
   {
     "id": 1991,
@@ -25866,8 +25216,8 @@
     "nativeScript": "",
     "irlParallel": "Maroua",
     "alpha3": "VIC",
-    "x": 2794,
-    "y": 3929
+    "x": 2796,
+    "y": 3928
   },
   {
     "id": 1993,
@@ -25944,7 +25294,7 @@
     "nativeScript": "",
     "irlParallel": "Milan",
     "alpha3": "VIC",
-    "x": 2980,
+    "x": 2982,
     "y": 2923
   },
   {
@@ -26048,7 +25398,7 @@
     "nativeScript": "",
     "irlParallel": "Belgrade",
     "alpha3": "VIC",
-    "x": 3192,
+    "x": 3194,
     "y": 3056
   },
   {
@@ -26724,8 +26074,8 @@
     "nativeScript": "",
     "irlParallel": "Kolkata",
     "alpha3": "ARV",
-    "x": 4047,
-    "y": 5055
+    "x": 4046,
+    "y": 5053
   },
   {
     "id": 2059,
@@ -26776,8 +26126,8 @@
     "nativeScript": "",
     "irlParallel": "Kharagpur",
     "alpha3": "ARV",
-    "x": 4032,
-    "y": 5027
+    "x": 4036,
+    "y": 5030
   },
   {
     "id": 2063,
@@ -26789,73 +26139,8 @@
     "nativeScript": "",
     "irlParallel": "Faridpur",
     "alpha3": "ARV",
-    "x": 4090,
+    "x": 4088,
     "y": 5086
-  },
-  {
-    "id": 2064,
-    "name": "Zixza",
-    "nation": "Woxza",
-    "population": 27000,
-    "gdp": 2179150000,
-    "gdpPerCapita": 80709,
-    "nativeScript": "",
-    "irlParallel": "Alice Springs",
-    "alpha3": "WXZ",
-    "x": 3492,
-    "y": 5310
-  },
-  {
-    "id": 2065,
-    "name": "Fōfik",
-    "nation": "Woxza",
-    "population": 3000,
-    "gdp": 185946000,
-    "gdpPerCapita": 61982,
-    "nativeScript": "",
-    "irlParallel": "Ceduna",
-    "alpha3": "WXZ",
-    "x": 3309,
-    "y": 5244
-  },
-  {
-    "id": 2066,
-    "name": "Jatōkip",
-    "nation": "Woxza",
-    "population": 2000,
-    "gdp": 168717000,
-    "gdpPerCapita": 84359,
-    "nativeScript": "",
-    "irlParallel": "Yulara",
-    "alpha3": "WXZ",
-    "x": 3490,
-    "y": 5251
-  },
-  {
-    "id": 2067,
-    "name": "Zōtō",
-    "nation": "Woxza",
-    "population": 1000,
-    "gdp": 61929000,
-    "gdpPerCapita": 61929,
-    "nativeScript": "",
-    "irlParallel": "Marla",
-    "alpha3": "WXZ",
-    "x": 3412,
-    "y": 5295
-  },
-  {
-    "id": 2068,
-    "name": "Nōkōki",
-    "nation": "Woxza",
-    "population": 1000,
-    "gdp": 45632000,
-    "gdpPerCapita": 45632,
-    "nativeScript": "",
-    "irlParallel": "Warburton",
-    "alpha3": "WXZ",
-    "x": 3537,
-    "y": 5121
   },
   {
     "id": 2069,
@@ -26972,7 +26257,7 @@
     "irlParallel": "Zanjan",
     "alpha3": "ZPH",
     "x": 4003,
-    "y": 2160
+    "y": 2159
   },
   {
     "id": 2078,
@@ -27140,7 +26425,7 @@
     "nativeScript": "",
     "irlParallel": "Malayer",
     "alpha3": "ZPH",
-    "x": 4045,
+    "x": 4044,
     "y": 2134
   },
   {
@@ -27231,8 +26516,8 @@
     "nativeScript": "",
     "irlParallel": "Mandalay",
     "alpha3": "MKH",
-    "x": 4367,
-    "y": 1210
+    "x": 4366,
+    "y": 1208
   },
   {
     "id": 2098,
@@ -27414,7 +26699,7 @@
     "irlParallel": "Lashio",
     "alpha3": "MKH",
     "x": 4125,
-    "y": 1038
+    "y": 1036
   },
   {
     "id": 2112,
@@ -27636,252 +26921,5 @@
     "alpha3": "MSK",
     "x": 2423,
     "y": 3073
-  },
-  {
-    "id": 2129,
-    "name": "Calgary",
-    "nation": "Huanyu",
-    "population": 1545000,
-    "gdp": 134823099000,
-    "gdpPerCapita": 87264,
-    "nativeScript": "",
-    "irlParallel": "Calgary",
-    "alpha3": "HUA",
-    "x": 1541,
-    "y": 2569
-  },
-  {
-    "id": 2130,
-    "name": "Red Deer",
-    "nation": "Huanyu",
-    "population": 110000,
-    "gdp": 9599056000,
-    "gdpPerCapita": 87264,
-    "nativeScript": "",
-    "irlParallel": "Red Deer",
-    "alpha3": "HUA",
-    "x": 1563,
-    "y": 2545
-  },
-  {
-    "id": 2131,
-    "name": "Prince George",
-    "nation": "Huanyu",
-    "population": 66000,
-    "gdp": 4691151000,
-    "gdpPerCapita": 71078,
-    "nativeScript": "",
-    "irlParallel": "Prince George",
-    "alpha3": "HUA",
-    "x": 1511,
-    "y": 2419
-  },
-  {
-    "id": 2132,
-    "name": "Terrace",
-    "nation": "Huanyu",
-    "population": 20000,
-    "gdp": 1421561000,
-    "gdpPerCapita": 71078,
-    "nativeScript": "",
-    "irlParallel": "Terrace",
-    "alpha3": "HUA",
-    "x": 1477,
-    "y": 2337
-  },
-  {
-    "id": 2133,
-    "name": "Camrose",
-    "nation": "Huanyu",
-    "population": 16000,
-    "gdp": 1396226000,
-    "gdpPerCapita": 87264,
-    "nativeScript": "",
-    "irlParallel": "Camrose",
-    "alpha3": "HUA",
-    "x": 1583,
-    "y": 2535
-  },
-  {
-    "id": 2134,
-    "name": "Williams Lake",
-    "nation": "Huanyu",
-    "population": 15000,
-    "gdp": 1066171000,
-    "gdpPerCapita": 71078,
-    "nativeScript": "",
-    "irlParallel": "Williams Lake",
-    "alpha3": "HUA",
-    "x": 1475,
-    "y": 2469
-  },
-  {
-    "id": 2135,
-    "name": "Brooks",
-    "nation": "Huanyu",
-    "population": 15000,
-    "gdp": 1308962000,
-    "gdpPerCapita": 87264,
-    "nativeScript": "",
-    "irlParallel": "Brooks",
-    "alpha3": "HUA",
-    "x": 1551,
-    "y": 2609
-  },
-  {
-    "id": 2136,
-    "name": "Quesnel",
-    "nation": "Huanyu",
-    "population": 14000,
-    "gdp": 995093000,
-    "gdpPerCapita": 71078,
-    "nativeScript": "",
-    "irlParallel": "Quesnel",
-    "alpha3": "HUA",
-    "x": 1494,
-    "y": 2446
-  },
-  {
-    "id": 2137,
-    "name": "Wetaskiwin",
-    "nation": "Huanyu",
-    "population": 12000,
-    "gdp": 1047170000,
-    "gdpPerCapita": 87264,
-    "nativeScript": "",
-    "irlParallel": "Wetaskiwin",
-    "alpha3": "HUA",
-    "x": 1577,
-    "y": 2531
-  },
-  {
-    "id": 2138,
-    "name": "Banff",
-    "nation": "Huanyu",
-    "population": 8000,
-    "gdp": 698113000,
-    "gdpPerCapita": 87264,
-    "nativeScript": "",
-    "irlParallel": "Banff",
-    "alpha3": "HUA",
-    "x": 1523,
-    "y": 2555
-  },
-  {
-    "id": 2139,
-    "name": "Fort Nelson",
-    "nation": "Huanyu",
-    "population": 7000,
-    "gdp": 497546000,
-    "gdpPerCapita": 71078,
-    "nativeScript": "",
-    "irlParallel": "Fort Nelson",
-    "alpha3": "HUA",
-    "x": 1617,
-    "y": 2297
-  },
-  {
-    "id": 2140,
-    "name": "Smithers",
-    "nation": "Huanyu",
-    "population": 7000,
-    "gdp": 497546000,
-    "gdpPerCapita": 71078,
-    "nativeScript": "",
-    "irlParallel": "Smithers",
-    "alpha3": "HUA",
-    "x": 1495,
-    "y": 2349
-  },
-  {
-    "id": 2141,
-    "name": "Vegreville",
-    "nation": "Huanyu",
-    "population": 6000,
-    "gdp": 523585000,
-    "gdpPerCapita": 87264,
-    "nativeScript": "",
-    "irlParallel": "Vegreville",
-    "alpha3": "HUA",
-    "x": 1599,
-    "y": 2533
-  },
-  {
-    "id": 2142,
-    "name": "Stettler",
-    "nation": "Huanyu",
-    "population": 6000,
-    "gdp": 523585000,
-    "gdpPerCapita": 87264,
-    "nativeScript": "",
-    "irlParallel": "Stettler",
-    "alpha3": "HUA",
-    "x": 1575,
-    "y": 2557
-  },
-  {
-    "id": 2143,
-    "name": "Jasper",
-    "nation": "Huanyu",
-    "population": 4000,
-    "gdp": 349057000,
-    "gdpPerCapita": 87264,
-    "nativeScript": "",
-    "irlParallel": "Jasper",
-    "alpha3": "HUA",
-    "x": 1531,
-    "y": 2489
-  },
-  {
-    "id": 2144,
-    "name": "Burns Lake",
-    "nation": "Huanyu",
-    "population": 3000,
-    "gdp": 213234000,
-    "gdpPerCapita": 71078,
-    "nativeScript": "",
-    "irlParallel": "Burns Lake",
-    "alpha3": "HUA",
-    "x": 1493,
-    "y": 2379
-  },
-  {
-    "id": 2145,
-    "name": "Lake Louise",
-    "nation": "Huanyu",
-    "population": 2000,
-    "gdp": 174528000,
-    "gdpPerCapita": 87264,
-    "nativeScript": "",
-    "irlParallel": "Lake Louise",
-    "alpha3": "HUA",
-    "x": 1521,
-    "y": 2543
-  },
-  {
-    "id": 2146,
-    "name": "Dease Lake",
-    "nation": "Huanyu",
-    "population": 1000,
-    "gdp": 71078000,
-    "gdpPerCapita": 71078,
-    "nativeScript": "",
-    "irlParallel": "Dease Lake",
-    "alpha3": "HUA",
-    "x": 1557,
-    "y": 2209
-  },
-  {
-    "id": 2147,
-    "name": "Edmonton",
-    "nation": "Huanyu",
-    "population": 1157000,
-    "gdp": 100964612000,
-    "gdpPerCapita": 87264,
-    "nativeScript": "",
-    "irlParallel": "Edmonton",
-    "alpha3": "HUA",
-    "x": 1585,
-    "y": 2517
   }
 ]

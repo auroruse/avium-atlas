@@ -508,56 +508,6 @@ id	name	nation	native_script	alpha3	population	gdp	stat_donor
 507	Shin-Chukyo	52	新中京	NCH	7364000	18429532000	Khartoum-Omdurman
 508	Tsuruse	52	鶴瀬	NCH	355000	763458000	Atbara-Damir
 509	Misono	52	御園	NCH	234000	492796000	Shendi
-510	Buzrâbekhaz	28	-	DEM	1983000	68475263000	Baku
-511	Hrabukh-dûm	28	-	DEM	992000	49488626000	Tbilisi
-512	Khudshelgethlar	28	-	DEM	1031000	32761715000	Yerevan
-513	Khebbâr	28	-	DEM	741000	29115579000	Krasnodar
-514	Demâr-dûm	28	-	DEM	1333000	27777757000	Tabriz
-515	Markarth	28	-	DEM	204000	22705257000	Atyrau
-516	Belegost	28	-	DEM	663000	21133965000	Sumqayit
-517	Astrakhân	28	-	DEM	520000	20216577000	Astrakhan
-518	Sundabâr	28	-	DEM	686000	14242597000	Urmia
-519	Gêmdubân	28	-	DEM	750000	10937777000	Makhachkala
-520	Maguzmgethlar	28	-	DEM	404000	9267571000	Ganja
-521	Novorodubân	28	-	DEM	245000	9108371000	Novorossiysk
-522	Karâz-id-Karâk	28	-	DEM	400000	7216459000	Ardabil
-523	Felbâr	28	-	DEM	189000	6935875000	Sochi
-524	Adbâr	28	-	DEM	179000	6551067000	Armavir, RU
-525	Stravrobûl	28	-	DEM	353000	6126553000	Stavropol
-526	Vladikavkaz	28	-	DEM	313000	5353804000	Vladikavkaz
-527	Hundkhebbâr	28	-	DEM	170000	5146572000	Batumi
-528	Simtherbûl	28	-	DEM	293000	4980328000	Simferopol
-529	Sevastobûl	28	-	DEM	221000	4883934000	Sevastopol
-530	Hrakhamâr	28	-	DEM	179000	4265214000	Nakhichevan
-531	Volgodonsk	28	-	DEM	129000	3999636000	Volgodonsk
-532	Khvoy	28	-	DEM	192000	3740375000	Khvoy
-533	Nogrod	28	-	DEM	211000	3569023000	Pyatigorsk
-534	Bintuhf	28	-	DEM	111000	3415784000	Bataysk
-535	Zirinkhebbâr	28	-	DEM	152000	2926744000	Mahabad
-536	Mikilgethlar	28	-	DEM	129000	2906411000	Mingechaur
-537	Rustavi	28	-	DEM	133000	2902254000	Rustavi
-538	Buzrâgethlar	28	-	DEM	210000	2873724000	Khasavyurt
-539	Zhikgethlar	28	-	DEM	81000	2849218000	Gelendzhik
-540	Zarinbad	28	-	DEM	148000	2763124000	Maragheh
-541	Lankharân	28	-	DEM	122000	2627749000	Lankaran
-542	Mirovuz	28	-	DEM	132000	2603310000	Kutaisi
-543	Nuldubân	28	-	DEM	125000	2462021000	Maykop
-544	Nilakhîn	28	-	DEM	85000	2233629000	Gyumri
-545	Azov	28	-	DEM	71000	2136597000	Azov
-546	Danakhdubân	28	-	DEM	124000	2042423000	Kislovodsk
-547	Baruk-Khizdîn	28	-	DEM	109000	2004119000	Marand
-548	Khudshel-dûm	28	-	DEM	139000	1988517000	Cherkessk
-549	Demâriddîn	28	-	DEM	120000	1973300000	Yessentuki
-550	Ehomgethlar	28	-	DEM	99000	1811518000	Ahar
-551	Vanadzor	28	-	DEM	79000	1808367000	Vanadzor
-552	Elst	28	-	DEM	96000	1767442000	Elista
-553	Mikil-id-Karâk	28	-	DEM	104000	1698001000	Nevinnomyssk
-554	Dankhul	28	-	DEM	113000	1499157000	Derbent
-555	Ziringethlar	28	-	DEM	91000	1475864000	Mineralnyye Vody
-556	Ehomdubân	28	-	DEM	91000	1458950000	Yevpatoria
-557	Nazran	28	-	DEM	145000	1220385000	Nazran
-558	Danakh-Khizdîn	28	-	DEM	113000	1129375000	Grozny
-559	Terki	28	-	DEM	74000	961188000	Kizlyar
 560	Astralis	29	-	DIA	948000	69949685000	Adelaide
 561	Port Verran	29	-	DIA	168000	11009713000	Geelong
 562	Daston	29	-	DIA	106000	6271963000	Bendigo
@@ -2060,11 +2010,6 @@ id	name	nation	native_script	alpha3	population	gdp	stat_donor
 2061	Bérampour	15	-	ARV	1078000	9337327000	Berhampore
 2062	Carapour	15	-	ARV	765000	6513562000	Kharagpur
 2063	Farride	15	-	ARV	328000	2902982000	Faridpur
-2064	Zixza	76	-	WXZ	27000	2179150000	Alice Springs
-2065	Fōfik	76	-	WXZ	3000	185946000	Ceduna
-2066	Jatōkip	76	-	WXZ	2000	168717000	Yulara
-2067	Zōtō	76	-	WXZ	1000	61929000	Marla
-2068	Nōkōki	76	-	WXZ	1000	45632000	Warburton
 2069	Greyholm	77	-	ZPH	9452000	304816072000	Tehran
 2070	Tromsø	77	-	ZPH	3644000	73482475000	Karaj
 2071	Petäjämäki	77	-	ZPH	854000	12012089000	Qom
@@ -2125,22 +2070,3 @@ id	name	nation	native_script	alpha3	population	gdp	stat_donor
 2126	Mondelina	47	-	MSK	167000	1454941000	Lqliaa
 2127	Mauricio	47	-	MSK	162000	1954049000	Khemisset
 2128	Citabela	47	-	MSK	158000	2544643000	Settat
-2129	Calgary	81	-	HUA	1545000	134823099000	Calgary
-2130	Red Deer	81	-	HUA	110000	9599056000	Red Deer
-2131	Prince George	81	-	HUA	66000	4691151000	Prince George
-2132	Terrace	81	-	HUA	20000	1421561000	Terrace
-2133	Camrose	81	-	HUA	16000	1396226000	Camrose
-2134	Williams Lake	81	-	HUA	15000	1066171000	Williams Lake
-2135	Brooks	81	-	HUA	15000	1308962000	Brooks
-2136	Quesnel	81	-	HUA	14000	995093000	Quesnel
-2137	Wetaskiwin	81	-	HUA	12000	1047170000	Wetaskiwin
-2138	Banff	81	-	HUA	8000	698113000	Banff
-2139	Fort Nelson	81	-	HUA	7000	497546000	Fort Nelson
-2140	Smithers	81	-	HUA	7000	497546000	Smithers
-2141	Vegreville	81	-	HUA	6000	523585000	Vegreville
-2142	Stettler	81	-	HUA	6000	523585000	Stettler
-2143	Jasper	81	-	HUA	4000	349057000	Jasper
-2144	Burns Lake	81	-	HUA	3000	213234000	Burns Lake
-2145	Lake Louise	81	-	HUA	2000	174528000	Lake Louise
-2146	Dease Lake	81	-	HUA	1000	71078000	Dease Lake
-2147	Edmonton	81	-	HUA	1157000	100964612000	Edmonton

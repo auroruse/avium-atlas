@@ -1,0 +1,27 @@
+{
+ "about": "Eivorie's hand-drawn rivers by name: for each, stretches given as two cities, its drawn river followed between them (eivrivers.py). From the user's Eivorie map (18 Dec 2026); only stretches where layers/rivers-drawn.PNG plainly is the river the map names.",
+ "rivers": {
+  "Wrīpanea": [
+   [
+    "Ēatun",
+    "Scipbeorg"
+   ],
+   [
+    "Isenhyrst",
+    "Nīewebricg"
+   ]
+  ],
+  "Nearumere": [
+   [
+    "Sweartstan",
+    "Wealdtun"
+   ]
+  ],
+  "Langdīk": [
+   [
+    "Arburh",
+    "Lacutun"
+   ]
+  ]
+ }
+}

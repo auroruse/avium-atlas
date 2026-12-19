@@ -44,9 +44,29 @@ def ramp(v, stops):
     xs = [s[0] for s in stops]
     return np.stack([np.interp(v, xs, [s[1][c] for s in stops]).astype(np.float32) for c in range(3)], -1)
 SEA = [(-9000, (26, 35, 62)), (-6200, (38, 50, 82)), (-5000, (49, 63, 96)), (-3800, (62, 78, 111)), (-2600, (74, 93, 128)), (-1200, (88, 109, 145)), (-200, (101, 123, 159)), (0, (110, 133, 168))]
+# No drawn coastline, and a smooth one (user, 18 Dec 2026: "Boundary between rivers and lakes looks kind of ugly on political
+# mode. And between river and sea. Maybe it's time we got rid of those ugly ass big outlines", "Same for terrain.", then "Smooth
+# edges on both, keep each mode's water"). The land's edge is the drawn ground's (6000 px doubled, so it steps in twos) smoothed
+# as the Satellite map smooths it; on it the land's colour and the colour of the water beside it are blended, so a lake or the
+# sea meets the land with no line and a river runs straight into it. coastsoft.py gives the nation fills the same edge.
+import coastedge
+EDGE_A, EDGE_ZONE = coastedge.alpha(), None
+def ring_fill(rgb, have, todo, iters):
+    for _ in range(iters):
+        if not todo.any(): break
+        hv = have.astype(np.float32); den = ndi.uniform_filter(hv, 3); got = todo & (den > 0)
+        for c in range(3):
+            num = ndi.uniform_filter(np.where(have, rgb[..., c], 0).astype(np.float32), 3); rgb[..., c][got] = num[got] / den[got]
+        have |= got; todo &= ~got
+def smooth_coast(rgb):
+    a, zone, ground12 = EDGE_A
+    strip = land & ~ground12                                                      # the white coastline's ground: water now
+    W = rgb.copy(); ring_fill(W, ~land, land & (zone | strip), 16)                 # the water's colour, carried in under the edge
+    Lc = rgb.copy(); ring_fill(Lc, ground12 & zone, zone & ~ground12, 6)          # the land's, carried out over it
+    rgb[strip] = W[strip]; rgb[zone] = W[zone] * (1 - a[zone, None]) + Lc[zone] * a[zone, None]
 def finish(rgb, path, ink=True):
     if not want(os.path.basename(path)[:-4]): return
-    if ink: rgb[coast] = COAST
+    if ink: smooth_coast(rgb)
     write_png(path, np.clip(rgb, 0, 255).astype(np.uint8), zlevel=1)   # an intermediate for the tiler: speed over size
     print("wrote", os.path.basename(path), round(time.time() - t0), "s", flush=True)
 

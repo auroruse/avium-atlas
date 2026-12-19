@@ -1,7 +1,10 @@
 """Between the satellite layer (colour.py) and the Hybrid map's land: stray water painted out, and the grade."""
 import numpy as np
 from scipy import ndimage as ndi
-GAMMA, GAIN, SAT = 0.80, 1.04, 1.08      # the imagery is dark for ground that has to carry a hillshade and names: lifted, a little richer
+# Was 0.80, 1.04, 1.08 (the imagery lifted, for ground that carries a hillshade and names). The user, 18 Dec 2026, of the
+# plain photograph in a preview beside Apple's satellite map: "I liked the darker shade on your preview": the photograph's own
+# levels, no lift.
+GAMMA, GAIN, SAT = 1.0, 1.0, 1.0
 
 def grade(c):
     """c: float array (..., 3) 0-255 -> the same, graded"""

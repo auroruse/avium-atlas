@@ -9,7 +9,7 @@
 // Generated, never committed: the deploy workflow runs `npm run build`, which
 // runs this first, so the only city image in git is the one you maintain.
 import sharp from 'sharp'
-import { existsSync, mkdirSync, readdirSync, rmSync, statSync, writeFileSync } from 'fs'
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'fs'
 import { basename, extname, join, resolve } from 'path'
 
 const root = resolve(import.meta.dirname, '..')
@@ -116,3 +116,92 @@ for (const f of sources) {
   focus[name] = { y: +(top / h).toFixed(3), x: +((sw ? sx / sw : w / 2) / w).toFixed(3) }
 }
 writeFileSync(join(root, 'src', 'assets', 'city-focus.json'), JSON.stringify(focus))
+
+// Mountain ranges (src/assets/ranges/<name>.jpg, 19 Dec 2026): the Geography
+// panel's banner at its 16:9 frame and the list row's strip, which the row shows
+// as its ground at 5:1. Each is cut where sharp's attention strategy finds the
+// most to look at (contrast, saturation, edges), so a ridge or a summit stays in
+// the crop and a band of empty sky does not (the user: "automatically compute
+// best banner crop"). Generated like the city crops, never committed.
+const rangeSrc = join(root, 'src', 'assets', 'ranges')
+const RANGE_SETS = [
+  { dir: join(root, 'src', 'assets', 'range-thumbs'), w: W, h: H, q: QUALITY },
+  { dir: join(root, 'src', 'assets', 'range-strips'), w: 800, h: 160, q: 74 },
+]
+// The strip is cut to hold the ridge, not wherever attention lands: in the
+// Parvateshwaras the busiest part of the picture is a hill town under the snow
+// line, and the strip showed the town with no mountain in it (the user, 19 Dec
+// 2026: "the Parvateshwaras crop doesnt even have the mountain"). The ridge is
+// the row with the strongest step from calm above to busy below, both sides
+// measured over a band (STEP_ABOVE, STEP_BELOW of the height), so a lone bright
+// ring in the sky (Hyūga's eclipse) or scattered cloud (Caucasus) is not taken
+// for it. The strip is placed with that row RIDGE_AT of the way down it. A
+// picture with no clear step (RIDGE_MIN against the picture's mean, an aerial
+// looking down) keeps the attention crop.
+const RIDGE_AT = 0.22
+const STEP_ABOVE = 0.12
+const STEP_BELOW = 0.2
+const RIDGE_MIN = 0.45
+async function ridgeTop(file) {
+  const { data, info } = await sharp(file).greyscale().resize(200, null).raw().toBuffer({ resolveWithObject: true })
+  const w = info.width, h = info.height
+  const e = new Array(h).fill(0)
+  for (let y = 1; y < h; y++) {
+    let t = 0
+    for (let x = 1; x < w; x++) t += Math.abs(data[y * w + x] - data[y * w + x - 1]) + Math.abs(data[y * w + x] - data[(y - 1) * w + x])
+    e[y] = t / w
+  }
+  e[0] = e[1]
+  const cum = [0]
+  for (let y = 0; y < h; y++) cum.push(cum[y] + e[y])
+  const avg = (a, b) => (cum[b] - cum[a]) / Math.max(1, b - a)
+  const mean = avg(0, h)
+  const up = Math.max(2, Math.round(h * STEP_ABOVE)), down = Math.max(2, Math.round(h * STEP_BELOW))
+  let best = -Infinity, at = -1
+  for (let y = Math.max(up, Math.round(h * 0.06)); y < Math.min(h - down, Math.round(h * 0.75)); y++) {
+    const step = avg(y, y + down) - avg(y - up, y)
+    if (step > best) { best = step; at = y }
+  }
+  return at >= 0 && best > mean * RIDGE_MIN ? at / h : null
+}
+// Pictures the ridge crop misses are placed by hand in src/assets/ranges/crops.json:
+// the strip's centre as a fraction of the picture's height
+const cropsPath = join(rangeSrc, 'crops.json')
+const crops = existsSync(cropsPath) ? JSON.parse(readFileSync(cropsPath, 'utf8')) : {}
+async function stripCrop(from, w, h) {
+  const meta = await sharp(from).metadata()
+  const hand = crops[basename(from, extname(from))]
+  if (typeof hand === 'number') {
+    const ch = Math.round((meta.width * h) / w)
+    const y0 = Math.max(0, Math.min(meta.height - ch, Math.round(hand * meta.height - ch / 2)))
+    return sharp(from).extract({ left: 0, top: y0, width: meta.width, height: ch }).resize(w, h)
+  }
+  const top = await ridgeTop(from)
+  if (top == null || meta.width / meta.height > w / h) {
+    return sharp(from).resize(w, h, { fit: 'cover', position: sharp.strategy.attention })
+  }
+  const ch = Math.round((meta.width * h) / w)
+  const y0 = Math.max(0, Math.min(meta.height - ch, Math.round(top * meta.height - RIDGE_AT * ch)))
+  return sharp(from).extract({ left: 0, top: y0, width: meta.width, height: ch }).resize(w, h)
+}
+const ridgeLog = []
+
+const rangeFiles = existsSync(rangeSrc) ? readdirSync(rangeSrc).filter(f => /\.(png|jpe?g|webp)$/i.test(f)) : []
+const rangeWanted = new Set(rangeFiles.map(f => basename(f, extname(f)) + '.jpg'))
+let rangeBuilt = 0
+for (const { dir, w, h, q } of RANGE_SETS) {
+  mkdirSync(dir, { recursive: true })
+  for (const f of readdirSync(dir)) if (!rangeWanted.has(f)) rmSync(join(dir, f), { recursive: true })
+  for (const f of rangeFiles) {
+    const from = join(rangeSrc, f)
+    const to = join(dir, basename(f, extname(f)) + '.jpg')
+    const handNewer = dir.endsWith('range-strips') && existsSync(cropsPath) && existsSync(to) && statSync(cropsPath).mtimeMs > statSync(to).mtimeMs
+    if (existsSync(to) && statSync(to).mtimeMs >= statSync(from).mtimeMs && !handNewer) continue
+    const strip = dir.endsWith('range-strips')
+    const img = strip ? await stripCrop(from, w, h) : sharp(from).resize(w, h, { fit: 'cover', position: sharp.strategy.attention })
+    await img.jpeg({ quality: q, mozjpeg: true }).toFile(to)
+    if (strip) ridgeLog.push(`${basename(f, extname(f))}: ${typeof crops[basename(f, extname(f))] === 'number' ? 'by hand' : (await ridgeTop(from)) == null ? 'attention' : 'ridge'}`)
+    rangeBuilt++
+  }
+}
+console.log(`${rangeFiles.length} range pictures (${rangeBuilt} crops rebuilt)${ridgeLog.length ? ': ' + ridgeLog.join(', ') : ''}`)

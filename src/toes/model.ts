@@ -30,6 +30,10 @@ export interface Col {
   address?: boolean
   // shown and searched for editors only (the public sheet leaves it out)
   editorOnly?: boolean
+  // read from the row this one links to through the named link column, under
+  // the same key, and never stored here: a city's Continent is its nation's
+  // (user, 18 Dec 2026: "keep it aligned with nations")
+  from?: string
 }
 
 export interface Option { value: string; color: string; icon: string }
@@ -233,8 +237,16 @@ export function isNumeric(s: Sheet, c: Col) {
   return t === 'number' || t === 'money' || t === 'percent'
 }
 
+// A cell's stored text, or for a column read through a link, the linked row's
+export function cellOf(s: Sheet, c: Col, r: Row): string {
+  if (!c.from) return r[c.key] ?? ''
+  const link = s.def.columns.find(x => x.key === c.from)
+  return (link?.sheet && sheet(link.sheet).byId(r[c.from])?.[c.key]) || ''
+}
+
 // The value a column sorts and filters on
 export function sortValue(s: Sheet, c: Col, r: Row): number | string {
+  if (c.from) return cellOf(s, c, r)
   if (c.type === 'computed') return computed(s, c, r)
   if (c.type === 'link') return linkName(c, r[c.key])
   // a cell that shows the column's word for none sorts as that, when it is a number

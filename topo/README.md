@@ -37,7 +37,7 @@ Then, in order. Each step reads the last one's output from `topo/work/` (gitigno
 | 2 | `ne_raster.py`, `dem60.py` | Real countries as a grid; elevation at 60 arc-seconds with lakes levelled |
 | 3 | `units.py`, `junctions.py`, `dots.py --detect` | Regions, their border samples, the points where three countries meet, the overlay's city dots |
 | 4 | `run_fit.sh` | The georeference: one warp per region (`fit.py`), then carried through the cities (`donors.py`, `postfit.py`) and welded along shared borders (`seams.py`, `weld.py`) |
-| 5 | `build.sh` | Elevation through the warps, rivers calibrated on their cities, Avium terrain and sea floor, rivers traced in the valleys, their beds settled, the land's colour from space (`place.py`, `colour.py`), and the drawings in `layers/` |
+| 5 | `build.sh` | Elevation through the warps, the coast fit, squeezed relief laid true to scale, Avium terrain and sea floor, rivers traced in the valleys, their beds settled, the land's colour from space (`place.py`, `colour.py`), and the drawings in `layers/` |
 | 6 | `install_rivers.py`, `thumbs.py`, then `npm run tile` | The rivers layer goes in place; the map tiles what changed |
 
 `labels.txt` says which country each overlay blob is. It was read by eye and belongs to one
@@ -56,7 +56,9 @@ Then three corrections, none of them a fit:
 - **Avium cities.** Most Avium cities stand where their stat donor stands on the overlay. `donors.py`
   keeps the ones whose donor is in the country the overlay shows under them and near where the warp
   already puts them (some donors only lend statistics), and the warps follow those on average,
-  since they were placed by hand.
+  since they were placed by hand. They are loose evidence at best (the user, 18 Dec 2026: "Some cities
+  aren't at their donor's exact location and are moved around"; they scatter about 25 km): `coastfit.py`
+  does not use them.
 - **Shared borders.** Where two neighbours name slightly different real places for the same border
   pixel, both are bent to meet in the middle.
 
@@ -66,14 +68,49 @@ land pixel pushed through its warp, green where it lands in its own country.
 `labels.txt` and `cities.txt` were read by eye. To correct a region, add or fix a line in
 `cities.txt` (or a cape in `landmarks.txt`) and rerun from step 4.
 
-## Keeping the terrain's shape
+## The map follows the overlay exactly
 
-The overlay was fitted to a square and squeezes parts of the world two- and threefold. Followed exactly, real
-ridges come out as streaks. `relax.py` (run by `build.sh`) solves for one smooth shift of every pixel's real
-position that caps the local stretch at 1.5, gives crushed ground a footprint back, and moves ground that
-landed on real sea toward the nearest real shore, while the printed cities hold and real neighbours stay
-joined. Ground between cities can end up 50 to 150 km from where the overlay strictly puts it in the squeezed
-areas; that was chosen over streaks.
+The overlay was fitted to a square and squeezes parts of the world two- and threefold (Guandong, Nichirin's north, the
+peninsulas). From 15 Nov to 18 Dec 2026 `relax.py` capped the stretch at 1.5 so that real ridges would not come out as
+streaks. The price was measured on 18 Dec: to let squeezed ground keep its shape it had to move it, a median 19 km and
+up to 290 km (Harbin's ground stood 235 km from Harbin's dot), which is what put real coasts out in Avium's sea and ran
+rivers past their mouths. The user chose the exact match ("We need to make the warp match the Avium Map 1:1"). So:
+
+- **`relax.py` only repairs.** Folded and crushed ground gets a sound footprint back, ground on real sea goes to the
+  nearest real shore, and nothing else moves (a median 3 km, 90% under 18). `relax.py 30 1.5` is the old cap.
+- **`coastfit.py` puts the real coast on the painted coast.** The warps are fitted to borders and cities, not to the
+  coast, and the overlay's own pixel is about 16 km. One smooth shift of the map is solved, coarse to fine, that
+  brings every real shore onto the painted shore it belongs to and changes the georeference as little as it can.
+  Which painted shores are real ones is read from the evidence: a sea Pangaea closed (the Sea of Japan, the channels
+  of the Canadian Arctic and Indonesia), a sea Avium made (the Sahara, the Amazon) and a coast Pangaea tore open
+  (India's north) are not coasts on Earth and are left alone. The overlay's printed cities are held loosely; every city
+  that stood on a drawn river has its real river run through it (this replaces `nudge.py`). Result, 18 Dec 2026: 70% of
+  the overlay-traced coast within 1 px of the real coast and 76% within 3 px, from 28% and 41%; about a tenth of that
+  coast has no real coast behind it. It writes `work/mapshift.npy`, which `shift.py` applies to the rivers and the
+  elevation and `place.py`, `colour.py` and `hybrid.py` read through `common.MapShift`.
+- **`truescale.py` deals with the squeeze where it shows.** Relief broader than 8 px stays where the warp puts it
+  (ranges, basins, the great valleys, the coast, the rivers' courses). Finer relief on ground stretched past 1.7 comes
+  from the real relief round the same place laid on the map unstretched, in the same ragged cells `colour.py` lays the
+  imagery from, so forest and ridge still agree. A cell is laid at the finer of the warp's two scales
+  (`colour.cell_scale`), so it does not reach past what the warp shows on a narrow land. Beside a real river nothing comes from a cell, relief or imagery
+  (`place.py` writes the corridor, 6 to 16 px, into `place.npz`; `colour.iso_weight` applies it): a valley, and the gap
+  a river cuts through a ridge, have to stay under the river. Without the corridor the tracer lost the gaps (river
+  length reaching the sea fell from 96% to 87%) and `carve.py` cut gorges. It writes `work/ereal_ts.npy`, which
+  `terrain.py` builds on.
+- **What the exact match costs.** Ground the overlay squeezes hard is squeezed: a river's bends close up (the Hailar
+  runs ruler-straight where the stretch is 4.7), parallel rivers come within a few px of each other (the Salween, the
+  Mekong and the Yangtze on the plateau), and an estuary the painted coast fills in leaves its river short of the sea.
+  `riverlayer.py` has rules for that: a river that ends below 40 m is at its mouth and is led on to the sea within
+  180 px (`MOUTH_H`, `MOUTH_R`); a river whose own loose low end lies more than 150 m below the way to the water its
+  network reaches ends there, and is not read as running backwards over the divide (`OUT_CLIMB`); a river runs on into
+  the line that continues it whatever lies between the two traces (`runs_on`: Natural Earth draws the Tongtian, the
+  Jinsha, the Chang Jiang and the Yangtze as four lines); a trace does not end beside the first stretch of its own
+  line (the Lena rises along Baikal's shore); a trace read the other way round or in a wider corridor replaces the
+  first only if it is at least 0.6 as long (a stub that stops at the first river it meets climbs less than anything);
+  and the step onto a lake is not a climb.
+- **The repair step also closes the seas Pangaea closed.** `relax.py` draws ground that landed on real sea to the
+  nearest real shore, so the two shores of the Sea of Japan meet over it. Left as it lands, that ground is real relief
+  mirrored across the shore, and the mirror turns over along every line equidistant from two coasts: ruled lines.
 
 `quality.py` is the audit to run after any change: stretch, invented ground, lakes and river breaks, by nation.
 `look.py` and `overview.py` render check sheets.
@@ -261,8 +298,8 @@ areas; that was chosen over streaks.
   to the nearest sea, lake or river; stubs are dropped; one flood over the whole network decides which way
   everything runs. Drawn rivers with no real river beside them are traced the same way with the drawn line as
   the guide, so the cities on them keep a river. Eivorie's rivers are fictional: the hand-drawn ones are kept
-  there as drawn. `nudge.py` first shifts rivers and elevation together so each river passes the cities that
-  stood on it. `GENERATED = False` in `riverlayer.py` puts the hand-drawn layer back everywhere.
+  there as drawn. `coastfit.py` and `shift.py` first shift rivers and elevation together so each river passes the cities
+  that stood on it. `GENERATED = False` in `riverlayer.py` puts the hand-drawn layer back everywhere.
 - **River beds** (`carve.py`). What the tracing cannot remove is the grain of the elevation data. For each
   network the bed that differs least from the ground and never rises downstream is solved, and the ground
   beside it eased by the same amount; a lake's level moves to fit the rivers running into it.

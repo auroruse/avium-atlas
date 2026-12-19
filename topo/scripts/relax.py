@@ -1,17 +1,23 @@
-"""Relax the georeference so the terrain keeps a natural shape.
-The overlay squeezes some of the world two- and threefold; followed exactly, real ridges come out as streaks.
-This solves for one smooth shift of every map pixel's real position that
-  - caps the local stretch at CAP (area kept),
-  - moves ground that landed on real sea onto the nearest real shore,
-  - leaves the printed cities where they are and the Avium cities nearly so,
-  - keeps real neighbours joined along their shared borders.
+"""Repair the georeference: give folded and crushed ground a sound footprint back, and draw ground that landed on real
+sea onto the nearest real shore. Since 18 Dec 2026 that is all this does by default, and nothing else moves: the map
+follows the overlay exactly, the coast is coastfit.py's and squeezed relief is truescale.py's. With a cap as second
+argument it is the step of 15 Nov 2026, which also caps the local stretch at CAP (area kept), while the printed cities
+hold loosely and real neighbours stay joined along their shared borders. That cap kept
+ridges from coming out as streaks and moved real ground up to 290 km from where the overlay puts it.
 -> work/relax_d.npy (750x750x3, km, added to the unit-sphere position), work/relax_r.npy (region of each node)"""
 import sys, json, time; sys.path.insert(0, __import__("os").path.dirname(__file__))
 from common import *
 from scipy import ndimage as ndi
 from scipy.sparse import coo_matrix, identity
 from scipy.sparse.linalg import splu
-CAP, G, R_E = 1.5, 4, 6371.0
+CAP, G, R_E = (float(sys.argv[2]) if len(sys.argv) > 2 else 0.0), 4, 6371.0
+# CAP 0 (the default since 18 Dec 2026): repairs only. Folded and crushed ground is given a sound footprint, ground that
+# landed on real sea is drawn to the nearest real shore (so the two shores of a sea Pangaea closed meet over it, the Sea
+# of Japan between Japan and Russia: left as it lands, that ground is real relief mirrored across the shore, and the
+# mirror's creases are ruled lines), and nothing else moves: the map stays where the overlay puts it ("We need to make
+# the warp match the Avium Map 1:1"). Squeezed relief is dealt with where it shows, by truescale.py. CAP 1.5 is the cap of 15 Nov 2026: no footprint longer one way
+# than the other by more than that, at the price of ground 50 to 290 km from where the overlay puts it.
+REPAIR = CAP <= 0; STAY = 0.02 if REPAIR else 2e-4      # how hard every node holds its place
 AW = float(sys.argv[1]) if len(sys.argv) > 1 else 30.0     # how hard a printed city holds its ground; the stretch cap must be able to win
 t0 = time.time()
 own = np.load(os.path.join(WORK, "own.npy")); flon = np.load(os.path.join(WORK, "fwd_lon_raw.npy")); flat = np.load(os.path.join(WORK, "fwd_lat_raw.npy"))
@@ -61,8 +67,9 @@ for it in range(16):
     nrm = V / np.maximum(np.linalg.norm(V, axis=-1), 1e-9)[..., None]
     orient = (np.cross(Jx, Jy) * nrm).sum(-1) * SIGN
     live = valid & (s1 > 1e-3)
-    need = live & ((ratio > CAP) | (area < 0.35 * A_typ) | (orient <= 0))
-    A2 = np.maximum(area, 0.35 * A_typ); r2 = np.minimum(np.where(np.isfinite(ratio), ratio, CAP), CAP)
+    cap = 3.0 if REPAIR else CAP
+    need = live & ((~REPAIR & (ratio > cap)) | (area < 0.35 * A_typ) | (orient <= 0))
+    A2 = np.maximum(area, 0.35 * A_typ); r2 = np.minimum(np.where(np.isfinite(ratio), ratio, cap), cap)
     s1n = np.sqrt(A2 * r2); s2n = np.sqrt(A2 / r2)
     u1 = (Jx * v1[..., 0:1] + Jy * v1[..., 1:2]) / np.maximum(s1, 1e-3)[..., None]
     u1 = u1 - nrm * (u1 * nrm).sum(-1, keepdims=True); u1 /= np.maximum(np.linalg.norm(u1, axis=-1), 1e-9)[..., None]
@@ -82,7 +89,7 @@ for it in range(16):
         nb = vp & vq & (R[sl_p] != R[sl_q]) & realpair[U[sl_p].astype(np.int64) * 1000 + U[sl_q]] & (np.linalg.norm(V[sl_q] - V[sl_p], axis=-1) < 150)
         pi = np.nonzero(nb); p = tuple(x + (sl_p[k].start or 0) for k, x in enumerate(pi)); q = tuple(x + (sl_q[k].start or 0) for k, x in enumerate(pi))
         edges(p, q, np.zeros((len(pi[0]), 3)), np.ones(len(pi[0])))
-    diag = np.full(n, 2e-4); rhs = np.zeros((n, 3))
+    diag = np.full(n, STAY); rhs = np.zeros((n, 3))
     diag += aw[valid]                                               # cities stay put
     # ground on real sea: wanted shift = to the nearest real shore and 8 km past it
     lo_, la_ = lonlat(V); lo_ = np.nan_to_num(lo_); la_ = np.nan_to_num(la_); ci = np.clip(((90 - la_) * 30).astype(int), 0, 5399); cj = np.clip(((lo_ + 180) * 30).astype(int), 0, 10799)

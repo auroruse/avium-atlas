@@ -26,3 +26,27 @@ def write_png(path, arr, zlevel=6):
     h, w, c = arr.shape
     with rasterio.open(path, "w", driver="PNG", width=w, height=h, count=c, dtype=arr.dtype, ZLEVEL=zlevel) as ds:
         ds.write(np.moveaxis(arr, -1, 0))
+
+
+class MapShift:
+    """work/mapshift.npy (coastfit.py): the ground at a map position is the ground the warps and relax.py have at that
+    position plus the shift there. x and y shift in px of the 6000 grid, given at the centre of every 2x2 block.
+    Positions here are continuous: px k of the 6000 grid has its centre at k + 0.5, px g of the 12000 grid at (g + 0.5) / 2."""
+    def __init__(self, work=None):
+        f = os.path.join(work or WORK, "mapshift.npy"); self.U = np.load(f) if os.path.exists(f) else None
+    def pull(self, x6, y6):
+        """map positions -> where their ground stood before the fit"""
+        if self.U is None: return x6, y6
+        from scipy import ndimage as ndi
+        g = [np.asarray(y6, np.float32) / 2 - 0.5, np.asarray(x6, np.float32) / 2 - 0.5]
+        return (x6 + ndi.map_coordinates(self.U[..., 0], g, order=1, mode="nearest"), y6 + ndi.map_coordinates(self.U[..., 1], g, order=1, mode="nearest"))
+    def pull12(self, yy, xx):
+        """px indices of the 12000 grid -> the 12000 grid indices their ground is read at"""
+        sx, sy = self.pull((xx + 0.5) / 2, (yy + 0.5) / 2); return 2 * sy - 0.5, 2 * sx - 0.5
+    def push(self, x6, y6, rounds=40):
+        """the other way: where ground that stood at a position stands after the fit"""
+        x6 = np.asarray(x6, np.float64); y6 = np.asarray(y6, np.float64); px = x6.copy(); py = y6.copy()
+        if self.U is None: return px, py
+        for k in range(3 * rounds):                 # plain steps first, then half steps for the few points that hop about
+            sx, sy = self.pull(px, py); f = 1.0 if k < rounds else 0.5; px += f * (x6 - sx); py += f * (y6 - sy)
+        return px, py

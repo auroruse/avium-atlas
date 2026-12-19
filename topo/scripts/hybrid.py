@@ -114,11 +114,10 @@ class Places:
     """assemble.py and colour.through_warps, for any points"""
     def __init__(self):
         self.warps = pickle.load(open(os.path.join(WORK, "warps.pkl"), "rb")); self.own = np.load(os.path.join(WORK, "own.npy"))
-        self.objs = ndi.find_objects(self.own); self.RX = Relax(WORK); self.Fd = np.load(os.path.join(WORK, "nudge_field.npy"))
+        self.objs = ndi.find_objects(self.own); self.RX = Relax(WORK); self.MS = MapShift()
         self.dem = mm("dem60.npy"); self.SD = mm("seadist.npy"); self.w3 = {}; self.rx = {}
     def unnudged(self, Y, X):
-        gy = ((Y + 0.5) / 2 - 4) / 8; gx = ((X + 0.5) / 2 - 4) / 8
-        return (Y - 2 * ndi.map_coordinates(self.Fd[..., 1], [gy, gx], order=1, mode="nearest"), X - 2 * ndi.map_coordinates(self.Fd[..., 0], [gy, gx], order=1, mode="nearest"))
+        return self.MS.pull12(Y, X)             # the coast fit's shift (it took over nudge.py's): where each point's ground is read from
     def region(self, b):
         if b not in self.w3:
             sl = self.objs[b - 1]; r0, r1 = max(sl[0].start - D - 1, 0), min(sl[0].stop + D + 1, 3000); c0, c1 = max(sl[1].start - D - 1, 0), min(sl[1].stop + D + 1, 3000)
@@ -195,8 +194,9 @@ def bm500(row, col):
         wat[sel] = ndi.map_coordinates(ws, [pr - ra, pc - ca], order=1, mode="nearest")
     return out, wat
 
-def etopo30(row, col):
-    """ETOPO 2022 30s bedrock at places on the 60s grid; real lakes as dem60 has them, levelled"""
+def etopo30(row, col, fine=False):
+    """ETOPO 2022 30s bedrock at places on the 60s grid; real lakes as dem60 has them, levelled.
+    fine: only what the 30s grid has that the 60s one has not (the band finer than the 12000 build), which has no level of its own"""
     out = np.zeros(len(row), np.float32); dem = mm("dem60.npy")
     with rasterio.open(os.path.join(DATA, "etopo", "ETOPO_2022_v1_30s_N90W180_bed.tif")) as ds:
         for sel in chunks(row, col):
@@ -206,6 +206,7 @@ def etopo30(row, col):
             lake = ndi.binary_dilation(np.abs(e.reshape(rb - ra, 2, cb - ca, 2).mean(axis=(1, 3)) - d60) > 1.5, iterations=1).repeat(2, 0).repeat(2, 1)
             e[lake] = d60.repeat(2, 0).repeat(2, 1)[lake]
             out[sel] = ndi.map_coordinates(e, [(r + 0.5) * 2 - 0.5 - ra * 2, (c + 0.5) * 2 - 0.5 - ca * 2], order=3, mode="nearest")
+            if fine: out[sel] -= ndi.map_coordinates(d60, [r - ra, c - ca], order=1, mode="nearest")
     return out
 
 class Cells:
@@ -215,8 +216,8 @@ class Cells:
         from scipy.spatial import cKDTree
         self.C = C; f = os.path.join(FINE, "cells.npz")
         if not os.path.exists(f):
-            pl = np.load(os.path.join(WORK, "place.npz")); lat, lon, st = pl["lat"], pl["lon"], pl["stretch"]; ok = np.isfinite(lat)
-            w3 = g((_ss((st - C.ISO_FROM) / (C.ISO_FULL - C.ISO_FROM)) * ok).astype(np.float32), 2.0)
+            pl = np.load(os.path.join(WORK, "place.npz")); lat, lon = pl["lat"], pl["lon"]; ok = np.isfinite(lat)
+            w3 = C.iso_weight(pl, ok)
             _, (iy, ix) = ndi.distance_transform_edt(~ok, return_indices=True); la = np.radians(lat[iy, ix]); lo = np.radians(lon[iy, ix])
             V = np.stack([np.cos(la) * np.cos(lo), np.cos(la) * np.sin(lo), np.sin(la)], -1)
             rng = np.random.default_rng(5); gg = np.arange(C.CELL / 2, OUT, C.CELL); sx, sy = [a.ravel() for a in np.meshgrid(gg, gg)]
@@ -227,7 +228,7 @@ class Cells:
             la0 = np.arcsin(np.clip(V0[:, 2], -1, 1)); lo0 = np.arctan2(V0[:, 1], V0[:, 0])
             e = np.stack([-np.sin(lo0), np.cos(lo0), np.zeros_like(lo0)], -1); n = np.stack([-np.sin(la0) * np.cos(lo0), -np.sin(la0) * np.sin(lo0), np.cos(la0)], -1)
             J = np.stack([np.stack([(e * dx).sum(-1), (e * dy).sum(-1)], -1), np.stack([(n * dx).sum(-1), (n * dy).sum(-1)], -1)], -2)
-            U, sv, Vt = np.linalg.svd(J); Q = U @ Vt; gs = np.clip(np.sqrt(sv[:, 0] * sv[:, 1]), 1.2, 2.3)
+            U, sv, Vt = np.linalg.svd(J); Q = U @ Vt; gs = C.cell_scale(sv)
             ns = [C._noise((OUT // 4, OUT // 4), 9, rng), C._noise((OUT // 2, OUT // 2), 3, rng), C._noise((OUT // 4, OUT // 4), 9, rng), C._noise((OUT // 2, OUT // 2), 3, rng)]
             np.savez(f, w3=w3, sy=sy, sx=sx, Q=Q, gs=gs, la0=la0, lo0=lo0, **{"n%d" % (i + 1): a.astype(np.float16) for i, a in enumerate(ns)})
         self.d = dict(np.load(f)); self.tree = cKDTree(np.stack([self.d["sy"], self.d["sx"]], -1))
@@ -252,7 +253,7 @@ _S = {}
 def state():
     if not _S:
         import satgrade, colour as C
-        _S.update(P=Places(), cells=Cells(), grade=satgrade.grade, C=C)
+        _S.update(P=Places(), cells=Cells(), grade=satgrade.grade, C=C, L60=np.load(os.path.join(WORK, "dem60.npy")) > 0)
     return _S
 
 def land_window(r0, r1, c0, c1):
@@ -305,7 +306,7 @@ def land_window(r0, r1, c0, c1):
             oku = wu > 1e-4; Z[ub[oku]] = Zu[oku] / wu[oku]; del Zu, wu
     Xw = Xw.reshape(nr, nc, 3); wat = wat.reshape(nr, nc); Z = Z.reshape(nr, nc); ok = ok.reshape(nr, nc); mir = mir.reshape(nr, nc)
     # stretched ground: fine detail from cells laid true to scale, over the warp's broad colour
-    w, p1, p2, mix = S["cells"](Y, X); w = w.reshape(nr, nc) * np.clip(up(land & has), 0, 1) * ok; Xh = Xw
+    w, p1, p2, mix = S["cells"](Y, X); w = w.reshape(nr, nc) * np.clip(up(land & has), 0, 1) * ok; Xh = Xw; wrel = w
     if w.max() > 0.02:
         sel = np.nonzero(w.ravel() > 0.005)[0]; i1, w1 = bm500(p1[0][sel], p1[1][sel]); i2, w2 = bm500(p2[0][sel], p2[1][sel]); mx = mix[sel, None]
         iso = Xw.reshape(n, 3).copy(); iso[sel] = mx * i1 + (1 - mx) * i2; iso = iso.reshape(nr, nc, 3)
@@ -327,6 +328,17 @@ def land_window(r0, r1, c0, c1):
     Bh = up(np.where(land, H, level), 3); dco = up(ndi.distance_transform_edt(land).astype(np.float32))
     te = _ss((dco - 0.8) / 2.5) * ok * (1 - _ss(g(mir, 1.5 * F) / 0.06)) * (1 - _ss((np.abs(g(Bh, s) - g(Z, s)) - 60.0) / 140.0)); te = g(te * (dryw > 0.02), 1.0 * F)
     Zh = Bh + te * ((Z - g(Z, s)) - (Bh - g(Bh, s)))
+    # stretched ground has its relief from the cells (truescale.py), so its fine band is read in them too, where a cell
+    # stands on real land: what ETOPO has at 30s over 60s, which carries no level and so no step where two cells meet.
+    # (Before 18 Dec 2026 the stretch was capped and this ground read the warp's own place.)
+    if wrel.max() > 0.02:
+        sel = np.nonzero(wrel.ravel() > 0.005)[0]; L60 = S["L60"]
+        onl = lambda q: L60[np.clip(np.round(q[0][sel]).astype(np.int64), 0, 10799), np.round(q[1][sel]).astype(np.int64) % 21600]
+        a1 = mix[sel] * onl(p1); a2 = (1 - mix[sel]) * onl(p2); got = a1 + a2
+        fc = np.zeros(n, np.float32); tc = np.zeros(n, np.float32)
+        fc[sel] = (a1 * etopo30(p1[0][sel], p1[1][sel], True) + a2 * etopo30(p2[0][sel], p2[1][sel], True)) / np.maximum(got, 0.05); tc[sel] = _ss((got - 0.5) / 0.4)
+        tc = g(tc.reshape(nr, nc) * wrel * _ss((dco - 0.8) / 2.5) * (dryw > 0.02), 1.0 * F)
+        Zh = Bh + (1 - tc) * (Zh - Bh) + tc * fc.reshape(nr, nc)
     k = np.clip(1.0 + 1.25 * (shade_of(Zh, 7.0, 1750.0 / F) - FLAT), 0.5, 1.22)
     o = (slice((r0 - a0) * F, (r0 - a0 + r1 - r0) * F), slice((c0 - b0) * F, (c0 - b0 + c1 - c0) * F))
     lm = up(land)[o] > 0.5; nl = int(lm.sum())

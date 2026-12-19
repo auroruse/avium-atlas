@@ -38,7 +38,13 @@ from common import *
 from scipy import ndimage as ndi, sparse
 from scipy.sparse.csgraph import maximum_flow, breadth_first_order
 
-REACH = 3                 # px (6000 grid) between a border and the river it is moved onto, where it gets on and off
+# px (6000 grid) between a border and the river it is moved onto, where it gets on and off. 3 from 12 Dec 2026 (15 moved whole
+# patches between player nations and was reverted); 32 from 18 Dec 2026, when the user asked for whole patches: "For the border
+# refit later, I expect parts as large as these to be fixed, capiche? Nichirin southern border to match Kokuryu, etcetera."
+REACH = int(os.environ.get("FIT_REACH", 32))
+# Cities do not hold a border back: they are moved afterwards to their own nation's nearest land, on a river's shore (user,
+# 18 Dec 2026: "Don't worry about cities for now. They'll be refitted separately afterwards")
+CITIES_HOLD = os.environ.get("FIT_CITIES_HOLD") == "1"
 CAP = REACH + 2            # once on a river the border follows it round a bend, but nothing further than this changes hands
 SPECK = 40                 # px: pieces of the drawing this small (stray pixels, seams between fills) are left alone
 # A quarter of all border was drawn on the hand-drawn rivers (layers/rivers-drawn.PNG), which is proof of what it was meant to
@@ -104,6 +110,45 @@ drawn = read_png(os.path.join(LAYERS, "rivers-drawn.PNG"))[..., 3] > 0
 ev = bpix & (ndi.distance_transform_edt(~drawn) <= 2.5) & (d_r > 1.5) & (d_r <= EVREACH); del drawn
 d_e = ndi.distance_transform_edt(~ev).astype(np.float32)
 fe = node & (d_e < EVREACH) & (d_r <= REACH + 5); free |= fe; Z |= fe & (d_e + d_r <= EVREACH + 1); del fe
+# Pairs of neighbours whose border may only move a little (user, 18 Dec 2026, after the reach 32 fit: "You fucked up the
+# Arvernois-Alemannian border with the refit. Restore that part and have it be a lot less."): round their drawn border the
+# reach is PAIR_REACH's, not REACH. Nations by name; each one's colour is the one most of its cities stand on.
+PAIR_REACH = {("Arverne", "Alemannia"): 3}
+near_pair = np.zeros((N, N), bool); low = np.full((N, N), REACH, np.float32)
+if PAIR_REACH:
+    votes = {}
+    for r in csv.DictReader(open(os.path.join(MAP, "src", "data", "coordinates.tsv"), encoding="utf-8"), delimiter="\t"):
+        if r["KIND"] != "city" or not r["X"]: continue
+        y_, x_ = int(float(r["Y"])) - OFF[1], int(float(r["X"])) - OFF[0]
+        if 0 <= y_ < N and 0 <= x_ < N and orig[y_, x_] >= 0: v = votes.setdefault(r["NATION"], {}); v[int(orig[y_, x_])] = v.get(int(orig[y_, x_]), 0) + 1
+    colof = {n: max(v, key=v.get) for n, v in votes.items()}
+    for (na, nb), rr in PAIR_REACH.items():
+        if na not in colof or nb not in colof: continue
+        ca, cb = colof[na], colof[nb]; pb = np.zeros((N, N), bool)
+        for dy, dx in ((0, 1), (1, 0)):
+            e = np.zeros((N, N), bool); e[:N - dy, :N - dx] = ((orig[:N - dy, :N - dx] == ca) & (orig[dy:, dx:] == cb)) | ((orig[:N - dy, :N - dx] == cb) & (orig[dy:, dx:] == ca))
+            pb |= e | np.roll(e, (dy, dx), (0, 1))
+        if not pb.any(): continue
+        nr_ = ndi.distance_transform_edt(~pb) <= 2 * REACH + 8; near_pair |= nr_; low[nr_] = np.minimum(low[nr_], rr)
+        tick("border %s / %s held to %d px: %d px of drawn border" % (na, nb, rr, int(pb.sum())))
+    free &= ~near_pair | ((d_r <= low) & (d_b < low + 2)); Z &= ~near_pair | (d_b + d_r <= low + 1)
+# Real borders (user, 18 Dec 2026: "You completely disrespected the IRL borders here. Come on. Should've been a rule for this."
+# and "But if the drawn border is really close to a river then obviously fit it, yes?"). Where a real international border
+# (topo/scripts/irlborders.py, as the georeference places it) runs within IRL_NEAR px of a drawn border, that border may go
+# the full REACH only onto a river that is itself the real border (the Kokuryu: the Amur is the China-Russia border); onto
+# any other river only IRL_SMALL px, the old fit.
+IRL_NEAR, IRL_ON, IRL_SMALL = 40, 5, 3
+near_irl = np.zeros((N, N), bool); d_ri = d_r
+_irl = os.path.join(TOPO, "work", "irl_lines.npy")
+if os.path.exists(_irl):
+    irl_line = np.load(_irl, mmap_mode="r")[OFF[1]:OFF[1] + N, OFF[0]:OFF[0] + N]
+    guided = bpix & (ndi.distance_transform_edt(~irl_line) <= IRL_NEAR)
+    near_irl = ndi.distance_transform_edt(~guided) <= REACH + 5
+    riv_on = r6 & (ndi.distance_transform_edt(~irl_line) <= IRL_ON)
+    d_ri = ndi.distance_transform_edt(~riv_on).astype(np.float32) if riv_on.any() else np.full((N, N), 1e9, np.float32)
+    free &= ~near_irl | (((d_ri <= REACH) & (d_b < CAP)) | ((d_r <= IRL_SMALL) & (d_b < IRL_SMALL + 2)))
+    Z &= ~near_irl | (d_b + d_ri <= REACH + 1) | (d_b + d_r <= IRL_SMALL + 1)
+    tick("real borders: %d px of drawn border with one within %d px; %d px of river on one" % (int(guided.sum()), IRL_NEAR, int(riv_on.sum())))
 # a link's cost is uneven from px to px, so it is drawn with the small steps of a hand-drawn line and not with a ruler
 # (px-to-px grain for the small jogs, a broader swell for the drift: smoothed noise alone leaves neighbouring columns alike
 # and the cut still picks one and runs straight down it)
@@ -258,7 +303,7 @@ def check(base, bends=False):
     out = [(objs[v - 1], lab[objs[v - 1]] == v, why) for v, why in bad.items()]
     # A city keeps its country. One standing at the river (within 3 px) is moved onto its own bank by citybanks.py, if that
     # bank is within 8 px; round any other the border is left as drawn, for 12 px either way.
-    for name, y, x in cities:
+    for name, y, x in (cities if CITIES_HOLD else []):
         v = lab[y, x]
         if not v or v in bad: continue
         if d_r[y, x] <= 3 and y >= 8 and x >= 8:
@@ -295,6 +340,8 @@ BEND = 2 * REACH
 stage = cur.copy(); nA = len(rejected)
 oldH, oldV, oldD1, oldD2 = differs(stage, 0, 1), differs(stage, 1, 0), differs(stage, 1, 1), differs(stage, 0, 0, True)
 free = node & (d_b < BEND) & (d_r <= REACH + 5); no_ = np.zeros((N, N), bool)      # the middle of a wide bend is further from the river
+free &= ~near_pair | ((d_b < 2 * low) & (d_r <= low + 5))
+free &= ~near_irl | ((d_ri <= REACH + 5) & (d_b < BEND)) | ((d_r <= IRL_SMALL + 5) & (d_b < 2 * IRL_SMALL))
 capH = caps(depH, oldH, no_, no_, nz, nz, WA); capV = caps(depV, oldV, no_, no_, nz, nz, WA)
 capD1 = caps(depX, oldD1, no_, no_, nz, nz, WD); capD2 = caps(depX, oldD2, no_, no_, nz, nz, WD)
 settle(np.ones((N, N), bool), "river bends")

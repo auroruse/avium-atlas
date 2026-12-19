@@ -77,6 +77,7 @@ export function fitBorders({ always = false } = {}) {
       return true
     }
     if (r.status === 0) {
+      run('citynations.py', 'write')
       const w = writeExports()
       console.log(`  exports written: ${w.cities} cities (${w.placed} placed)`)
       writeFileSync(stampPath, JSON.stringify({ sig: signature(), rsig: riversSig() }, null, 2) + '\n')
@@ -90,6 +91,8 @@ export function fitBorders({ always = false } = {}) {
   console.log('fitting the borders to the rivers...')
   run('riverborders.py')
   run('citybanks.py', 'write')
+  // every city in its own TOES nation's land, out of the rivers (user, 18 Dec 2026), after citybanks.py, which goes by the drawing
+  run('citynations.py', 'write')
   const r = writeExports()
   console.log(`  exports written: ${r.cities} cities (${r.placed} placed)`)
   run('borders12.py')

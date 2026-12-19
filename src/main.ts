@@ -14,6 +14,7 @@ import terrainThumb from './assets/map-modes/terrain.png'
 import stationsData from './data/stations.json'
 import nationsTsv from './data/nations.tsv?raw'
 import areasData from './data/areas.json'
+import nationMapData from './data/nationmap.json'
 import zonesData from './data/zones.json'
 import { icAt as icAtReal, icNow, rateNow, realAt } from './ictime'
 import { TALOPEDIA, talopedia, talopediaSlug, talopediaUrl, type TalopediaEntry } from './data/talopedia'
@@ -21,6 +22,11 @@ import { initToes, type Toes } from './toes/toes'
 import { transition } from './vt'
 import { startIntro } from './intro'
 import { renderMap, exportScale } from './export'
+import featuresData from './data/features.json'
+import riverNamesData from './data/river-names.json'
+import rangeNamesData from './data/range-names.json'
+import { PathGeom, spline, fitCurve, letters, textWidth, layOnPath, letterBoxes, type Pt, type Laid } from './pathlabels'
+import { buildCourses, placeRiverNames, layCourse, lineAt, type River, type RiverLine, type Course } from './rivercourses'
 
 // The entrance starts at once, before the map is built under it
 const intro = startIntro()
@@ -276,17 +282,20 @@ const FlatMarker = L.Marker.extend({ _updateZIndex() {} }) as unknown as new (
 // panel is gone. `placerReady` is set once `tab` exists (updateCities runs
 // before it does).
 let placerReady = false
-const editing = () => DEV && placerReady && tab !== null
+// Each placer works one kind of thing and leaves the others locked: shown, but
+// not clicked or dragged (the user, 18 Dec 2026: "if I'm in an editor for a
+// certain type of labels or whatnot then its labels need to be clickable and
+// other types need to be locked"). Stations are worked in the Feature Placer.
+const editing = (k?: PlacerTab) => DEV && placerReady && (k ? tab === k : tab !== null)
 function setDrag(m: L.Marker, on: boolean) {
   if (on) m.dragging?.enable()
   else m.dragging?.disable()
 }
 function syncDragging() {
   if (!DEV || !placerReady) return
-  const on = tab !== null
-  for (const [, s] of shownCities) setDrag(s.marker, on)
-  for (const [, m] of labelMarkers) setDrag(m, on)
-  for (const [, m] of stationMarkers) setDrag(m, on)
+  for (const [, s] of shownCities) setDrag(s.marker, tab === 'cities')
+  for (const [, m] of labelMarkers) setDrag(m, tab === 'labels')
+  for (const [, m] of stationMarkers) setDrag(m, tab === 'features')
 }
 
 // How much of the map the sidebar hides. Zero on a phone, where the sheet
@@ -297,7 +306,7 @@ function sidebarWidth(): number {
   const rail = parseFloat(css.getPropertyValue('--rail')) || 0
   // The second column only covers the map while it is open, so it only counts
   // toward the offset then — otherwise every jump would land 190px off centre.
-  // A place panel and a list (Cities, Nations, Explore...) share that column.
+  // A place panel and a list (Search, Time, Geography...) share that column.
   const open =
     !(document.getElementById('city-panel') as HTMLElement).hidden ||
     !(document.getElementById('bs-list') as HTMLElement).hidden
@@ -480,6 +489,9 @@ interface Settings {
   water: boolean
   cities: boolean
   stations: boolean
+  riverNames: boolean
+  features: boolean
+  peaks: boolean
 }
 
 const SETTINGS_KEY = 'avium-settings'
@@ -502,6 +514,9 @@ const settings: Settings = {
   water: true,
   cities: true,
   stations: true,
+  riverNames: true,
+  features: true,
+  peaks: true,
 }
 
 // Key by key and typed, so a stale or hand-edited entry cannot introduce a
@@ -560,6 +575,10 @@ const modeAllows = {
   water: (_m: MapMode) => true,
   cities: (_m: MapMode) => true,
   stations: (_m: MapMode) => true,
+  // A river's name goes where its river is drawn
+  riverNames: (m: MapMode) => m !== 'zones',
+  features: (_m: MapMode) => true,
+  peaks: (_m: MapMode) => true,
 }
 
 // The setting a switch stands for on the current map: only Borders has more than one
@@ -1047,7 +1066,7 @@ function makeLabelMarker(def: LabelDef, pos: [number, number]): L.Marker {
       iconAnchor: [0, 0],
     }),
     interactive: DEV || !!nation,
-    draggable: editing(),
+    draggable: editing('labels'),
     // Under the city markers (.map-label's z-index): a city dot sitting on a name
     // is the smaller target and the more specific answer, so it wins the click
   })
@@ -1073,8 +1092,7 @@ function wireLabelEdit(def: LabelDef, m: L.Marker) {
   })
   // In the Label Placer a name on the map is picked by clicking it, where it is
   m.on('click', () => {
-    if (!tab) return
-    if (tab !== 'labels') setTab('labels', false)
+    if (tab !== 'labels') return
     selectLabel(def, false)
   })
 
@@ -1431,7 +1449,18 @@ const CAPITAL_WEIGHT = 10
 const WORLD_OUTPUT = 40_000 // GDP PPP a head, $
 const RICH_POWER = 0.5
 const POOR_POWER = 0.25
+// Worked out once a city and kept until a city is moved or edited (cleared with
+// cityZoomCache): the sorts call it at every comparison, and the capital lookup
+// in it normalises two names each time (60 ms of a page load, 18 Dec 2026)
+const scoreCache = new Map<City, number>()
 function cityScore(c: City): number {
+  const hit = scoreCache.get(c)
+  if (hit != null) return hit
+  const v = cityScoreOf(c)
+  scoreCache.set(c, v)
+  return v
+}
+function cityScoreOf(c: City): number {
   const ratio = c.population > 0 && c.gdp > 0 ? c.gdp / c.population / WORLD_OUTPUT : 1
   const economy = Math.pow(ratio, ratio >= 1 ? RICH_POWER : POOR_POWER)
   return c.population * economy * (isCapital(c) ? CAPITAL_WEIGHT : 1)
@@ -1453,17 +1482,22 @@ function tierRank(score: number): number {
 // class out below Apple's zoom 3, where its web map stops and ours goes on to
 // the whole world on one screen; the gap between the second and third is
 // Apple's 3.5, which adds nothing to 3.
+// The classes under the million come in later than Apple's and further apart
+// (the user, 19 Dec 2026: "To reduce lag, make smaller cities come in later,
+// zoom-wise, or in more batches"): at 5, 5.45, 6, 6.45, 7 and 7.2 up to 234
+// names arrived in one eighth of a zoom (user 6 to 6.75, 840 in four steps);
+// at these the most in one step is 144.
 const NAME_ON: [number, number][] = [
   [100_000_000, 2.5],
   [10_000_000, 3.45],
   [9_900_000, 4.1],
   [1_000_000, 4.45],
-  [600_000, 5],
-  [150_000, 5.45],
-  [100_000, 6],
-  [50_000, 6.45],
-  [30_000, 7],
-  [15_000, 7.2],
+  [600_000, 5.1],
+  [150_000, 5.9],
+  [100_000, 6.4],
+  [50_000, 6.9],
+  [30_000, 7.3],
+  [15_000, 7.6],
 ]
 
 function nameOnZoom(score: number): number {
@@ -1760,6 +1794,10 @@ function computePlacement(z: number, pinned: Placement[]): Placement[] {
     if (water && areaFontSize(def, z) > cityFsMax * WATER_BLOCK) continue
     addBox({ ...b, water })
   }
+  // A range's letters, while it is on: a city under them is not shown, dot and
+  // name (the user, 18 Dec 2026: "Regions should hide cities"; dots were left
+  // under them before)
+  for (const r of regionsAt(z)) for (const b of r.boxes) addBox(b)
 
   const placed: Placement[] = []
   // Cities whose marker is on the map and whose name found no room
@@ -1954,6 +1992,27 @@ function clearFocus() {
 // and cached. The cascade recurses through cached lower levels, so a zoomend
 // costs at most one computePlacement. Cleared whenever city coords change.
 const placementCache = new Map<number, Placement[]>()
+// The river, region and peak names placed at each zoom (Natural features, below),
+// which are placed against the cities and so go stale with them
+const featureCache = new Map<number, Shown[]>()
+// warmFeatures' run, here and not beside it: invalidatePlacements calls it while the page loads
+let warmFeatRun = 0
+// The regions placed at each zoom step (regionsAt). Declared up here, as the two
+// above, because the city placement asks for them while the page is loading;
+// until the feature constants below exist (regionsReady) there are none, and
+// the rebuild once the rivers arrive places them.
+const regionCache = new Map<number, { f: Feature; boxes: Box[]; mid: number; k: number }[]>()
+// a range that never clears at full span: the shares of its span it tries, and
+// where along the slack that span leaves (0 the middle, 1 an end)
+const REGION_SPAN_TRIES = [1, 0.8, 0.65]
+// what a range keeps clear of at each zoom step (blockersAt); up here with the
+// range cache because the city placement clears both while the page loads
+const blockerCache = new Map<number, { onName: (b: Box) => boolean; crowds: (boxes: Box[]) => boolean }>()
+const REGION_SLIDES = [0, -0.35, 0.35, -0.7, 0.7, -1, 1]
+// A city of this many people or more, like a capital, holds its ground against a
+// range (regionsAt): the top two of the map's population bands
+const BIG_CITY = 5_000_000
+let regionsReady = false
 
 function placementsAt(z: number): Placement[] {
   z = stepZoom(z)
@@ -1973,8 +2032,13 @@ function invalidatePlacements() {
   // same reasons: a drag, a rename, a span edit, a type change
   seaSuppressCache.clear()
   landCrowdCache.clear()
+  featureCache.clear()
+  regionCache.clear()
+  blockerCache.clear()
   cityZoomCache = null
+  scoreCache.clear()
   warmPlacements()
+  warmFeatures()
 }
 
 // Every zoom level's placement, worked out one level at a time while the page is
@@ -2052,24 +2116,15 @@ const shownCities = new Map<City, { marker: L.Marker; key: string }>()
 // up here because cityIcon reads it on the first render, before any panel exists.
 let focusedCity: City | null = null
 
-// Cities with a photograph, filled in once the image set is known further down.
-let photoSet: Set<City> | null = null
+// Geography is on (its section is further down): the city markers are taken off
+// the map while it is, up here because updateCities reads it on the first render
+// (the user, 19 Dec 2026: "you need to hide cities when we're in geography or
+// something it's so fucking laggy")
+let geoOn = false
+// The range or peak whose panel is open, for the address (syncHash, #range= and
+// #peak=), up here because syncHash runs before the Geography section is read
+let panelFeature: Feature | null = null
 
-// Explore state, up here because updateCities reads it on the first render. The
-// cities whose card won a place: their ordinary marker steps aside for the card.
-// A photographed city with no room for a card keeps its ordinary marker, which
-// the map's own label placement already keeps from piling up.
-let exploring = false
-let carded = new Set<City>()
-
-function syncExploreMarkers() {
-  for (const [c, s] of shownCities) {
-    const el = s.marker.getElement()
-    if (!el) continue
-    el.classList.toggle('city-icon-carded', exploring && carded.has(c))
-    el.classList.toggle('city-icon-pic', exploring && !!photoSet?.has(c))
-  }
-}
 
 // Fade tracking: a marker fades in only when its city is newly placed at this
 // zoom (the pre-culling appearance). Markers re-entering the padded viewport
@@ -2103,7 +2158,7 @@ function updateCities(panOnly = false) {
   const z = stepZoom(zr)
   // Empty falls through the same diff as any other change, so both toggles tear
   // the markers down without a separate path.
-  const hidden = !settings.cities || z < 2.5
+  const hidden = !settings.cities || geoOn || z < 2.5
   const all = hidden ? NO_CITIES : placementsAt(z)
 
   // Viewport cull: placement is still computed map-wide (so what renders is
@@ -2182,8 +2237,11 @@ function updateCities(panOnly = false) {
       // once is a thousand concurrent animations, which is the cost it was
       // meant to soften.
       const fade = !batched && isNewSet && !prevPlaced.has(p.c)
-      const marker = new FlatMarker(px(p.c.x!, p.c.y!), { icon: cityIcon(p, fade), draggable: editing() })
-      marker.on('click', () => (DEV && tab ? devPickCity(p.c, false) : openCityPanel(p.c)))
+      const marker = new FlatMarker(px(p.c.x!, p.c.y!), { icon: cityIcon(p, fade), draggable: editing('cities') })
+      marker.on('click', () => {
+        if (!(DEV && tab)) openCityPanel(p.c)
+        else if (tab === 'cities') devPickCity(p.c, false)
+      })
       // The editor nudges a city by dragging its dot, the way a label is moved
       if (DEV) marker.on('dragend', () => {
         ;[p.c.x, p.c.y] = toPx(marker.getLatLng())
@@ -2205,7 +2263,6 @@ function updateCities(panOnly = false) {
     prevPlaced = new Set(all.map(p => p.c))
     lastAll = all
   }
-  if (exploring) syncExploreMarkers()
 }
 
 // --- City info panel (Apple Maps style) ---
@@ -2261,6 +2318,20 @@ for (const [path, url] of Object.entries(
   banners.set(cityImageKey(path), url)
 }
 
+// A mountain range's picture, by its name (src/assets/ranges/<name>.jpg; the user,
+// 19 Dec 2026). scripts/thumbs.mjs cuts two crops of each where the picture has
+// most to look at: the Geography panel's 16:9 banner (range-thumbs) and the
+// list row's 5:1 strip (range-strips). Names are matched as the cities' are, so
+// "Ryozetsu Mountains.jpg" is the Ryōzetsu Mountains.
+const imageSet = (files: Record<string, string>) => {
+  const m = new Map<string, string>()
+  for (const [path, url] of Object.entries(files)) m.set(cityImageKey(path), url)
+  return m
+}
+const rangePhotos = imageSet(import.meta.glob('./assets/ranges/*.{png,jpg,jpeg,webp,PNG,JPG,JPEG,WEBP}', { eager: true, query: '?url', import: 'default' }) as Record<string, string>)
+const rangeThumbs = imageSet(import.meta.glob('./assets/range-thumbs/*.jpg', { eager: true, query: '?url', import: 'default' }) as Record<string, string>)
+const rangeStrips = imageSet(import.meta.glob('./assets/range-strips/*.jpg', { eager: true, query: '?url', import: 'default' }) as Record<string, string>)
+
 // Empty on a checkout where the script has not run yet, which just means the
 // panel falls back to the full image rather than failing
 const thumbs = new Map<string, string>()
@@ -2273,23 +2344,6 @@ for (const [path, url] of Object.entries(
 )) {
   thumbs.set(cityImageKey(path), url)
 }
-
-// The smallest set, for Explore's cards and the rows of the city list
-const cards = new Map<string, string>()
-for (const [path, url] of Object.entries(
-  import.meta.glob('./assets/city-cards/*.jpg', {
-    eager: true,
-    query: '?url',
-    import: 'default',
-  }) as Record<string, string>
-)) {
-  cards.set(cityImageKey(path), url)
-}
-// The 480px crop where the build has made one, else the panel's, else the photo
-const cardUrl = (c: City) =>
-  byCityName(cards, c.name) ?? byCityName(thumbs, c.name) ?? byCityName(banners, c.name) ?? ''
-
-photoSet = new Set(cities.filter(c => byCityName(banners, c.name)))
 
 const talopediaByCity = new Map<string, TalopediaEntry>()
 for (const [name, entry] of Object.entries(talopedia)) talopediaByCity.set(norm(name), entry)
@@ -2835,6 +2889,13 @@ function openNationPanel(n: Nation) {
 // sliding out from under it.
 function dismissPanel() {
   if (cityPanel.hidden) return
+  // Geography's open range keeps its solid line only while its panel is open
+  // ("the obnoxious white line doesn't disappear after you leave a range's menu")
+  panelFeature = null
+  if (geoOn && geoIdx >= 0) {
+    geoIdx = -1
+    drawGeoLines()
+  }
   cityPanel.removeEventListener('animationend', onCloseEnd)
   cityPanel.classList.remove('cp-closing')
   cityPanel.hidden = true
@@ -2873,7 +2934,7 @@ document.addEventListener('keydown', e => {
   if (!lightbox.hidden) lightbox.hidden = true
   else if (measuring) endMeasure()
   else if (!cityPanel.hidden) closeCityPanel()
-  else if (exploring) endExplore()
+  else if (geoOn) endGeo()
   else closeSheetList()
 })
 
@@ -3050,6 +3111,9 @@ if (DEV) {
 
 let selectedCity: City | null = null
 let selectedLabel: LabelDef | null = null
+// The Feature Placer's pick, and the River Names tab's (a river's real name)
+let selectedFeature: Feature | null = null
+let selectedRiver: string | null = null
 
 // Declared here, not beside the code that uses them: updateCount() runs during
 // module init and reaches updateUnassigned(), which reads both. Left at the
@@ -3065,7 +3129,7 @@ interface Station {
 const stations = stationsData as Station[]
 let selectedStation: Station | null = null
 
-type PlacerTab = 'cities' | 'labels'
+type PlacerTab = 'cities' | 'labels' | 'features' | 'rivers'
 // null: neither placer is on and the map is plain
 let tab: PlacerTab | null = null
 
@@ -3251,8 +3315,19 @@ placeMenu.addEventListener('click', e => {
   syncNationFilter()
   renderResults()
 })
-addBtn.addEventListener('click', () => (addMenu.hidden ? openPlaceMenu(addBtn, addMenu, true) : closePlaceMenu()))
-addMenu.addEventListener('click', closePlaceMenu)
+addBtn.addEventListener('click', () => {
+  // The Label Placer makes one kind of thing; the Feature Placer asks which
+  if (tab === 'labels') return addLabel()
+  addMenu.hidden ? openPlaceMenu(addBtn, addMenu, true) : closePlaceMenu()
+})
+addMenu.addEventListener('click', e => {
+  const b = (e.target as HTMLElement).closest('[data-add]') as HTMLElement | null
+  closePlaceMenu()
+  if (!b) return
+  const k = b.dataset.add!
+  if (k === 'station') addStation()
+  else addFeature(k as FeatureKind)
+})
 document.addEventListener('mousedown', e => {
   const t = e.target as HTMLElement
   if (!t.closest('#place-menu, #add-menu, #place-nation, #place-add')) closePlaceMenu()
@@ -3264,11 +3339,30 @@ kindsSeg.addEventListener('click', e => {
   for (const x of kindsSeg.querySelectorAll('button')) x.classList.toggle('on', x === b)
   renderResults()
 })
+// The filter buttons over the list, per placer. Each placer starts on All.
+const KIND_SEGS: Partial<Record<PlacerTab, [string, string][]>> = {
+  labels: [['all', 'All'], ['nation', 'Nations'], ['colony', 'Colonies'], ['water', 'Water']],
+  features: [['all', 'All'], ['region', 'Ranges'], ['archipelago', 'Archipelagos'], ['peak', 'Peaks'], ['station', 'Stations']],
+}
+function syncKindSeg() {
+  const kinds = tab ? KIND_SEGS[tab] : undefined
+  kindsSeg.hidden = !kinds
+  if (!kinds) return
+  if (kindsSeg.dataset.tab === tab) return
+  kindsSeg.dataset.tab = tab!
+  labelKind = 'all'
+  kindsSeg.classList.toggle('pp-seg-fit', tab === 'features')
+  kindsSeg.innerHTML = kinds.map(([k, t]) => `<button data-k="${k}"${k === 'all' ? ' class="on"' : ''}>${t}</button>`).join('')
+}
 
 const compactPop = (n: number) => (n >= 1e6 ? (n / 1e6).toFixed(n >= 1e7 ? 1 : 2) + 'M' : n >= 1e3 ? Math.round(n / 1e3) + 'K' : String(n))
 const LABEL_GROUPS: [string, string][] = [
-  ['nation', 'Nations'], ['colony', 'Colonies'], ['continent', 'Continents'], ['ocean', 'Oceans'], ['sea', 'Seas'], ['station', 'Stations'],
+  ['nation', 'Nations'], ['colony', 'Colonies'], ['continent', 'Continents'], ['ocean', 'Oceans'], ['sea', 'Seas'],
 ]
+const FEATURE_GROUPS: [FeatureKind | 'station', string][] = [
+  ['region', 'Ranges'], ['archipelago', 'Archipelagos'], ['peak', 'Peaks'], ['station', 'Stations'],
+]
+const featurePlaced = (f: Feature) => (f.kind === 'peak' ? f.x != null : (f.path?.length ?? 0) >= 2)
 
 // The list never stands empty: with nothing typed it is the whole of the
 // chosen nation (or every city), the ones still to place first, then by size
@@ -3278,8 +3372,9 @@ function renderResults() {
   resultsList.innerHTML = ''
   syncDragging() // every pick and un-pick comes through here
   nationBtn.hidden = tab !== 'cities'
-  kindsSeg.hidden = tab !== 'labels'
-  addBtn.hidden = tab !== 'labels'
+  syncKindSeg()
+  addBtn.hidden = tab !== 'labels' && tab !== 'features'
+  addBtn.title = tab === 'features' ? 'New Feature' : 'New Label'
   const frag = document.createDocumentFragment()
   const row = (placed: boolean, name: string, sub: string, val: string, on: boolean, pick: () => void) => {
     const li = document.createElement('li')
@@ -3300,10 +3395,9 @@ function renderResults() {
       ? pool.filter(c => matchRank(c, q) < MISS).sort((a, b) => matchRank(a, q) - matchRank(b, q) || b.population - a.population)
       : sortUnplacedFirst([...pool].sort((a, b) => b.population - a.population), c => c.x != null)
     for (const c of pool) row(c.x != null, c.name, placeNation ? c.irlParallel : c.nation, compactPop(c.population), c === selectedCity, () => selectCity(c))
-  } else if (tab === 'labels') {
-    const want = (t: string) => labelKind === 'all' || labelKind === t || (labelKind === 'water' && (t === 'ocean' || t === 'sea'))
-    for (const [t, title] of LABEL_GROUPS) {
-      if (!want(t)) continue
+  } else if (tab === 'features') {
+    for (const [t, title] of FEATURE_GROUPS) {
+      if (labelKind !== 'all' && labelKind !== t) continue
       if (t === 'station') {
         const st = sortUnplacedFirst(stations.filter(p => !q || norm(p.name).includes(q)), p => p.x != null)
         if (!st.length) continue
@@ -3311,6 +3405,38 @@ function renderResults() {
         for (const p of st) row(p.x != null, p.name, '', '', p === selectedStation, () => selectStation(p))
         continue
       }
+      const fs = sortUnplacedFirst(
+        features.filter(f => f.kind === t && (!q || norm(f.name).includes(q))).sort((a, b) =>
+          t === 'peak' ? (b.elevation ?? 0) - (a.elevation ?? 0) : a.name.localeCompare(b.name)),
+        featurePlaced
+      )
+      if (!fs.length) continue
+      head(title)
+      for (const f of fs) row(featurePlaced(f), f.name, '', f.kind === 'peak' && f.elevation ? fmtElevation(f.elevation) : '', f === selectedFeature, () => selectFeature(f))
+    }
+  } else if (tab === 'rivers') {
+    // Every named river the map draws, the greatest first; a row is struck when
+    // its name is kept off the map. Then the lines with no real name, by where
+    // they are, struck until they are given one.
+    let loose = false
+    for (const { real, near } of riverRows()) {
+      const avium = riverNames[real]
+      if (near != null) {
+        const label = avium || `Line near ${near.split(', ')[0]}`
+        if (q && !norm(label).includes(q) && !norm(near).includes(q)) continue
+        if (!loose) head('Unnamed Lines'), (loose = true)
+        row(!!avium, label, avium ? `${riverKind(real)} near ${near}` : near.split(', ')[1] ?? '', '', real === selectedRiver, () => selectRiver(real))
+        continue
+      }
+      const shownName = avium || real
+      if (q && !norm(shownName).includes(q) && !norm(real).includes(q)) continue
+      const sub = avium === '' ? 'Hidden' : avium ? real : ''
+      row(avium !== '', shownName, sub, '', real === selectedRiver, () => selectRiver(real))
+    }
+  } else if (tab === 'labels') {
+    const want = (t: string) => labelKind === 'all' || labelKind === t || (labelKind === 'water' && (t === 'ocean' || t === 'sea'))
+    for (const [t, title] of LABEL_GROUPS) {
+      if (!want(t)) continue
       const defs = sortUnplacedFirst(
         labelDefs.filter(d => d.type === t && (!q || norm(d.text).includes(q))).sort((a, b) => a.text.localeCompare(b.text)),
         d => labelPos(d) != null
@@ -3346,6 +3472,9 @@ function selectCity(c: City, fly = true) {
   selectedCity = c
   selectedLabel = null
   selectedStation = null
+  selectedFeature = null
+  selectedRiver = null
+  featEditLayer.clearLayers()
   setSpanTarget(null)
   focusedCity = c
   setPlacing(c.x == null)
@@ -3358,6 +3487,9 @@ function selectLabel(d: LabelDef, fly = true) {
   selectedLabel = d
   selectedCity = null
   selectedStation = null
+  selectedFeature = null
+  selectedRiver = null
+  featEditLayer.clearLayers()
   setSpanTarget(d)
   setPlacing(labelPos(d) == null)
   renderResults()
@@ -3368,6 +3500,10 @@ function selectLabel(d: LabelDef, fly = true) {
 map.on('click', (e: L.LeafletMouseEvent) => {
   if (!DEV || !placing) return
   const [x, y] = toPx(e.latlng)
+  if (selectedFeature) {
+    placeFeatureAt(x, y)
+    return
+  }
   if (selectedStation) {
     selectedStation.x = x
     selectedStation.y = y
@@ -3632,10 +3768,10 @@ function flyToNation(n: Nation) {
 
 // The rail stays on screen beside an open list, so it has to say which one is
 // open. Cities is the button labelled 'all' in the markup.
-function markNavOpen(view: 'all' | 'nations' | 'measure' | 'explore' | 'time' | 'export' | null) {
+function markNavOpen(view: 'all' | 'nations' | 'measure' | 'geography' | 'time' | 'export' | null) {
   for (const b of document.querySelectorAll<HTMLElement>('.bs-btn')) {
-    // Explore is a mode rather than a column, so it stays lit while it is on
-    b.classList.toggle('is-on', (!!view && b.dataset.view === view) || (exploring && b.dataset.view === 'explore'))
+    // Geography is a mode as well as a column, so it stays lit while it is on
+    b.classList.toggle('is-on', (!!view && b.dataset.view === view) || (geoOn && b.dataset.view === 'geography'))
   }
 }
 
@@ -3646,10 +3782,10 @@ function markNavOpen(view: 'all' | 'nations' | 'measure' | 'explore' | 'time' | 
 function openColumn(
   title: string,
   controls: boolean,
-  nav: 'all' | 'nations' | 'measure' | 'explore' | 'time' | 'export' | null
+  nav: 'all' | 'nations' | 'measure' | 'geography' | 'time' | 'export' | null
 ) {
-  // Another tab taking the column is leaving Explore
-  if (nav !== 'explore') endExplore()
+  // Another tab taking the column is leaving Geography
+  if (nav !== 'geography') endGeo()
   // A list and an info panel are the same slot, so one replaces the other. The
   // panel goes without its close animation — before hideSheet below, since the
   // reset ends in a showSheet.
@@ -3738,6 +3874,7 @@ function applySettings() {
   updateLabels()
   updateCities()
   updateStations()
+  rebuildFeatures()
   renderMapSheet()
 }
 
@@ -3758,6 +3895,9 @@ function syncHash() {
     h = 'city=' + encodeURIComponent(openCityName)
   } else if (openNationName) {
     h = 'nation=' + encodeURIComponent(openNationName)
+  } else if (panelFeature && !cityPanel.hidden) {
+    // a range or a peak has its own address (the user, 19 Dec 2026)
+    h = (panelFeature.kind === 'peak' ? 'peak=' : 'range=') + encodeURIComponent(panelFeature.name)
   } else {
     const [cx, cy] = toPx(map.getCenter())
     h = `${+map.getZoom().toFixed(2)}/${cx}/${cy}`
@@ -4176,7 +4316,7 @@ document.getElementById('measure-clear')!.addEventListener('click', () => {
 
 document.getElementById('measure-done')!.addEventListener('click', endMeasure)
 
-// --- Deep links: #city=Name, #nation=Name, or #zoom/x/y ---
+// --- Deep links: #city=Name, #nation=Name, or #zoom/x/y (#range= and #peak= are in Geography) ---
 
 {
   const h = decodeURIComponent(location.hash.slice(1))
@@ -4427,7 +4567,7 @@ function updateStations() {
 
     const m = new FlatMarker(px(station.x, station.y), {
       icon: stationIcon(station, hit.dir),
-      draggable: editing(),
+      draggable: editing('features'),
     }).addTo(stationLayer)
     if (DEV) {
       m.on('dragend', () => {
@@ -4464,6 +4604,835 @@ function loadStationProgress() {
 if (DEV) loadStationProgress()
 updateStations()
 map.on('zoomend', updateStations)
+
+// --- Natural features and river names ---
+//
+// Four kinds of name that belong to the ground rather than to a nation or a
+// city: a river's, set along the river (automatic, from the traced rivers in
+// rivers.json); a natural region's, ranges included, and an archipelago's, both
+// spaced out along a curve drawn in the Feature Placer; and a mountain peak, a
+// point with its height (the user, 18 Dec 2026). The first three are laid letter
+// by letter on a line (pathlabels.ts).
+//
+// They are placed after the cities, at every zoom, against what the cities and
+// the area names already hold: a city's name is the more specific claim, and a
+// range or a river that would cross one waits for a zoom where it does not.
+
+interface Feature {
+  name: string
+  kind: 'region' | 'archipelago' | 'peak'
+  // region, archipelago: the points the placer clicked, which a curve runs through
+  path?: Pt[]
+  // peak
+  x?: number | null
+  y?: number | null
+  elevation?: number // metres
+  // Absent: worked out from the room the name has (a region, an archipelago) or
+  // from the height (a peak). Set in the editor, they take over.
+  minZoom?: number
+  maxZoom?: number
+  // A range's share of its line that its name covers, set with the Span slider;
+  // absent, REGION_SPAN
+  span?: number
+  // A range's tier, 1 the greatest: its weight, its spacing and when it comes in
+  // (RANGE_TIER). Absent, worked out from the length of its line (tierOf); set
+  // in the Feature Placer, it takes over. Replaces `rank` (19 Dec 2026).
+  tier?: 1 | 2 | 3
+  rank?: number // the old field, dropped on load (migrateTiers)
+}
+type FeatureKind = Feature['kind']
+
+const features = featuresData as unknown as Feature[]
+// Avium names for ranges that still carry their real one, from the Talopedia's
+// links (src/data/range-names.json). Laid over the features when the page loads,
+// the editor's draft included, so a Save writes them into features.json; once it
+// has, this finds nothing. The user's own renames were lost to a Reset on 19 Dec
+// 2026, and a file written under a draft is hidden by it and undone by its next
+// Save, which is why this goes in at load rather than into features.json.
+function applyRangeNames(): number {
+  let n = 0
+  for (const f of features) {
+    const to = f.kind === 'region' ? (rangeNamesData as Record<string, string>)[f.name] : undefined
+    if (to && to !== f.name) { f.name = to; n++ }
+  }
+  return n
+}
+applyRangeNames()
+
+// Ranges in three tiers (the user, 19 Dec 2026: "Separate all of the current
+// ranges into tiers. Different bold/spacing per tier as well zoom level that it
+// comes in on. All new ones should be one of the three too, assigned
+// automatically but overridable"). Weight goes with .feat-region.rt-N in
+// style.css; `track` is the least spacing between letters, in em (REGION_TRACK_MIN,
+// 0.6 for all, before); `in` is how many map zooms after REGION_IN it arrives (a user zoom is
+// two of them).
+type Tier = 1 | 2 | 3
+const RANGE_OPACITY = 0.82
+const RANGE_TIER: Record<Tier, { weight: number; track: number; in: number }> = {
+  // Bolder under RANGE_OPACITY: 700/600/500, then 700/650/600, read too thin on
+  // sand ("make them bolder and closer together", 19 Dec 2026)
+  1: { weight: 800, track: 0.9, in: 0 },
+  2: { weight: 750, track: 0.6, in: 0.5 },
+  3: { weight: 700, track: 0.4, in: 1 },
+}
+// A range with no tier set, by the length of its fitted line in map px: the
+// great ranges' lines run 400 to 850, the middle ones 200 to 400
+const AUTO_TIER: [number, number] = [420, 200]
+function autoTier(f: Feature): Tier {
+  const len = featureGeom(f)?.length ?? 0
+  return len >= AUTO_TIER[0] ? 1 : len >= AUTO_TIER[1] ? 2 : 3
+}
+const tierOf = (f: Feature): Tier => f.tier ?? autoTier(f)
+// The tiers as shipped in features.json, for a draft saved before them: a range in
+// the draft with no tier takes the file's by name and first point (two Cordilleras
+// share names), else by name; the old `rank` goes
+const fileTiers = new Map<string, Tier>()
+for (const f of features) {
+  if (f.kind !== 'region' || !f.tier) continue
+  fileTiers.set(`${f.name}@${f.path?.[0]?.join(',')}`, f.tier)
+  if (!fileTiers.has(f.name)) fileTiers.set(f.name, f.tier)
+}
+function migrateTiers(): number {
+  let n = 0
+  for (const f of features) {
+    if (f.kind !== 'region') continue
+    if (f.rank != null) { delete f.rank; n++ }
+    if (f.tier != null) continue
+    const t = fileTiers.get(`${f.name}@${f.path?.[0]?.join(',')}`) ?? fileTiers.get(f.name)
+    if (t) { f.tier = t; n++ }
+  }
+  return n
+}
+// Real river name (Natural Earth's) to the name it goes by in Avium; an empty
+// string keeps that river's name off the map. Written by the River Names tab.
+const riverNames = riverNamesData as Record<string, string>
+const riverNamesFile: Record<string, string> = { ...riverNames }
+
+let rivers: River[] = []
+
+const FEAT_FAMILY = "BlinkMacSystemFont, -apple-system, 'Inter', system-ui, sans-serif"
+// Canvas font strings for measuring, which must match the stylesheet's
+// .feat-region and .feat-archipelago (pathlabels.ts reads {size}); a river's are
+// in rivercourses.ts
+// A region is set in the city names' face, as Apple sets ALPS in the face of
+// Zurich beside it (the user, 18 Dec 2026, with Apple's Alps beside ours)
+// Apple's is SF Pro Rounded, heavy, a little squashed (REGION_SQUASH). By name it
+// is found only where it is installed; Safari also reaches the system's copy as
+// ui-rounded. Chrome has no way to the system's copy (ui-rounded falls through to
+// monospace there, measured 18 Dec 2026), so without the install it is SF Pro.
+// A stand-in face was rejected by the user the same day.
+const REGION_FAMILY = "'SF Pro Rounded', ui-rounded, system-ui, sans-serif"
+// Apple's region letters stand a little lower than they are wide, as squashed
+const REGION_SQUASH = 0.72 // 0.9, 0.8 ("flatter"), 0.88 with the size, then 0.72 ("Lettering: FLATTER."), 18 Dec 2026
+const FEAT_FONT: Record<'region' | 'archipelago', string> = {
+  region: `600 {size} ${REGION_FAMILY}`,
+  archipelago: `italic 500 {size} ${FEAT_FAMILY}`,
+}
+// A range's face carries its tier's weight
+const featFont = (f: Feature) =>
+  f.kind === 'region' ? `${RANGE_TIER[tierOf(f)].weight} {size} ${REGION_FAMILY}` : FEAT_FONT[f.kind as 'archipelago']
+
+// Sizes in screen px, by zoom. A region or an archipelago is set small and spaced
+// wide; the spacing, not the size, is what makes it cover its ground.
+const FEAT_SIZE = {
+  // The size of the country names, as Apple sets ATLAS MOUNTAINS beside
+  // ALGERIA; an earlier 13 to 19px, read off a close-in view of the Alps, made
+  // them massive and left a long name no room to spread (the user, 18 Dec 2026)
+  // A little under them, and lighter (FEAT_FONT, .feat-region): ATLAS MOUNTAINS
+  // stands a touch smaller than ALGERIA; 11 to 14px at 800 still read too big
+  // Larger than the city names round it, as Apple's ALPS stands about 1.3 times
+  // Milan beside it (measured on the user's screenshots, 18 Dec 2026); 10 to
+  // 12.5 read as "hardly noticeable"
+  // 12 to 15px, a little under the 14 to 18 that read as "too big and bold" over
+  // the darker Satellite map (the user, 19 Dec 2026). A short range's letters
+  // may start smaller still and grow (REGION_MIN_FS, featureLayout).
+  // 15 to 18px since 19 Dec 2026: 12 to 15 left the letters lost on sand ("Bigger
+  // letters ... Yeah, sure")
+  region: (z: number) => Math.min(18, 15 + Math.max(0, z - REGION_IN[0]) * 1),
+  archipelago: (z: number) => Math.min(12.5, 10 + Math.max(0, z - 4) * 0.6),
+  peakName: (z: number) => Math.min(12, 10.5 + Math.max(0, z - 5) * 0.5),
+  peakHeight: (z: number) => Math.min(11, 9.5 + Math.max(0, z - 5) * 0.5),
+}
+// Spacing between letters, in em. A name stretches to fill FEAT_FILL of its
+// curve; it is not shown until it fits at TRACK_MIN. Past TRACK_MAX, where it
+// would stop reading as one word, it stays at TRACK_MAX in the curve's middle:
+// hiding it there made a name vanish as the curve was drawn longer (the user,
+// 18 Dec 2026: "if there are more than four points then it just doesn't show").
+const TRACK_MIN = 0.15
+const TRACK_MAX = 1.6
+const FEAT_FILL = 0.9
+// Most two neighbouring letters may turn from each other, in radians
+const FEAT_TURN = 0.55
+// A region's letters are spread down the whole of its ground, several letter
+// widths apart (Apple's A, L, P and S stand across the Alps from end to end), and
+// each turns with the range under it, so the limits are wider
+// A range's name spans its whole line, as drawn: where it starts and ends is the
+// placer's to set (the user, 18 Dec 2026, after a 0.7 here shortened every
+// range, theirs too: "I asked you to adjust the start and end points of the
+// ranges to not be edge to edge, not to make all of them display not edge to
+// edge even if I set them so"; the generated ranges were trimmed instead)
+const REGION_FILL = 0.98
+// A region's letters stand at least this far apart, in em; on a short line the
+// letters are set smaller rather than closer (REGION_MIN_FS): ATLAS MOUNTAINS,
+// Apple's tightest, is set about 0.4 em apart ("not spaced out enough")
+// (0.6, was 0.4: "more spread out", 18 Dec 2026); by tier since 19 Dec 2026,
+// RANGE_TIER's track
+const REGION_TURN = 1.0
+// A range's name covers the same share of its line at every zoom: its own
+// (`span`, set with the Span slider) or REGION_SPAN. Zooming in, the letters
+// spread with the range until they stand REGION_SPREAD_FADE em apart, fading out
+// over that stretch (the user, 18 Dec 2026: "i told you that it needs to stay
+// still span-wise then fade out when zoomed in enough"). It comes in at its
+// rank's zoom (regionIn); where its line is short there, its letters are set
+// smaller, down to REGION_MIN_FS, to keep the span at its tier's track, and grow
+// to full size as the map is zoomed in, fading in over the first REGION_FS_FADE
+// px of size (19 Dec 2026). Zoomed out past its rank's zoom it fades with it.
+const REGION_SPAN = 0.8
+// [3, 4.5] since 19 Dec 2026 ("closer together"): the span stays fixed, so a name
+// goes before its letters stand far enough apart to stop reading as a word; was [5, 7]
+const REGION_SPREAD_FADE: [number, number] = [3, 4.5]
+const REGION_MIN_FS = 10 // 8 before 19 Dec 2026
+// (A cap on the gap that drew the name in toward its middle, REGION_GAP_CAP 2.2 em,
+// was tried and removed the same day: "Span pulls in does nothing, so remove that")
+const REGION_FS_FADE = 1.5
+// A region's name is on between the sparse city names and the dense ones,
+// fading over each edge (the user, 18 Dec 2026). It is in, at full strength, as
+// the towns under the million start to arrive: ROOM_FLOOR (4.45, user 4.9), the
+// earliest any of them is named, since a town with no greater neighbour comes
+// up to ROOM_EARLY ahead of its class (round the Alps, 1 named at user 4.5, 3
+// at 5). An earlier band, in from 5.0 to 5.5 (user 6 to 7), counted the classes
+// alone and came in after them ("the region names still come in too late").
+// It goes as the last classes come in (30k at 7.3, 15k at 7.6 in NAME_ON since
+// 19 Dec 2026; 7 and 7.2 when this was set), by
+// user 10.4: from 7.25 to 7.75 (user 10.5 to 11.5). A zoom range set in the
+// editor takes over.
+// Half a map zoom (a user zoom level) later since 19 Dec 2026: "Make mountain
+// ranges appear when more zoomed in. Bit too invasive right now."
+const REGION_LATE = 0.5
+const REGION_IN: [number, number] = [ROOM_FLOOR - 0.25 + REGION_LATE, ROOM_FLOOR + REGION_LATE]
+const REGION_OUT: [number, number] = [7.25, 7.75]
+// When a range comes in, by its tier: tier 1 with the band (REGION_IN), each
+// tier after a user zoom level later, so ranges of one importance arrive together
+// whatever the length of their line (the user, 19 Dec 2026: ranges were
+// "inconsistent zoom-wise", from user 4.4 to 10.7 as each waited to fit at full size).
+function regionIn(f: Feature): [number, number] {
+  const k = RANGE_TIER[tierOf(f)].in
+  return [REGION_IN[0] + k, REGION_IN[1] + k]
+}
+function regionAlpha(f: Feature, z: number): number {
+  if (f.kind !== 'region' || f.minZoom != null || f.maxZoom != null) return 1
+  const [i0, i1] = regionIn(f)
+  const a = Math.min((z - i0) / (i1 - i0), (REGION_OUT[1] - z) / (REGION_OUT[1] - REGION_OUT[0]))
+  return Math.max(0, Math.min(1, a))
+}
+// A peak's zoom by its height: the highest at 4.5, 3,000 m at 6.4, 1,500 m at 7.5
+const peakOn = (f: Feature) =>
+  f.minZoom ?? (f.elevation ? Math.min(7.5, Math.max(4.5, 7.5 - (f.elevation - 1500) / 1500)) : 6.5)
+const PEAK_ICON = 13
+
+const featureText = (f: Feature) => (f.kind === 'region' ? f.name.toUpperCase() : f.name)
+const riverName = (r: River) => riverNames[r.name] ?? (r.unnamed ? '' : r.name)
+
+// The curve a region or archipelago name lies on, rebuilt when its points change
+const geomCache = new WeakMap<Feature, { key: number; g: PathGeom }>()
+regionsReady = true
+// In the Feature Placer every range is on at every zoom, clear of nothing and
+// at full strength, so each can be found and worked on (the user, 19 Dec 2026:
+// "I want every range to be visible when Im in the feature placer"). Geography did
+// too until profiled: every name on at once was the lag of a quick zoom there
+// (19 Dec 2026, about 30 ms a frame against 19 with them hidden)
+// Geography (further down) shows them all too, its lines traced under them
+const allRanges = () => DEV && tab === 'features'
+function featureGeom(f: Feature): PathGeom | null {
+  if (!f.path || f.path.length < 2) return null
+  // a cheap fingerprint of the points (a drag moves them in place): this runs for
+  // every range on every frame, and JSON of each was a measurable share of it
+  let key = f.path.length * 7919 + (f.kind === 'region' ? 1 : 0)
+  for (const [x, y] of f.path) key = key * 31 + x * 1.618 + y * 2.718
+  const c = geomCache.get(f)
+  if (c?.key === key) return c.g
+  // A region's clicks are guidance and its line is fitted to them; an
+  // archipelago's curve still runs through its points
+  // a range's clicks are guidance and its line is fitted to them (fitCurve); an
+  // archipelago's curve still runs through its points
+  const g = new PathGeom(f.kind === 'region' ? fitCurve(f.path) : spline(f.path))
+  geomCache.set(f, { key, g })
+  return g
+}
+
+interface PathSet {
+  ls: { ch: string; w: number }[]
+  fs: number
+  gap: number
+  laid: Laid
+  alpha?: number // a region's opacity at this zoom (band and size fades)
+}
+
+// A region or an archipelago at a zoom: its letters, their spacing and where
+// they lie, or null when it is not shown there
+// mid: where along its line the name is centred, as a fraction of the line;
+// spanK: a share of the range's span (a range sliding or shortening to clear a
+// nation name, regionsAt)
+function featureLayout(f: Feature, z: number, zExact = z, mid = 0.5, spanK = 1): PathSet | null {
+  if (f.kind === 'peak') return null
+  const g = featureGeom(f)
+  if (!g) return null
+  const region = f.kind === 'region'
+  const all = region && allRanges()
+  const forced = f.minZoom != null || f.maxZoom != null
+  if (forced && !all && (z < (f.minZoom ?? 0) || z > (f.maxZoom ?? Infinity))) return null
+  const fill = region ? REGION_FILL : FEAT_FILL
+  if (region && !forced && !all && (z < regionIn(f)[0] || z > REGION_OUT[1])) return null
+  const s = scaleAt(zExact)
+  let fs = FEAT_SIZE[f.kind](zExact)
+  let ls = letters(featureText(f), featFont(f), fs)
+  if (!ls.length) return null
+  let fitAlpha = 1
+  let regionGap = 0
+  if (region) {
+    // the spacing that makes the name cover `span` of its line; judged at the
+    // step (never past the zoom itself) so it does not blink, and at the zoom
+    // itself for the spacing and the fades
+    const span = Math.min(f.span ?? REGION_SPAN, REGION_FILL) * spanK
+    const gaps = Math.max(1, ls.length - 1)
+    // the letter size at which the name covers `span` of its line at
+    // its tier's track: a short range comes in on time at that size and grows to
+    // full size (the user, 19 Dec 2026, "By importance, size grows")
+    const per = textWidth(ls, 0) / fs + RANGE_TIER[tierOf(f)].track * gaps
+    if (!forced && !all && (span * g.length * scaleAt(z)) / per < REGION_MIN_FS) return null
+    const fitFs = (span * g.length * s) / per
+    if (fitFs < fs) {
+      // in the placer a name too long for its line at this zoom is set as small as it takes
+      fs = all ? fitFs : Math.max(REGION_MIN_FS, fitFs)
+      ls = letters(featureText(f), featFont(f), fs)
+    }
+    const w0r = textWidth(ls, 0)
+    const emAt = (k: number) => (span * g.length * k - w0r) / gaps / fs
+    if (!forced && !all && emAt(scaleAt(z)) > REGION_SPREAD_FADE[1]) return null
+    const em = emAt(s)
+    regionGap = Math.max(0.1 * fs, em * fs)
+    const small = Math.max(0, Math.min(1, (fitFs - REGION_MIN_FS) / REGION_FS_FADE))
+    const spread = 1 - Math.max(0, Math.min(1, (em - REGION_SPREAD_FADE[0]) / (REGION_SPREAD_FADE[1] - REGION_SPREAD_FADE[0])))
+    fitAlpha = forced || all ? 1 : Math.min(small, spread)
+  }
+  const w0 = textWidth(ls, 0)
+  // The fit is judged at the step, so a name does not blink on and off between
+  // frames of one zoom; the spacing follows the zoom itself
+  const room = (g.length * scaleAt(z) * FEAT_FILL - w0) / Math.max(1, ls.length - 1) / fs
+  if (!forced && room < TRACK_MIN && !region) return null
+  const exact = (g.length * s * fill - w0) / Math.max(1, ls.length - 1)
+  const gap = region ? regionGap : Math.max(TRACK_MIN * fs, Math.min(TRACK_MAX * fs, exact))
+  const laid = layOnPath(g, g.length * mid, ls, gap, s, region ? REGION_TURN : FEAT_TURN)
+  if (!laid) return null
+  // A range is never fully opaque, so it sits back on green ground; the
+  // stronger edge in style.css keeps it legible on sand (the user, 19 Dec 2026:
+  // "Do apply the opacity which will fix it on green backgrounds but it'll make
+  // it worse on sand")
+  const alpha = region
+    ? (all ? 1 : (forced ? 1 : Math.min(regionAlpha(f, zExact), fitAlpha)) * RANGE_OPACITY)
+    : undefined
+  return { ls, fs, gap, laid, alpha }
+}
+
+// The zooms a feature is on by itself, for the editor's zoom range
+function autoBand(f: Feature): [number, number] | null {
+  if (f.kind === 'peak') return [peakOn({ ...f, minZoom: undefined }), MAX_ZOOM]
+  let lo = Infinity
+  let hi = -Infinity
+  const free = { ...f, minZoom: undefined, maxZoom: undefined }
+  for (let z = 2; z <= MAX_ZOOM + 1e-9; z += ZOOM_STEP) {
+    if (featureLayout(free, z)) {
+      lo = Math.min(lo, z)
+      hi = Math.max(hi, z)
+    }
+  }
+  return lo <= hi ? [lo, hi] : null
+}
+
+// --- Rivers ---
+//
+// Where their names go is rivercourses.ts: a river is one course from source to
+// mouth under the name it goes by here, and its names are spaced along it.
+let riverLines: RiverLine[] = []
+let courses: Course[] = []
+const rebuildCourses = () => {
+  courses = buildCourses(riverLines, riverName)
+}
+
+// --- What is shown at a zoom ---
+
+interface Shown {
+  kind: FeatureKind | 'river'
+  f?: Feature
+  river?: Course
+  mid?: number // along the course, as a fraction of its length (a range: along its line)
+  k?: number // a range: the share of its span it is laid at (regionsAt)
+  side?: 'left' | 'right' // a peak's name
+}
+
+function invalidateFeatures() {
+  featureCache.clear()
+  regionCache.clear()
+  blockerCache.clear()
+  warmFeatures()
+}
+
+// The natural features at every zoom step, worked out one step at a time while
+// the page is idle, the steps nearest the map's zoom first, as warmPlacements
+// does for the cities. Left to the frame of a zoom that first crosses a step, the
+// map-wide river placement (up to about 30 ms) lands in the middle of that zoom.
+function warmFeatures() {
+  const run = ++warmFeatRun
+  const idle = (window as { requestIdleCallback?: Window['requestIdleCallback'] }).requestIdleCallback
+  const later = (f: () => void) => (idle ? idle.call(window, f, { timeout: 1500 }) : window.setTimeout(f, 200))
+  const step = () => {
+    if (run !== warmFeatRun) return
+    const here = stepZoom(map.getZoom())
+    let next: number | null = null
+    for (let z = 2; z <= MAX_ZOOM; z += ZOOM_STEP) {
+      if (featureCache.has(z)) continue
+      if (next == null || Math.abs(z - here) < Math.abs(next - here)) next = z
+    }
+    if (next == null) return
+    featuresAt(next)
+    later(step)
+  }
+  window.setTimeout(() => later(step), 400)
+}
+
+// What the cities and the area names hold at a zoom, as screen boxes
+function claimedAt(z: number): Box[] {
+  const out: Box[] = []
+  const cityFsMax = nameSizeAt(GROW_TOP, z)
+  for (const def of labelDefs) {
+    if (!labelShown(def, z)) continue
+    const b = labelBox(def, z)
+    if (!b) continue
+    if (WATER.has(def.type) && areaFontSize(def, z) > cityFsMax * WATER_BLOCK) continue
+    out.push(b)
+  }
+  if (settings.cities && z >= 2.5) {
+    for (const p of placementsAt(z)) {
+      const pt = ptAt(p.c, z)
+      const visR = visROf(p.tier)
+      const r = visR + 0.5
+      out.push({ x: pt.x - r, y: pt.y - r, w: r * 2, h: r * 2 })
+      // the name's box as computePlacement measured it
+      const w = p.c.name.length * p.tier.fontSize * advanceFor(p.tier.weight) + 4
+      const h = p.tier.fontSize + 4
+      const x = p.dir === 'right' ? pt.x + p.off[0] : pt.x + p.off[0] - w
+      out.push({ x: x - NAME_PAD, y: pt.y + p.off[1] - h / 2 - NAME_PAD, w: w + 2 * NAME_PAD, h: h + 2 * NAME_PAD })
+    }
+  }
+  if (shows('stations') && z >= STATION_MIN_ZOOM) {
+    const s = scaleAt(z)
+    for (const p of stations) {
+      if (p.x == null || p.y == null) continue
+      const w = Math.min(STATION_MAX_W, p.name.length * STATION_FS * STATION_CHAR)
+      out.push({ x: p.x * s - STATION_D, y: p.y * s - STATION_D, w: w + STATION_D * 2 + 4, h: STATION_D * 2 })
+    }
+  }
+  return out
+}
+
+function peakBox(f: Feature, z: number, side: 'left' | 'right'): Box {
+  const s = scaleAt(z)
+  const x = f.x! * s
+  const y = f.y! * s
+  const nameW = textWidth(letters(f.name, `600 {size} ${FEAT_FAMILY}`, FEAT_SIZE.peakName(z)), 0)
+  const w = PEAK_ICON + 4 + Math.max(nameW, 40)
+  const h = Math.max(PEAK_ICON, FEAT_SIZE.peakName(z) + FEAT_SIZE.peakHeight(z) + 4)
+  return side === 'left'
+    ? { x: x + PEAK_ICON / 2 - w, y: y - h / 2, w, h }
+    : { x: x - PEAK_ICON / 2, y: y - h / 2, w, h }
+}
+
+// The regions on at a zoom and the boxes of their letters. A region takes its
+// ground ahead of the city names until it has faded out (the user, 18 Dec 2026:
+// "the regions are meant to override cities until they fade away"): it is
+// placed first, against the other regions only, and computePlacement keeps city
+// names off its letters, as off a lake's name; a city's dot may still sit under
+// one. Two regions that would cross: the longer curve keeps its name.
+type RegionPlaced = { f: Feature; boxes: Box[]; mid: number; k: number }
+// What a range must keep clear of at a zoom, none of it from the ranges: the
+// nation and colony names (the user, 18 Dec 2026: "be hidden if it overlays a
+// nation name until it isn't"), and each capital's and city of BIG_CITY or
+// more's dot with one side free for its name (Kjellberg, 18 Dec 2026)
+function blockersAt(z: number) {
+  z = stepZoom(z)
+  const c = blockerCache.get(z)
+  if (c) return c
+  const names: Box[] = []
+  for (const def of labelDefs) {
+    if (WATER.has(def.type) || !labelShown(def, z)) continue
+    const b = labelBox(def, z)
+    if (b) names.push(b)
+  }
+  const held: { dot: Box; sides: [Box, Box] }[] = []
+  if (settings.cities && z >= 2.5) {
+    const zs = cityZooms()
+    for (const c of cities) {
+      if (c.x == null || c.y == null || !(isCapital(c) || c.population >= BIG_CITY)) continue
+      if ((zs.get(c)?.on ?? Infinity) > z) continue
+      const pt = ptAt(c, z), st = cityStyle(c, z), r = visROf(st) + 0.5
+      const w = c.name.length * st.fontSize * advanceFor(st.weight) + 4 + 2 * NAME_PAD
+      const h = st.fontSize + 4 + 2 * NAME_PAD
+      held.push({
+        dot: { x: pt.x - r, y: pt.y - r, w: 2 * r, h: 2 * r },
+        sides: [{ x: pt.x + r, y: pt.y - h / 2, w, h }, { x: pt.x - r - w, y: pt.y - h / 2, w, h }],
+      })
+    }
+  }
+  const out = {
+    onName: (b: Box) => names.some(o => boxesOverlap(b, o)),
+    crowds: (boxes: Box[]) =>
+      held.some(({ dot, sides }) =>
+        boxes.some(b => boxesOverlap(b, dot)) ||
+        (boxes.some(b => boxesOverlap(b, sides[0])) && boxes.some(b => boxesOverlap(b, sides[1])))),
+  }
+  blockerCache.set(z, out)
+  return out
+}
+// Whether a range will stand clear at full span in the middle of its line at some
+// zoom past this one within its band (other ranges aside)
+function clearsLater(f: Feature, z: number): boolean {
+  const end = forcedMax(f) ?? REGION_OUT[1]
+  for (let y = stepZoom(z) + ZOOM_STEP; y <= end + 1e-9; y += ZOOM_STEP) {
+    const set = featureLayout(f, y, y, 0.5, 1)
+    if (!set || (set.alpha ?? 1) <= 0) continue
+    const { onName, crowds } = blockersAt(y)
+    const boxes = letterBoxes(set.laid, set.ls, set.fs * 0.9)
+    if (!boxes.some(onName) && !crowds(boxes)) return true
+  }
+  return false
+}
+const forcedMax = (f: Feature) => f.maxZoom
+function regionsAt(z: number): RegionPlaced[] {
+  if (!regionsReady) return []
+  z = stepZoom(z)
+  const cached = regionCache.get(z)
+  if (cached) return cached
+  const out: RegionPlaced[] = []
+  if (shows('features') || allRanges()) {
+    // the letters placed so far, in cells, so a letter is checked against its
+    // neighbours only (183 ranges checked letter by letter against every other
+    // took 100 ms a zoom step)
+    const CELL = 128
+    const grid = new Map<string, Box[]>()
+    const cells = (b: Box, f: (k: string) => boolean | void) => {
+      for (let cx = Math.floor(b.x / CELL); cx <= Math.floor((b.x + b.w) / CELL); cx++)
+        for (let cy = Math.floor(b.y / CELL); cy <= Math.floor((b.y + b.h) / CELL); cy++) if (f(`${cx},${cy}`)) return true
+      return false
+    }
+    const hit = (b: Box) => cells(b, k => (grid.get(k) ?? []).some(o => boxesOverlap(b, o)))
+    const put = (b: Box) => cells(b, k => { const c = grid.get(k); if (c) c.push(b); else grid.set(k, [b]) })
+    const { onName, crowds } = blockersAt(z)
+    const regs = features
+      .filter(f => f.kind === 'region')
+      .map(f => ({ f, g: featureGeom(f) }))
+      .filter(p => p.g)
+      .sort((a, b) => b.g!.length - a.g!.length)
+    const fits = (f: Feature, mid: number, k: number) => {
+      const set = featureLayout(f, z, z, mid, k)
+      if (!set || (set.alpha ?? 1) <= 0) return null
+      const boxes = letterBoxes(set.laid, set.ls, set.fs * 0.9)
+      if (allRanges()) return boxes
+      return boxes.some(hit) || boxes.some(onName) || crowds(boxes) ? null : boxes
+    }
+    for (const { f } of regs) {
+      // At its full span in the middle of its line whenever that is clear. Blocked
+      // here by a nation name, a capital or a big city, it waits if it will be clear
+      // further in within its band (Orkhan Tagh by PEROVSKA); only a range that
+      // never clears at full span slides along its line, then shortens, to show at
+      // all, and keeps the place it had at the next step so it does not jump. The
+      // user, 19 Dec 2026: the adjustment "was meant to fix this", but it squeezed
+      // Orkhan Tagh into its bottom half "when it displayed normally at higher zoom".
+      let boxes = fits(f, 0.5, 1), mid = 0.5, k = 1
+      if (!boxes && !clearsLater(f, z)) {
+        const near = [regionCache.get(z - ZOOM_STEP), regionCache.get(z + ZOOM_STEP)]
+          .map(c => c?.find(r => r.f === f)).find(r => r)
+        const tries: [number, number][] = near ? [[near.k, near.mid]] : []
+        for (const kk of REGION_SPAN_TRIES) {
+          const slack = (1 - Math.min(f.span ?? REGION_SPAN, REGION_FILL) * kk) / 2
+          for (const t of REGION_SLIDES) tries.push([kk, 0.5 + t * slack])
+        }
+        for (const [kk, m] of tries) {
+          boxes = fits(f, m, kk)
+          if (boxes) { mid = m; k = kk; break }
+        }
+      }
+      if (!boxes) continue
+      boxes.forEach(put)
+      out.push({ f, boxes, mid, k })
+    }
+  }
+  regionCache.set(z, out)
+  return out
+}
+
+function featuresAt(z: number): Shown[] {
+  z = stepZoom(z)
+  const cached = featureCache.get(z)
+  if (cached) return cached
+  const shown: Shown[] = []
+  const CELL = 256
+  const grid = new Map<string, Box[]>()
+  const add = (b: Box) => {
+    for (let cx = Math.floor(b.x / CELL); cx <= Math.floor((b.x + b.w) / CELL); cx++)
+      for (let cy = Math.floor(b.y / CELL); cy <= Math.floor((b.y + b.h) / CELL); cy++) {
+        const k = `${cx},${cy}`
+        const c = grid.get(k)
+        if (c) c.push(b)
+        else grid.set(k, [b])
+      }
+  }
+  const hits = (b: Box) => {
+    for (let cx = Math.floor(b.x / CELL); cx <= Math.floor((b.x + b.w) / CELL); cx++)
+      for (let cy = Math.floor(b.y / CELL); cy <= Math.floor((b.y + b.h) / CELL); cy++)
+        for (const o of grid.get(`${cx},${cy}`) ?? []) if (boxesOverlap(b, o)) return true
+    return false
+  }
+  // The regions, which the city names have already made way for
+  for (const { f, boxes, mid, k } of regionsAt(z)) {
+    boxes.forEach(add)
+    shown.push({ kind: 'region', f, mid, k })
+  }
+  for (const b of claimedAt(z)) add(b)
+
+  // Archipelagos next, the longest curve first: they are few and were placed by
+  // hand
+  if (shows('features')) {
+    const paths = features
+      .filter(f => f.kind === 'archipelago')
+      .map(f => ({ f, g: featureGeom(f) }))
+      .filter(p => p.g)
+      .sort((a, b) => b.g!.length - a.g!.length)
+    for (const { f } of paths) {
+      const set = featureLayout(f, z)
+      if (!set) continue
+      const boxes = letterBoxes(set.laid, set.ls, set.fs * 0.9)
+      if (boxes.some(hits)) continue
+      boxes.forEach(add)
+      shown.push({ kind: f.kind, f })
+    }
+  }
+
+  if (shows('peaks')) {
+    const peaks = features
+      .filter(f => f.kind === 'peak' && f.x != null && f.y != null && z >= peakOn(f) && z <= (f.maxZoom ?? Infinity))
+      .sort((a, b) => (b.elevation ?? 0) - (a.elevation ?? 0))
+    for (const f of peaks) {
+      // The name to the right of the mark, as Apple sets the Matterhorn; to the
+      // left (as its Everest) when that is taken
+      for (const side of ['right', 'left'] as const) {
+        const b = peakBox(f, z, side)
+        if (hits(b)) continue
+        add(b)
+        shown.push({ kind: 'peak', f, side })
+        break
+      }
+    }
+  }
+
+  if (shows('riverNames') && courses.length) {
+    for (const { course, mid } of placeRiverNames(courses, z, hits, add)) shown.push({ kind: 'river', river: course, mid })
+  }
+  featureCache.set(z, shown)
+  return shown
+}
+
+// --- On the page ---
+//
+// One element per name in a pane of its own, under the cities and the area
+// names. Every letter is its own span, turned and placed where the path puts it;
+// they are redone at every frame of a zoom, for the names in view only.
+map.createPane('features')
+map.getPane('features')!.style.zIndex = '590'
+const featPane = map.getPane('features')!
+const featEls = new Map<string, HTMLElement>()
+
+// Apple's mark, read off its satellite map at the Matterhorn (18 Dec 2026): a tan
+// disc in a dark rim, a dark peak with a smaller one beside it
+const PEAK_SVG =
+  `<svg class="peak-ico" width="${PEAK_ICON}" height="${PEAK_ICON}" viewBox="0 0 16 16">` +
+  `<circle cx="8" cy="8" r="7.2" fill="#bfa193" stroke="#2a2f33" stroke-width="1.4"/>` +
+  `<path d="M3.6 11.2 L7 5.4 L9.1 9 L10.2 7.6 L12.6 11.2 Z" fill="#2a211e"/></svg>`
+
+const fmtElevation = (m: number) => `${Math.round(m).toLocaleString('en-US')} m`
+
+function shownKey(sh: Shown): string {
+  if (sh.kind === 'river') return `r:${courses.indexOf(sh.river!)}:${sh.mid!.toFixed(5)}`
+  return `f:${features.indexOf(sh.f!)}`
+}
+
+function makeFeatEl(sh: Shown): HTMLElement {
+  const el = document.createElement('div')
+  el.className = `feat-label feat-${sh.kind}` + (sh.kind === 'river' ? ` rv-${sh.river!.tier}` : '')
+  if (sh.kind === 'peak') {
+    const f = sh.f!
+    el.innerHTML =
+      PEAK_SVG +
+      `<span class="peak-text"><b>${escH(f.name)}</b>` +
+      (f.elevation ? `<span>${fmtElevation(f.elevation)}</span>` : '') +
+      `</span>`
+  } else {
+    const text = sh.kind === 'river' ? sh.river!.name : featureText(sh.f!)
+    el.innerHTML = [...text].map(ch => `<span class="pl-g">${ch === ' ' ? '&nbsp;' : escH(ch)}</span>`).join('')
+  }
+  // In the Feature Placer a range's or an archipelago's name is a handle too:
+  // pressed and dragged, it moves the whole curve
+  if (sh.kind === 'region' || sh.kind === 'archipelago') {
+    el.addEventListener('mousedown', e => {
+      if (!DEV || tab !== 'features' || placing || e.button !== 0) return
+      e.stopPropagation()
+      if (selectedFeature !== sh.f) pickFeature(sh.f!)
+      dragWholeFeature(sh.f!, e)
+    })
+  }
+  el.addEventListener('click', e => {
+    if (featDragged) return L.DomEvent.stop(e)
+    // A range's or a peak's name opens its panel anywhere outside the Feature
+    // Placer and River Names, Geography on or not (the user, 19 Dec 2026: "if I
+    // click on a letter of a mountain range even outside of geography it needs to
+    // go to its sidebar"); in Geography it is also lit and framed
+    if (tab !== 'features' && tab !== 'rivers' && (sh.kind === 'region' || sh.kind === 'peak')) {
+      L.DomEvent.stop(e)
+      if (geoOn) goGeo(geoItems().indexOf(sh.f!))
+      else openFeaturePanel(sh.f!)
+      return
+    }
+    // a river's name in River Names, the rest in the Feature Placer
+    if (!DEV || tab !== (sh.kind === 'river' ? 'rivers' : 'features')) return
+    L.DomEvent.stop(e)
+    if (sh.kind === 'river') pickRiver(lineAt(sh.river!, sh.mid!).r.name)
+    else pickFeature(sh.f!)
+  })
+  return el
+}
+
+
+// The letters of one shown name at the zoom the map is at this frame
+function placeFeatEl(el: HTMLElement, sh: Shown, z: number, origin: L.Point): boolean {
+  const s = scaleAt(z)
+  if (sh.kind === 'peak') {
+    const f = sh.f!
+    const x = f.x! * s - origin.x
+    const y = f.y! * s - origin.y
+    el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`
+    el.classList.toggle('peak-left', sh.side === 'left')
+    el.style.setProperty('--pn', FEAT_SIZE.peakName(z).toFixed(1) + 'px')
+    el.style.setProperty('--ph', FEAT_SIZE.peakHeight(z).toFixed(1) + 'px')
+    return true
+  }
+  let set: PathSet | null
+  if (sh.kind === 'river') {
+    set = layCourse(sh.river!, sh.mid!, z, stepZoom(z), Infinity)
+  } else {
+    set = sh.kind === 'region' ? featureLayout(sh.f!, stepZoom(z), z, sh.mid ?? 0.5, sh.k ?? 1) : featureLayout(sh.f!, stepZoom(z), z)
+  }
+  if (!set) return false
+  el.style.opacity = set.alpha != null ? set.alpha.toFixed(3) : ''
+  if (sh.kind === 'region') {
+    const t = tierOf(sh.f!)
+    for (const n of [1, 2, 3]) el.classList.toggle(`rt-${n}`, n === t)
+  }
+  el.style.fontSize = set.fs.toFixed(2) + 'px'
+  el.style.transform = ''
+  const spans = el.children
+  for (let i = 0; i < spans.length && i < set.laid.x.length; i++) {
+    const g = spans[i] as HTMLElement
+    // Centre to the origin, turn, then out to the letter's spot. The export reads
+    // the turn back from data-a.
+    const a = set.laid.a[i].toFixed(3)
+    g.style.transform =
+      `translate(${(set.laid.x[i] - origin.x).toFixed(1)}px, ${(set.laid.y[i] - origin.y).toFixed(1)}px) ` +
+      `rotate(${a}rad) translate(-50%, -50%)` + (sh.kind === 'region' ? ` scale(1, ${REGION_SQUASH})` : '')
+    g.dataset.a = a
+  }
+  return true
+}
+
+function updateFeatures() {
+  // Hidden while Leaflet animates a zoom (feat-anim, below), so nothing is laid
+  // out until it ends: relaying every letter on each frame of the animation was
+  // most of the lag of a quick zoom with every range on in Geography (profiled
+  // 19 Dec 2026: style and layout 55% of the time, JavaScript a few per cent)
+  if (featPane.classList.contains('feat-anim')) return
+  const z = map.getZoom()
+  const all = featuresAt(z)
+  // Names in view, with room for the longest to reach in from the edge
+  const b = map.getPixelBounds()
+  const s = scaleAt(z)
+  const pad = 600
+  const x0 = (b.min!.x - pad) / s, x1 = (b.max!.x + pad) / s
+  const y0 = (b.min!.y - pad) / s, y1 = (b.max!.y + pad) / s
+  const inView = (sh: Shown) => {
+    if (sh.kind === 'river') {
+      const p = sh.river!.g.at(sh.mid! * sh.river!.g.length)
+      return p.x >= x0 && p.x <= x1 && p.y >= y0 && p.y <= y1
+    }
+    if (sh.kind === 'peak') return sh.f!.x! >= x0 && sh.f!.x! <= x1 && sh.f!.y! >= y0 && sh.f!.y! <= y1
+    const g = featureGeom(sh.f!)!
+    return g.pts.some(([x, y]) => x >= x0 && x <= x1 && y >= y0 && y <= y1)
+  }
+  const origin = map.getPixelOrigin()
+  const want = new Set<string>()
+  for (const sh of all) {
+    if (!inView(sh)) continue
+    const key = shownKey(sh)
+    want.add(key)
+    let el = featEls.get(key)
+    if (!el) {
+      el = makeFeatEl(sh)
+      // every name that comes onto the map fades in, however it came: a new
+      // zoom, or room it was waiting for (the user, 18 Dec 2026). Not while a
+      // curve is dragged, when the names are laid afresh at each move.
+      if (performance.now() > featQuietUntil) el.classList.add('feat-new')
+      featEls.set(key, el)
+      featPane.appendChild(el)
+    }
+    el.hidden = !placeFeatEl(el, sh, z, origin)
+    el.classList.toggle('is-picked', DEV && (sh.f ? sh.f === selectedFeature : !!sh.river?.lines.some(l => l.r.name === selectedRiver)))
+  }
+  for (const [key, el] of featEls) {
+    if (want.has(key)) continue
+    el.remove()
+    featEls.delete(key)
+  }
+}
+
+// Every name's element is rebuilt: a rename, a moved point or a new river table
+// cities: re-place the city names too, since a region's letters push them aside.
+// Off while a handle is dragged; the city names follow when it is let go.
+let featQuietUntil = 0
+function rebuildFeatures(cities = true) {
+  if (!cities) featQuietUntil = performance.now() + 400
+  for (const el of featEls.values()) el.remove()
+  featEls.clear()
+  if (cities) {
+    invalidatePlacements()
+    updateCities()
+  } else invalidateFeatures()
+  updateFeatures()
+}
+
+// The rivers are 400 KB of lines, so they come after the page is up
+import('./data/rivers.json').then(m => {
+  rivers = (m.default as unknown as River[])
+  riverLines = rivers.map(r => ({ r, g: new PathGeom(r.pts), rank: r.rank }))
+  rebuildCourses()
+  rebuildFeatures()
+  if (DEV && tab === 'rivers') renderResults()
+})
+
+map.on('zoom viewreset zoomend moveend', updateFeatures)
+// Leaflet's own animated zoom (the buttons, a double-click) moves each marker
+// itself; these are not markers, so they step aside for it and come back at the end
+map.on('zoomanim', () => featPane.classList.add('feat-anim'))
+map.on('zoomend', () => {
+  featPane.classList.remove('feat-anim')
+  updateFeatures()
+})
 
 // --- Label and station editing (dev) ---
 //
@@ -4530,9 +5499,12 @@ const sizeSeg = document.getElementById('size-seg')!
 function syncEditRow() {
   disarmDelete()
   disarmClear()
-  const kind = selectedCity ? 'city' : selectedLabel ? 'label' : selectedStation ? 'station' : null
+  const kind = selectedCity ? 'city' : selectedLabel ? 'label' : selectedStation ? 'station'
+    : selectedFeature ? (selectedFeature.kind === 'peak' ? 'peak' : 'region') : selectedRiver != null ? 'river' : null
   editorEl.hidden = !kind
   if (!kind) return
+  // A river is named here, never placed
+  goBtn.hidden = kind === 'river'
   for (const el of editorEl.querySelectorAll<HTMLElement>('[data-for]')) el.hidden = !el.dataset.for!.split(' ').includes(kind)
   const title = document.getElementById('pe-title')!
   const sub = document.getElementById('pe-sub')!
@@ -4557,12 +5529,60 @@ function syncEditRow() {
   } else if (selectedStation) {
     title.textContent = selectedStation.name
     if (document.activeElement !== renameInput) renameInput.value = selectedStation.name
+  } else if (selectedFeature) {
+    const f = selectedFeature
+    title.textContent = f.name
+    sub.textContent = f.kind === 'peak'
+      ? (f.x != null && f.y != null ? fmtGeo(toGeo(f.x, f.y), 2) : 'Not placed')
+      : `${f.path?.length ?? 0} points`
+    if (document.activeElement !== renameInput) renameInput.value = f.name
+    for (const b of featKindSeg.querySelectorAll<HTMLElement>('[data-k]')) b.classList.toggle('on', b.dataset.k === f.kind)
+    if (document.activeElement !== elevInput) elevInput.value = f.elevation != null ? String(f.elevation) : ''
+    // the Span slider is a range's alone
+    for (const id of ['arc-l', 'arc-row', 'tier-l', 'tier-seg']) document.getElementById(id)!.hidden = f.kind !== 'region'
+    syncZoom()
+    syncArc()
+    syncTier()
+  } else if (selectedRiver != null) {
+    const real = selectedRiver
+    const avium = riverNames[real]
+    const line = rivers.find(r => r.name === real && r.unnamed)
+    if (line) {
+      // A line with no real name has nothing to show until it is named, so it
+      // has no Shown or Hidden: clearing its name takes it off again
+      title.textContent = avium || 'Unnamed'
+      sub.textContent = `${riverKind(real)} near ${line.near}`
+      if (document.activeElement !== renameInput) renameInput.value = avium || ''
+      renameInput.placeholder = 'Name'
+    } else {
+      title.textContent = avium || real
+      sub.textContent = avium ? `Natural Earth: ${real}` : avium === '' ? `Natural Earth: ${real}, hidden` : 'Natural Earth name'
+      if (document.activeElement !== renameInput) renameInput.value = avium || ''
+      renameInput.placeholder = real
+      for (const b of riverShownSeg.querySelectorAll<HTMLElement>('[data-k]')) b.classList.toggle('on', (b.dataset.k === 'hidden') === (avium === ''))
+    }
+    riverShownSeg.hidden = !!line
+    ;(riverShownSeg.previousElementSibling as HTMLElement).hidden = !!line
   }
+  if (!selectedRiver) renameInput.placeholder = ''
+  // A curve is drawn point by point and finished; everything else is one click
+  const curve = kind === 'region'
   goBtn.classList.toggle('is-armed', placing)
-  goBtn.querySelector('.txt')!.textContent = placing ? 'Placing' : 'Place'
+  goBtn.querySelector('.txt')!.textContent = curve ? (placing ? 'Finish' : (selectedFeature!.path?.length ? 'Redraw' : 'Draw')) : placing ? 'Placing' : 'Place'
 }
 
-goBtn.addEventListener('click', () => setPlacing(!placing))
+goBtn.addEventListener('click', () => {
+  const f = selectedFeature
+  if (f && f.kind !== 'peak') {
+    if (placing) return finishDrawing()
+    // Redraw starts the curve again from nothing
+    f.path = []
+    featureChanged(f)
+    syncFeatureEdit()
+  }
+  setPlacing(!placing)
+  if (f) syncFeatureEdit()
+})
 
 document.getElementById('place-toes')!.addEventListener('click', () => {
   if (selectedCity) switchHalf('toes', 'cities', String(selectedCity.id))
@@ -4603,13 +5623,24 @@ clearBtn.addEventListener('click', () => {
 // A label's zoom range, on the user's own zoom scale (0 to 12, half an internal
 // level a step), with the map's present zoom marked on it
 const userZoom = (z: number) => (z - 2) * 2
+// The zoom range the slider edits: a label's own, or a feature's. A feature with
+// none set shows the range it works out for itself, let down, and takes one the
+// moment a handle is dragged; Auto gives it back.
+function zoomTarget(): { minZoom?: number; maxZoom?: number } | null {
+  return selectedLabel ?? selectedFeature
+}
 function syncZoom() {
-  const d = selectedLabel
+  const d = zoomTarget()
   if (!d || zoomEl.hidden) return
+  const f = selectedFeature
+  const auto = !!f && f.minZoom == null && f.maxZoom == null
+  const band = auto ? autoBand(f!) : null
+  zoomEl.classList.toggle('is-auto', auto)
+  document.getElementById('zoom-auto')!.hidden = !f || auto
   const w = zoomEl.clientWidth - 12
   const at = (z: number) => 6 + (Math.max(0, Math.min(12, userZoom(z))) / 12) * w
-  const lo = at(d.minZoom)
-  const hi = at(d.maxZoom ?? MAX_ZOOM)
+  const lo = at(band ? band[0] : d.minZoom ?? 2)
+  const hi = at(band ? band[1] : d.maxZoom ?? MAX_ZOOM)
   ;(zoomEl.querySelector('[data-h=lo]') as HTMLElement).style.left = lo + 'px'
   ;(zoomEl.querySelector('[data-h=hi]') as HTMLElement).style.left = hi + 'px'
   const fill = zoomEl.querySelector('.pz-fill') as HTMLElement
@@ -4620,9 +5651,18 @@ function syncZoom() {
 map.on('zoomend', () => { if (DEV) syncZoom() })
 zoomEl.addEventListener('mousedown', e => {
   const h = (e.target as HTMLElement).closest('.pz-h') as HTMLElement | null
-  const d = selectedLabel
+  const d = zoomTarget()
   if (!h || !d) return
   e.preventDefault()
+  const feat = selectedFeature
+  // A feature taking its first range starts from the one it had worked out
+  if (feat && feat.minZoom == null && feat.maxZoom == null) {
+    const band = autoBand(feat)
+    if (band) {
+      feat.minZoom = band[0]
+      if (band[1] < MAX_ZOOM) feat.maxZoom = band[1]
+    } else feat.minZoom = 2
+  }
   const before = `${d.minZoom}/${d.maxZoom}`
   const move = (ev: MouseEvent) => {
     const r = zoomEl.getBoundingClientRect()
@@ -4630,14 +5670,16 @@ zoomEl.addEventListener('mousedown', e => {
     const z = 2 + step / 2
     if (h.dataset.h === 'lo') d.minZoom = Math.min(z, (d.maxZoom ?? MAX_ZOOM) - 0.5)
     else if (z >= MAX_ZOOM) delete d.maxZoom
-    else d.maxZoom = Math.max(z, d.minZoom + 0.5)
+    else d.maxZoom = Math.max(z, (d.minZoom ?? 2) + 0.5)
     syncZoom()
-    updateLabels()
+    if (feat) rebuildFeatures(false)
+    else updateLabels()
   }
   const up = () => {
     window.removeEventListener('mousemove', move)
     window.removeEventListener('mouseup', up)
     if (`${d.minZoom}/${d.maxZoom}` === before) return
+    if (feat) return featureChanged(feat)
     saveLabelProgress()
     touched(d)
     invalidatePlacements()
@@ -4651,6 +5693,9 @@ function selectStation(p: Station) {
   selectedStation = p
   selectedLabel = null
   selectedCity = null
+  selectedFeature = null
+  selectedRiver = null
+  featEditLayer.clearLayers()
   setSpanTarget(null)
   setPlacing(p.x == null)
   renderResults()
@@ -4667,10 +5712,23 @@ renameInput.addEventListener('input', () => {
     selectedStation.name = name
     saveStationProgress()
     updateStations()
+  } else if (selectedFeature) {
+    selectedFeature.name = name
+    touched(selectedFeature)
+    saveFeatureProgress()
+    rebuildFeatures()
+  } else if (selectedRiver != null) {
+    // Empty, or the real name again, is the real name: no entry
+    const real = selectedRiver
+    const v = name.trim()
+    if (!v || v === real) delete riverNames[real]
+    else riverNames[real] = v
+    riverEdited(real)
+    return
   } else {
     return
   }
-  touched(selectedLabel ?? selectedStation)
+  touched(selectedLabel ?? selectedStation ?? selectedFeature)
   updateCount()
   syncEditRow()
   renderResults()
@@ -4704,6 +5762,26 @@ let armedTimer = 0
 // This drops all three stores and reloads, so the files on disk win. Armed like
 // Delete, because it throws away unsaved work as readily as stale work.
 const dropLocalBtn = document.getElementById('place-drop-local') as HTMLButtonElement
+// the editor's drafts (read when Reset is pressed: two are declared further down)
+const draftKeys = () => [SAVE_KEY, LABEL_KEY, STATION_KEY, FEATURE_KEY, RIVER_KEY]
+// What the last Reset cleared, for a day: Undo puts it back
+const RESET_KEY = 'avium-reset-undo'
+const RESET_KEEP = 24 * 3600 * 1000
+function resetUndo() {
+  if (!DEV) return
+  let r: { at: number; kept: Record<string, string> } | null = null
+  try { r = JSON.parse(localStorage.getItem(RESET_KEY) ?? 'null') } catch { r = null }
+  if (!r || Date.now() - r.at > RESET_KEEP) { localStorage.removeItem(RESET_KEY); return }
+  if (!Object.keys(r.kept).length) return
+  const when = new Date(r.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+  statusEl.className = 'status-warn'
+  statusEl.innerHTML = `Reset at ${when}. <button type="button" class="pe-mini" id="reset-undo">Undo</button>`
+  document.getElementById('reset-undo')!.addEventListener('click', () => {
+    for (const [k, v] of Object.entries(r!.kept)) localStorage.setItem(k, v)
+    localStorage.removeItem(RESET_KEY)
+    location.reload()
+  })
+}
 let dropArmed = false
 let dropTimer = 0
 
@@ -4724,15 +5802,25 @@ dropLocalBtn.addEventListener('click', () => {
     // lost to this, and the button gave no sign it was about to happen.
     navLabel(dropLocalBtn, 'Confirm Reset')
     dropLocalBtn.classList.add('is-armed')
-    if (dirty) {
-      statusEl.textContent = 'Unsaved placements will be lost — Save first to keep them'
+    if (dirty || (toesApi?.dirtyCount() ?? 0) > 0) {
+      const n = (dirty ? Math.max(1, changedItems.size) : 0) + (toesApi?.dirtyCount() ?? 0)
+      statusEl.textContent = `Clears ${n} unsaved change${n === 1 ? '' : 's'} (Undo after)`
       statusEl.className = 'status-warn'
     }
     dropTimer = window.setTimeout(disarmDrop, 3000)
     return
   }
   disarmDrop()
-  for (const k of [SAVE_KEY, LABEL_KEY, STATION_KEY]) localStorage.removeItem(k)
+  // Every draft is kept before it is cleared, and the page after the reload offers
+  // Undo (resetUndo): Reset used to throw an editing session away with no copy
+  // (the user's range renames, 19 Dec 2026: "FIX THE FUCKING RESET BUTTON")
+  const kept: Record<string, string> = {}
+  for (let i = 0; i < localStorage.length; i++) {
+    const k = localStorage.key(i)!
+    if (draftKeys().includes(k) || k.startsWith('toes-journal-')) kept[k] = localStorage.getItem(k)!
+  }
+  localStorage.setItem(RESET_KEY, JSON.stringify({ at: Date.now(), kept }))
+  for (const k of draftKeys()) localStorage.removeItem(k)
   toesApi?.revert()
   // Reload rather than re-read: the coordinates are already spread across the
   // city array, the markers and the placement cache, and putting the files back
@@ -4748,7 +5836,7 @@ function disarmDelete() {
 }
 
 deleteBtn.addEventListener('click', () => {
-  const name = selectedLabel?.text ?? selectedStation?.name
+  const name = selectedLabel?.text ?? selectedStation?.name ?? selectedFeature?.name
   if (!name) {
     statusEl.textContent = 'Nothing selected'
     statusEl.className = ''
@@ -4781,6 +5869,12 @@ deleteBtn.addEventListener('click', () => {
     selectedStation = null
     saveStationProgress()
     updateStations()
+  } else if (selectedFeature) {
+    features.splice(features.indexOf(selectedFeature), 1)
+    selectedFeature = null
+    saveFeatureProgress()
+    rebuildFeatures()
+    featEditLayer.clearLayers()
   }
   setSpanTarget(null)
   setPlacing(false)
@@ -4793,7 +5887,7 @@ deleteBtn.addEventListener('click', () => {
   statusEl.className = 'status-done'
 })
 
-document.getElementById('place-add-label')!.addEventListener('click', () => {
+function addLabel() {
   // Born unplaced, so it lands in the Unassigned panel rather than silently
   // appearing at some default spot on the map
   const def: LabelDef = { text: 'New Label', type: 'nation', x: null, y: null, minZoom: 0 }
@@ -4805,17 +5899,458 @@ document.getElementById('place-add-label')!.addEventListener('click', () => {
   selectLabel(def)
   renameInput.focus()
   renameInput.select()
-})
+}
 
-document.getElementById('place-add-station')!.addEventListener('click', () => {
+function addStation() {
   const station: Station = { name: 'New Station', continent: '', x: null, y: null }
   stations.push(station)
-  if (tab !== 'labels') setTab('labels', false)
+  if (tab !== 'features') setTab('features', false)
   touched(station)
   selectStation(station)
   renameInput.focus()
   renameInput.select()
+}
+
+// --- Feature Placer and River Names (dev) ---
+//
+// A region or an archipelago is a curve: Draw arms the map, each click adds a
+// point, and Finish (or Enter, or Escape) ends it. Once drawn, its points are
+// handles on the map: drag one to move it, right-click one to take it out, click
+// the dashed curve between two to add one there. A peak is a point, placed and
+// dragged like a station. A river's name is not placed at all; the River Names
+// tab gives a real river the name it goes by in Avium, or keeps it off the map.
+
+const FEATURE_KEY = 'avium-features'
+const RIVER_KEY = 'avium-river-names'
+// the river names file as it stood when the draft was last loaded (see the load below)
+const RIVER_BASE_KEY = 'avium-river-names-base'
+
+function saveFeatureProgress() {
+  markDirty()
+  localStorage.setItem(FEATURE_KEY, JSON.stringify(features))
+}
+function saveRiverProgress() {
+  markDirty()
+  localStorage.setItem(RIVER_KEY, JSON.stringify(riverNames))
+}
+if (DEV) {
+  try {
+    const f = localStorage.getItem(FEATURE_KEY)
+    if (f) features.splice(0, features.length, ...(JSON.parse(f) as Feature[]))
+    // the draft too, and kept as a change so the next Save writes the names
+    if (applyRangeNames() + migrateTiers()) saveFeatureProgress()
+    const r = localStorage.getItem(RIVER_KEY)
+    if (r) {
+      // A name in the file that the draft does not have was added to the file
+      // after the draft was made (by hand or by another session): it is laid over
+      // the draft and kept as a change, so the next Save writes it instead of
+      // dropping it, as the range renames once were (19 Dec 2026)
+      // Three ways: the file as it was when the draft was last loaded is kept
+      // (RIVER_BASE_KEY), so a name the file changed since then wins over the
+      // draft's copy of the old one, and the draft's own edits stand elsewhere.
+      // Without a record yet, the file is taken as unchanged (the draft's edits
+      // stand) except for the five renames of 19 Dec 2026 that briefly carried "River"
+      // ("Why would you add river bruh, fix this NOW").
+      const fromFile = { ...riverNames }
+      const draft = JSON.parse(r) as Record<string, string>
+      let base: Record<string, string> | null = null
+      try { base = JSON.parse(localStorage.getItem(RIVER_BASE_KEY) ?? 'null') } catch { base = null }
+      base ??= { ...fromFile, Mekong: 'Palalang River', Lancang: 'Cangbi River', Hong: 'Crimson River', Sreng: 'Stung River', 'Tonle Sap': 'Sea Lake River' }
+      for (const k of Object.keys(riverNames)) delete riverNames[k]
+      Object.assign(riverNames, draft)
+      let changed = 0
+      for (const [k, v] of Object.entries(fromFile)) {
+        if (!(k in riverNames) || (base[k] !== v && riverNames[k] !== v)) { riverNames[k] = v; changed++ }
+      }
+      if (changed) saveRiverProgress()
+    }
+    localStorage.setItem(RIVER_BASE_KEY, JSON.stringify(riverNamesFile))
+  } catch {
+    // an unreadable draft: the files stand
+  }
+  rebuildFeatures()
+}
+
+// Edit overlays: the curve being shaped, its points, a picked river's line
+const featEditLayer = L.layerGroup().addTo(map)
+
+function syncFeatureEdit() {
+  featEditLayer.clearLayers()
+  if (!DEV || !tab) return
+  const f = selectedFeature
+  if (tab === 'rivers' && selectedRiver) {
+    for (const rl of riverLines) {
+      if (rl.r.name !== selectedRiver) continue
+      L.polyline(rl.r.pts.map(([x, y]) => px(x, y)), { color: '#ff9f0a', weight: 4, opacity: 0.8, interactive: false }).addTo(featEditLayer)
+    }
+    return
+  }
+  if (tab !== 'features' || !f) return
+  if (f.kind === 'peak') {
+    if (f.x == null || f.y == null) return
+    const h = L.marker(px(f.x, f.y), {
+      icon: L.divIcon({ className: 'feat-handle feat-handle-peak', iconSize: [14, 14], iconAnchor: [7, 7] }),
+      draggable: true,
+    }).addTo(featEditLayer)
+    h.on('drag', () => {
+      ;[f.x, f.y] = toPx(h.getLatLng())
+      rebuildFeatures(false)
+    })
+    h.on('dragend', () => {
+      touched(f)
+      saveFeatureProgress()
+      statusEl.textContent = `${f.name} → ${f.x}, ${f.y}`
+      syncEditRow()
+    })
+    return
+  }
+  const path = f.path ?? []
+  if (path.length >= 2) {
+    const line = (featureGeom(f)?.pts ?? spline(path)).map(([x, y]) => px(x, y))
+    L.polyline(line, {
+      color: '#fff', weight: 2, opacity: 0.85, dashArray: '5 5', className: 'feat-guide', interactive: false,
+    }).addTo(featEditLayer)
+    // What the pointer takes hold of: the dashed line is two pixels wide, so an
+    // unseen line of 14 lies along it
+    const guide = L.polyline(line, { color: '#fff', weight: 14, opacity: 0, className: 'feat-grab' }).addTo(featEditLayer)
+    // Dragged, the line moves the whole curve (a dot moves only itself)
+    guide.on('mousedown', (e: L.LeafletMouseEvent) => {
+      if (placing) return
+      L.DomEvent.stop(e)
+      dragWholeFeature(f, e.originalEvent)
+    })
+    // A click on the curve puts a new point into the stretch of it nearest the click
+    guide.on('click', (e: L.LeafletMouseEvent) => {
+      L.DomEvent.stop(e)
+      if (placing || featDragged) return
+      const [x, y] = toPx(e.latlng)
+      let best = 0
+      let bestD = Infinity
+      for (let i = 0; i < path.length - 1; i++) {
+        const [ax, ay] = path[i]
+        const [bx, by] = path[i + 1]
+        const dx = bx - ax, dy = by - ay
+        const t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1)))
+        const d = Math.hypot(ax + dx * t - x, ay + dy * t - y)
+        if (d < bestD) { bestD = d; best = i }
+      }
+      path.splice(best + 1, 0, [x, y])
+      featureChanged(f)
+      syncFeatureEdit()
+    })
+  }
+  path.forEach((p, i) => {
+    const h = L.marker(px(p[0], p[1]), {
+      icon: L.divIcon({ className: 'feat-handle' + (i === 0 ? ' feat-handle-start' : ''), iconSize: [11, 11], iconAnchor: [5.5, 5.5] }),
+      draggable: !placing,
+    }).addTo(featEditLayer)
+    h.on('drag', () => {
+      path[i] = toPx(h.getLatLng())
+      rebuildFeatures(false)
+    })
+    h.on('dragend', () => {
+      featureChanged(f)
+      syncFeatureEdit()
+    })
+    h.on('contextmenu', (e: L.LeafletMouseEvent) => {
+      L.DomEvent.stop(e)
+      if (path.length <= 2) {
+        statusEl.textContent = 'A curve needs two points'
+        statusEl.className = 'status-warn'
+        return
+      }
+      path.splice(i, 1)
+      featureChanged(f)
+      syncFeatureEdit()
+    })
+  })
+}
+
+// Moving a whole curve: from a press on its line or its name, every point goes
+// with the pointer; a press that does not move is left to be a click (the user,
+// 18 Dec 2026: "I wanna be able to drag to move ranges if I don't click on a dot")
+let featDragged = false
+function dragWholeFeature(f: Feature, down: MouseEvent) {
+  const path = f.path
+  if (!path?.length) return
+  const from = toPx(map.mouseEventToLatLng(down))
+  const orig = path.map(p => [p[0], p[1]] as Pt)
+  featDragged = false
+  map.dragging.disable()
+  const move = (ev: MouseEvent) => {
+    if (!featDragged && Math.hypot(ev.clientX - down.clientX, ev.clientY - down.clientY) < 4) return
+    featDragged = true
+    const [x, y] = toPx(map.mouseEventToLatLng(ev))
+    orig.forEach((p, i) => { path[i] = [p[0] + x - from[0], p[1] + y - from[1]] })
+    rebuildFeatures(false)
+    syncFeatureEdit()
+  }
+  const up = () => {
+    document.removeEventListener('mousemove', move)
+    document.removeEventListener('mouseup', up)
+    map.dragging.enable()
+    if (featDragged) {
+      featureChanged(f)
+      syncFeatureEdit()
+      statusEl.textContent = `${f.name} moved`
+      statusEl.className = ''
+      // the click that follows the release is not a new point
+      setTimeout(() => { featDragged = false }, 0)
+    }
+  }
+  document.addEventListener('mousemove', move)
+  document.addEventListener('mouseup', up)
+}
+
+function featureChanged(f: Feature) {
+  touched(f)
+  saveFeatureProgress()
+  rebuildFeatures()
+  syncEditRow()
+}
+
+function selectFeature(f: Feature, fly = true) {
+  selectedFeature = f
+  selectedRiver = null
+  selectedCity = null
+  selectedLabel = null
+  selectedStation = null
+  setSpanTarget(null)
+  // A peak with no point is armed at once, as a city is; a curve waits for Draw
+  setPlacing(f.kind === 'peak' && f.x == null)
+  renderResults()
+  rebuildFeatures()
+  syncFeatureEdit()
+  if (!fly) return
+  if (f.kind === 'peak' && f.x != null && f.y != null) focusOn(f.x, f.y, Math.max(map.getZoom(), peakOn(f)))
+  else if (f.path?.length) {
+    const xs = f.path.map(p => p[0]), ys = f.path.map(p => p[1])
+    map.fitBounds(L.latLngBounds(px(Math.min(...xs), Math.max(...ys)), px(Math.max(...xs), Math.min(...ys))).pad(0.4), { animate: false })
+  }
+}
+
+function pickFeature(f: Feature) {
+  if (tab !== 'features') setTab('features', false)
+  selectFeature(f, false)
+}
+
+function selectRiver(name: string, fly = true) {
+  selectedRiver = name
+  selectedFeature = null
+  selectedCity = null
+  selectedLabel = null
+  selectedStation = null
+  setSpanTarget(null)
+  setPlacing(false)
+  renderResults()
+  updateFeatures()
+  syncFeatureEdit()
+  if (!fly) return
+  const lines = riverLines.filter(rl => rl.r.name === name)
+  if (!lines.length) return
+  const all = lines.flatMap(rl => rl.r.pts)
+  const xs = all.map(p => p[0]), ys = all.map(p => p[1])
+  map.fitBounds(L.latLngBounds(px(Math.min(...xs), Math.max(...ys)), px(Math.max(...xs), Math.min(...ys))).pad(0.15), { animate: false })
+}
+
+function pickRiver(name: string) {
+  if (tab !== 'rivers') setTab('rivers', false)
+  selectRiver(name, false)
+}
+
+// Enter or Escape ends a curve being drawn
+document.addEventListener('keydown', e => {
+  if (!placing || !selectedFeature || selectedFeature.kind === 'peak') return
+  if (e.key !== 'Enter' && e.key !== 'Escape') return
+  if ((e.target as HTMLElement).closest('input, textarea')) return
+  e.preventDefault()
+  finishDrawing()
 })
+
+function finishDrawing() {
+  const f = selectedFeature
+  setPlacing(false)
+  if (!f) return
+  if ((f.path?.length ?? 0) < 2) {
+    statusEl.textContent = 'A curve needs two points'
+    statusEl.className = 'status-warn'
+  }
+  syncFeatureEdit()
+  renderResults()
+}
+
+// A click on the map while a feature is armed
+function placeFeatureAt(x: number, y: number): boolean {
+  const f = selectedFeature
+  if (!f) return false
+  if (f.kind === 'peak') {
+    f.x = x
+    f.y = y
+    setPlacing(false)
+    featureChanged(f)
+    syncFeatureEdit()
+    renderResults()
+    return true
+  }
+  ;(f.path ??= []).push([x, y])
+  featureChanged(f)
+  syncFeatureEdit()
+  statusEl.textContent = `${f.path.length} point${f.path.length === 1 ? '' : 's'}: Enter or Finish to end`
+  statusEl.className = ''
+  return true
+}
+
+// The kind is still 'region' in the data; the user calls them ranges (18 Dec 2026)
+const NEW_FEATURE: Record<FeatureKind, string> = { region: 'New Range', archipelago: 'New Archipelago', peak: 'New Peak' }
+function addFeature(kind: FeatureKind) {
+  const f: Feature = kind === 'peak' ? { name: NEW_FEATURE[kind], kind, x: null, y: null } : { name: NEW_FEATURE[kind], kind, path: [] }
+  features.push(f)
+  if (tab !== 'features') setTab('features', false)
+  touched(f)
+  saveFeatureProgress()
+  selectFeature(f, false)
+  // A new curve starts drawing straight away
+  if (kind !== 'peak') setPlacing(true)
+  renameInput.focus()
+  renameInput.select()
+}
+
+const featKindSeg = document.getElementById('feat-kind')!
+featKindSeg.addEventListener('click', e => {
+  const b = (e.target as HTMLElement).closest('[data-k]') as HTMLElement | null
+  const f = selectedFeature
+  if (!b || !f || f.kind === 'peak') return
+  f.kind = b.dataset.k as FeatureKind
+  featureChanged(f)
+  renderResults()
+})
+
+const elevInput = document.getElementById('feat-elev') as HTMLInputElement
+elevInput.addEventListener('input', () => {
+  const f = selectedFeature
+  if (!f || f.kind !== 'peak') return
+  const n = Number(elevInput.value.replace(/[,\s]/g, ''))
+  if (elevInput.value.trim() === '') delete f.elevation
+  else if (isFinite(n) && n > 0) f.elevation = Math.round(n)
+  else return
+  touched(f)
+  saveFeatureProgress()
+  rebuildFeatures()
+  syncZoom()
+})
+
+const riverShownSeg = document.getElementById('river-shown')!
+riverShownSeg.addEventListener('click', e => {
+  const b = (e.target as HTMLElement).closest('[data-k]') as HTMLElement | null
+  const real = selectedRiver
+  if (!b || real == null) return
+  if (b.dataset.k === 'hidden') riverNames[real] = ''
+  else if (riverNames[real] === '') delete riverNames[real]
+  riverEdited(real)
+})
+
+function riverEdited(real: string) {
+  // a new name can join a river to another, or part them, which changes its course and its rank
+  rebuildCourses()
+  changedItems.add({ river: real })
+  saveRiverProgress()
+  rebuildFeatures()
+  syncEditRow()
+  renderResults()
+}
+
+// The Span slider: how much of its line a range's name covers (Feature.span),
+// the same at every zoom (the user, 18 Dec 2026: "Let me edit how much each label
+// spans of its arc as a slider below the zoom thing"). Auto gives it back to
+// REGION_SPAN.
+const arcRange = document.getElementById('arc-range') as HTMLInputElement
+const arcVal = document.getElementById('arc-val')!
+function syncArc() {
+  const f = selectedFeature
+  if (!DEV || !f || f.kind !== 'region') return
+  const span = f.span ?? REGION_SPAN
+  document.getElementById('arc-auto')!.hidden = f.span == null
+  if (document.activeElement !== arcRange) arcRange.value = String(Math.round(span * 100))
+  arcVal.textContent = `${Math.round(span * 100)}%`
+}
+arcRange.addEventListener('input', () => {
+  const f = selectedFeature
+  if (!f || f.kind !== 'region') return
+  f.span = Number(arcRange.value) / 100
+  touched(f)
+  saveFeatureProgress()
+  rebuildFeatures(false)
+  syncArc()
+})
+arcRange.addEventListener('change', () => {
+  const f = selectedFeature
+  if (f) featureChanged(f)
+})
+document.getElementById('arc-auto')!.addEventListener('click', () => {
+  const f = selectedFeature
+  if (!f) return
+  delete f.span
+  featureChanged(f)
+  syncArc()
+})
+
+// The Tier buttons: the tier the range is in, worked out from its line until
+// one is picked; Auto gives it back (19 Dec 2026)
+const tierSeg = document.getElementById('tier-seg')!
+function syncTier() {
+  const f = selectedFeature
+  if (!DEV || !f || f.kind !== 'region') return
+  const t = tierOf(f)
+  for (const b of tierSeg.querySelectorAll<HTMLElement>('[data-t]')) b.classList.toggle('on', Number(b.dataset.t) === t)
+  document.getElementById('tier-auto')!.hidden = f.tier == null
+}
+tierSeg.addEventListener('click', e => {
+  const b = (e.target as HTMLElement).closest('[data-t]') as HTMLElement | null
+  const f = selectedFeature
+  if (!b || !f || f.kind !== 'region') return
+  f.tier = Number(b.dataset.t) as Tier
+  featureChanged(f)
+  syncTier()
+})
+document.getElementById('tier-auto')!.addEventListener('click', () => {
+  const f = selectedFeature
+  if (!f) return
+  delete f.tier
+  featureChanged(f)
+  syncTier()
+})
+
+document.getElementById('zoom-auto')!.addEventListener('click', () => {
+  const f = selectedFeature
+  if (!f) return
+  delete f.minZoom
+  delete f.maxZoom
+  featureChanged(f)
+  syncZoom()
+})
+
+// One row per river by its real name, in the River Names list; the lines with
+// no real name after them, one row each, by the nation and city they are near
+interface RiverRow { real: string; rank: number; near?: string }
+let riverRowsCache: RiverRow[] | null = null
+function riverRows(): RiverRow[] {
+  if (riverRowsCache && riverRowsCache.length) return riverRowsCache
+  const best = new Map<string, number>()
+  const loose: RiverRow[] = []
+  for (const r of rivers) {
+    if (r.unnamed) loose.push({ real: r.name, rank: 99, near: r.near ?? '' })
+    else best.set(r.name, Math.min(best.get(r.name) ?? Infinity, r.rank))
+  }
+  const nation = (n: string) => n.split(', ')[1] ?? ''
+  riverRowsCache = [
+    ...[...best].map(([real, rank]) => ({ real, rank })).sort((a, b) => a.rank - b.rank || a.real.localeCompare(b.real)),
+    ...loose.sort((a, b) => nation(a.near!).localeCompare(nation(b.near!)) || a.near!.localeCompare(b.near!)),
+  ]
+  return riverRowsCache
+}
+
+const riverKind = (key: string) =>
+  key.startsWith('drawn@') ? 'Hand-drawn line' : key.startsWith('onward@') ? 'Onward line' : 'Unnamed line'
 
 function download(name: string, data: unknown) {
   const blob = new Blob([JSON.stringify(data, null, 2) + '\n'], { type: 'application/json' })
@@ -4853,6 +6388,8 @@ saveBtn.addEventListener('click', async () => {
     { file: 'places.json', text: placesText },
     { file: 'labels.json', data: labelDefs },
     { file: 'stations.json', data: stations },
+    { file: 'features.json', data: features },
+    { file: 'river-names.json', data: riverNames },
   ]
   // Everything goes in one request: each file the server writes reloads the page,
   // so a save sent in pieces could be cut off by its own first reload. The
@@ -4906,7 +6443,11 @@ window.addEventListener('beforeunload', (e) => {
 const tabButtons = [...document.querySelectorAll<HTMLButtonElement>('.pp-tab[data-tab]')]
 
 function setTab(next: PlacerTab | null, focus = true) {
+  // every range shows in the Feature Placer (allRanges), so the ranges and the
+  // city names that make way for them are worked out again going in or out
+  const rangesChange = (tab === 'features') !== (next === 'features')
   tab = next
+  if (rangesChange) rebuildFeatures()
   for (const b of tabButtons) b.classList.toggle('is-on', b.dataset.tab === next)
   // Cities step back while the labels are being worked, and the other way round
   document.body.classList.toggle('placer-labels', DEV && next === 'labels')
@@ -4914,10 +6455,17 @@ function setTab(next: PlacerTab | null, focus = true) {
   selectedCity = null
   selectedLabel = null
   selectedStation = null
+  selectedFeature = null
+  selectedRiver = null
   focusedCity = null
   setSpanTarget(null)
   setPlacing(false)
   closePlaceMenu()
+  document.body.classList.toggle('placer-features', DEV && next === 'features')
+  document.body.classList.toggle('placer-rivers', DEV && next === 'rivers')
+  document.body.classList.toggle('placer-cities', DEV && next === 'cities')
+  syncFeatureEdit()
+  updateFeatures()
   searchInput.value = ''
   syncNationFilter()
   renderResults()
@@ -4947,298 +6495,566 @@ document.getElementById('rail-collapse')!.addEventListener('click', () => {
   map.invalidateSize()
 })
 
-// --- Explore ---
+// --- Geography ---
 //
-// The photographed cities as photographs: each one stands on the map as a small
-// rounded-square pin of its own picture, the rest of the map dimmed around them.
-// Pins that would overlap merge into one showing the biggest city's photo and a
-// count, and the groups are worked out once per zoom from the closest zoom
-// outward, so zooming in only ever splits a group and a city that has its own
-// pin keeps it. A route through all of them drives a tour bar and the gallery.
+// The natural features as a list and as a mode of the map, in Explore's place
+// (the user, 19 Dec 2026: "Remove "explore" and replace it with something that
+// will let you view ranges & peaks (soon) right now, and then also archipelagos
+// and whatnot later", then "Both. Call it geography"). The tab lists the ranges,
+// tier by tier and longest first, then the placed peaks by height, and shows
+// every range on the map at once with its line traced (allRanges). A row, a name
+// or a line opens the feature's panel and frames it. The tab again or another
+// tab ends it. (Explore's step-through bar came along at first and was removed:
+// "It was part of explore. Why is it there", 19 Dec 2026.)
 
-const PIN = 40 // the photo square
-const TIP = 7 // the pointer under it, whose tip is the city
+const geoLines = L.layerGroup()
+// One canvas for all the lines: 59 dashed SVG paths of hundreds of points each
+// were redrawn on every frame of a zoom
+const geoRenderer = L.canvas({ padding: 0.3, tolerance: 6 })
+// every GEO_LINE_STEP-th point of a fitted line (1.5 map px apart) is plenty
+const GEO_LINE_STEP = 6
+let geoIdx = -1
 
-let touring = false
-let tourIdx = 0
+const placedPeak = (f: Feature) => f.kind === 'peak' && f.x != null && f.y != null
 
-map.createPane('explore-cards')
-map.getPane('explore-cards')!.style.zIndex = '620' // over the dimmed markers at 600
-const cardLayer = L.layerGroup()
-const cardMarkers = new Map<City, L.Marker>()
+function geoItems(): Feature[] {
+  const ranges = features
+    .filter(f => f.kind === 'region' && featureGeom(f))
+    // longest first within a tier, in km on the ground: the length of the line on
+    // the map is stretched unevenly by the projection and ordered them wrongly
+    // (the user, 19 Dec 2026: "organize within each tier by length")
+    .sort((a, b) => tierOf(a) - tierOf(b) || rangeKm(b) - rangeKm(a))
+  const peaks = features.filter(placedPeak).sort((a, b) => (b.elevation ?? 0) - (a.elevation ?? 0))
+  return [...ranges, ...peaks]
+}
 
-// A closed loop through every photographed city: nearest neighbour from the
-// westernmost, then 2-opt until no two legs cross. Forty-odd points, so this is
-// instant, and it is worked out once.
-let route: City[] | null = null
-function tourRoute(): City[] {
-  if (route) return route
-  const pts = [...(photoSet ?? [])].filter(c => c.x != null && c.y != null)
-  const d = (a: City, b: City) => Math.hypot(a.x! - b.x!, a.y! - b.y!)
-  const left = pts.sort((a, b) => a.x! - b.x!)
-  const tour: City[] = left.length ? [left.shift()!] : []
-  while (left.length) {
-    const last = tour[tour.length - 1]
-    let bi = 0
-    for (let i = 1; i < left.length; i++) if (d(last, left[i]) < d(last, left[bi])) bi = i
-    tour.push(left.splice(bi, 1)[0])
-  }
-  const n = tour.length
-  for (let improved = n > 3; improved; ) {
-    improved = false
-    for (let i = 0; i < n - 1; i++) {
-      for (let j = i + 2; j < n; j++) {
-        if (i === 0 && j === n - 1) continue
-        const a = tour[i], b = tour[i + 1], c = tour[j], e = tour[(j + 1) % n]
-        if (d(a, c) + d(b, e) < d(a, b) + d(c, e) - 1e-9) {
-          tour.splice(i + 1, j - i, ...tour.slice(i + 1, j + 1).reverse())
-          improved = true
-        }
-      }
+// A range's length along its fitted line, leg by leg on the sphere
+const kmCache = new WeakMap<PathGeom, number>()
+function rangeKm(f: Feature): number {
+  const g = featureGeom(f)
+  if (!g) return 0
+  const hit = kmCache.get(g)
+  if (hit != null) return hit
+  let km = 0
+  for (let i = 1; i < g.pts.length; i++) km += geoKm(toGeo(g.pts[i - 1][0], g.pts[i - 1][1]), toGeo(g.pts[i][0], g.pts[i][1]))
+  kmCache.set(g, km)
+  return km
+}
+
+// Whose territory a point is: public/nations.png, written with the zones by
+// scripts/nationmap.mjs (byte n is nationmap.json's names[n - 1], 0 none),
+// fetched the first time Geography opens
+const nationNames = (nationMapData as { lookup: number; names: string[] }).names
+const NATION_LOOKUP = (nationMapData as { lookup: number }).lookup
+let nationLook: Uint8Array | null = null
+let nationLookLoad: Promise<void> | null = null
+function loadNationLookup(): Promise<void> {
+  return (nationLookLoad ??= new Promise<void>(resolve => {
+    const img = new Image()
+    img.onload = () => {
+      const c = document.createElement('canvas')
+      c.width = c.height = NATION_LOOKUP
+      const ctx = c.getContext('2d')!
+      ctx.drawImage(img, 0, 0)
+      const rgba = ctx.getImageData(0, 0, NATION_LOOKUP, NATION_LOOKUP).data
+      nationLook = new Uint8Array(NATION_LOOKUP * NATION_LOOKUP)
+      for (let i = 0; i < nationLook.length; i++) nationLook[i] = rgba[i * 4]
+      resolve()
     }
-  }
-  return (route = tour)
+    img.onerror = () => {
+      nationLookLoad = null
+      resolve()
+    }
+    img.src = 'nations.png'
+  }))
+}
+function nationAtPx(x: number, y: number): string | null {
+  if (!nationLook || x < 0 || y < 0 || x >= CONTENT || y >= CONTENT) return null
+  const k = CONTENT / NATION_LOOKUP
+  const v = nationLook[Math.floor(y / k) * NATION_LOOKUP + Math.floor(x / k)]
+  return v ? nationNames[v - 1] ?? null : null
 }
 
-// Which side of its city a pin stands on: above, right, left or below, tried in
-// that order. A pin that has no room above can lean off to a side before it has
-// to fold into a neighbour's group.
-type Side = 't' | 'r' | 'l' | 'b'
-const SIDES: Side[] = ['t', 'r', 'l', 'b']
-type Cluster = { rep: City; members: City[]; side: Side }
-const clusterCache = new Map<number, Cluster[]>()
-const zKey = (z: number) => Math.min(MAX_ZOOM, Math.max(2, Math.round(z * 2) / 2))
-
-// The ground a pin and its name take up at a zoom, in the placer's screen space.
-// Above, the name sits under the pointer's tip; on any other side it sits under
-// the photo.
-function pinBox(c: City, z: number, side: Side): Box {
-  const box = sideBox(c, z, side)
-  // Room for a group's count badge, which hangs off the photo's top right corner
-  return { x: box.x, y: box.y - 9, w: box.w + 12, h: box.h + 9 }
-}
-
-function sideBox(c: City, z: number, side: Side): Box {
-  const pt = ptAt(c, z)
-  const half = Math.max(PIN + 6, c.name.length * 6.4 + 6) / 2
-  const reach = PIN + TIP
-  if (side === 't') return { x: pt.x - half, y: pt.y - reach - 4, w: half * 2, h: reach + 22 }
-  if (side === 'b') return { x: pt.x - half, y: pt.y - 4, w: half * 2, h: reach + 22 }
-  const mid = side === 'r' ? pt.x + TIP + PIN / 2 : pt.x - TIP - PIN / 2
-  const x0 = Math.min(mid - half, side === 'r' ? pt.x + TIP - 3 : pt.x - reach - 3)
-  const x1 = Math.max(mid + half, side === 'r' ? pt.x + reach + 3 : pt.x - TIP + 3)
-  return { x: x0, y: pt.y - PIN / 2 - 3, w: x1 - x0, h: PIN + 22 }
-}
-
-// The groups at a zoom: the groups one half-step closer in, with any whose pins
-// would overlap here folded into the bigger one. The biggest city in a group is
-// always its face, at every zoom it is a group, so it never swaps for another.
-function clustersAt(z: number): Cluster[] {
-  const k = zKey(z)
-  const hit = clusterCache.get(k)
+// The nations a range runs through with the share of its line in each, the most
+// first (the user, 19 Dec 2026: "descending order for how much of that range is
+// in that nation"); a nation the line only grazes (under NATION_MIN) is left out.
+// The shares are of the whole line, so sea and unclaimed land leave them short of 1.
+const NATION_MIN = 0.03
+const shareCache = new WeakMap<PathGeom, { name: string; share: number }[]>()
+function rangeShares(f: Feature): { name: string; share: number }[] {
+  const g = featureGeom(f)
+  if (!g || !nationLook) return []
+  const hit = shareCache.get(g)
   if (hit) return hit
-  const from: Cluster[] =
-    k >= MAX_ZOOM
-      ? tourRoute().map(c => ({ rep: c, members: [c], side: 't' as Side }))
-      : clustersAt(k + 0.5).map(g => ({ rep: g.rep, members: [...g.members], side: 't' as Side }))
-  from.sort((a, b) => b.rep.gdp - a.rep.gdp)
-  // No pin may stand over another group's city, whichever side it leans
-  const spots = from.map(g => ptAt(g.rep, k))
-  const kept: { g: Cluster; box: Box }[] = []
-  for (const [i, g] of from.entries()) {
-    let box: Box | null = null
-    for (const side of SIDES) {
-      const b = pinBox(g.rep, k, side)
-      if (kept.some(o => boxesOverlap(o.box, b))) continue
-      if (spots.some((q, j) => j !== i && q.x > b.x && q.x < b.x + b.w && q.y > b.y && q.y < b.y + b.h)) continue
-      box = b
-      g.side = side
-      break
-    }
-    if (box) {
-      kept.push({ g, box })
-      continue
-    }
-    // Nowhere to stand: fold into the nearest group already placed
-    const pt = spots[i]
-    let into = kept[0]
-    let best = Infinity
-    for (const o of kept) {
-      const q = ptAt(o.g.rep, k)
-      const d = (q.x - pt.x) ** 2 + (q.y - pt.y) ** 2
-      if (d < best) { best = d; into = o }
-    }
-    if (into) into.g.members.push(...g.members)
-    else kept.push({ g, box: pinBox(g.rep, k, 't') })
+  const seen = new Map<string, number>()
+  let n = 0
+  for (let i = 0; i < g.pts.length; i += 3) {
+    n++
+    const o = nationAtPx(g.pts[i][0], g.pts[i][1])
+    if (o) seen.set(o, (seen.get(o) ?? 0) + 1)
   }
-  const res = kept.map(o => o.g)
-  clusterCache.set(k, res)
-  return res
+  const out = [...seen]
+    .filter(([, c]) => c >= Math.max(2, n * NATION_MIN))
+    .sort((a, b) => b[1] - a[1])
+    .map(([name, c]) => ({ name, share: c / n }))
+  shareCache.set(g, out)
+  return out
 }
+const rangeNations = (f: Feature) => rangeShares(f).map(s => s.name)
 
-// The first zoom at which a city stands on its own pin
-function soloZoom(c: City): number {
-  for (let k = 2; k <= MAX_ZOOM; k += 0.5) {
-    if (clustersAt(k).some(g => g.rep === c && g.members.length === 1)) return k
-  }
-  return MAX_ZOOM
-}
-
-function pinIcon(g: Cluster): L.DivIcon {
-  const c = g.rep
-  const more = g.members.length - 1
-  return L.divIcon({
-    className: `xp xp-${g.side}`,
-    html:
-      `<div class="xp-pin"><img src="${cardUrl(c)}" alt="">` +
-      `<span class="xp-cap"><b>${c.name}</b><span>${c.nation}${more ? ` · ${more} more` : ''}</span></span></div>` +
-      (more ? `<span class="xp-count">+${more}</span>` : '') +
-      `<i class="xp-tip"></i><span class="xp-name">${c.name}</span>`,
-    iconSize: [0, 0],
-    iconAnchor: [0, 0],
-  })
-}
-
-// Every photographed city, mapped to the pin that stands for it right now
-let pinOf = new Map<City, L.Marker>()
-
-function renderCards() {
-  cardLayer.clearLayers()
-  cardMarkers.clear()
-  pinOf = new Map()
-  carded = new Set()
-  if (!exploring) return
-  for (const g of clustersAt(map.getZoom())) {
-    const m = L.marker(px(g.rep.x!, g.rep.y!), {
-      icon: pinIcon(g),
-      pane: 'explore-cards',
-      keyboard: false,
-      riseOnHover: true,
+// The nations as rows: flag, name (opening the nation) and share
+function nationRows(rows: { name: string; share?: number }[]): string {
+  if (!rows.length) return ''
+  const body = rows
+    .map(({ name, share }) => {
+      const n = nationByName.get(norm(name))
+      const flag = n ? flagFor(n) : null
+      return (
+        `<div class="cp-row cp-nat"${n ? ` data-nation="${esc(n.name)}"` : ''}>` +
+        `<div class="cp-row-label">` +
+        (flag ? `<img class="cp-nat-flag" src="${flag.url}" alt="">` : `<span class="cp-nat-flag"></span>`) +
+        `<span class="${n ? 'cp-link' : ''}">${esc(name)}</span></div>` +
+        (share != null ? `<div class="cp-row-value">${Math.max(1, Math.round(share * 100))}%</div>` : '') +
+        `</div>`
+      )
     })
-    m.on('click', () => {
-      if (g.members.length === 1) return goTour(tourRoute().indexOf(g.rep))
-      // A group opens by zooming to where it first comes apart, centred on it
-      let k = zKey(map.getZoom()) + 0.5
-      while (k < MAX_ZOOM && clustersAt(k).find(h => h.rep === g.rep)!.members.length === g.members.length) k += 0.5
-      const cx = g.members.reduce((s, c) => s + c.x!, 0) / g.members.length
-      const cy = g.members.reduce((s, c) => s + c.y!, 0) / g.members.length
-      focusOn(cx, cy, Math.min(MAX_ZOOM, k))
-    })
-    cardLayer.addLayer(m)
-    cardMarkers.set(g.rep, m)
-    for (const c of g.members) {
-      pinOf.set(c, m)
-      carded.add(c)
-    }
-  }
-  syncExploreMarkers()
-  markCards()
+    .join('')
+  return `<div class="cp-section">${rows.length > 1 ? 'Nations' : 'Nation'}</div><div class="cp-card">${body}</div>`
 }
 
-function markCards() {
-  const cur = touring ? pinOf.get(tourRoute()[tourIdx]) : undefined
-  for (const m of cardMarkers.values()) {
-    const el = m.getElement()
-    if (!el) continue
-    el.classList.toggle('xp-on', m === cur)
-    m.setZIndexOffset(m === cur ? 1000 : 0)
-  }
+// A peak belongs to a range when it stands within PEAK_NEAR map px of its line
+const PEAK_NEAR = 60
+function nearLine(f: Feature, x: number, y: number): number {
+  const g = featureGeom(f)
+  if (!g) return Infinity
+  let d = Infinity
+  for (let i = 0; i < g.pts.length; i += 2) d = Math.min(d, Math.hypot(g.pts[i][0] - x, g.pts[i][1] - y))
+  return d
 }
-
-const xBar = document.getElementById('explore-bar')!
-const xLabel = document.getElementById('xb-label')!
-
-// The photographed city nearest the middle of the map you can actually see
-function nearestToView(): number {
-  const r = tourRoute()
-  const size = map.getSize()
-  const mid = map.containerPointToLatLng([(size.x + sidebarWidth()) / 2, size.y / 2])
-  let best = 0
-  let bd = Infinity
-  r.forEach((c, i) => {
-    const p = L.latLng(px(c.x!, c.y!))
-    const dd = (p.lat - mid.lat) ** 2 + (p.lng - mid.lng) ** 2
-    if (dd < bd) { bd = dd; best = i }
-  })
+function rangePeak(f: Feature): Feature | null {
+  let best: Feature | null = null
+  for (const p of features) {
+    if (!placedPeak(p) || p.elevation == null || nearLine(f, p.x!, p.y!) > PEAK_NEAR) continue
+    if (!best || p.elevation > (best.elevation ?? 0)) best = p
+  }
+  return best
+}
+function peakRange(p: Feature): Feature | null {
+  let best: Feature | null = null
+  let bd = PEAK_NEAR
+  for (const f of features) {
+    if (f.kind !== 'region') continue
+    const d = nearLine(f, p.x!, p.y!)
+    if (d <= bd) { bd = d; best = f }
+  }
   return best
 }
 
-function syncBar() {
-  const r = tourRoute()
-  if (!r.length) return
-  if (!touring) tourIdx = nearestToView()
-  xLabel.innerHTML = `<b>${r[tourIdx].name}</b><span>${tourIdx + 1} / ${r.length}</span>`
+const GEO_ICON = {
+  length:
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
+    '<path d="M4 12h16"/><path d="M7 9l-3 3 3 3"/><path d="M17 9l3 3-3 3"/></svg>',
+  peak:
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
+    '<path d="M3 19 10 6l4 7"/><path d="M11 19l5-8 5 8z"/></svg>',
 }
 
-function goTour(i: number) {
-  const r = tourRoute()
-  if (!r.length) return
-  touring = true
-  tourIdx = (i + r.length) % r.length
-  const c = r[tourIdx]
-  openCityPanel(c)
-  focusOn(c.x!, c.y!, Math.max(zKey(map.getZoom()), soloZoom(c)))
-  renderCards()
-  syncBar()
+function geoAbout(slug: string, lede: string): string {
+  return (
+    `<div class="cp-section cp-section-row">About` +
+    `<a class="cp-source" href="${TALOPEDIA + slug + '/'}" target="_blank" rel="noopener noreferrer">Talopedia<span aria-hidden="true">›</span></a></div>` +
+    `<div class="cp-about"><p class="cp-about-text">${esc(lede)}</p><button class="cp-more" hidden>More</button></div>`
+  )
 }
 
-// The first press goes to where the tour starts, the city nearest the view;
-// every press after that moves along the route
-function stepTour(dir: 1 | -1) {
-  goTour(touring ? tourIdx + dir : tourIdx)
-}
-
-// Explore is a mode of the map, not a page in the column: the tab switches it on
-// and off and stays lit while it is on, and the column is left clear for the map
-function startExplore() {
+// A range's or a peak's panel: its length (a range) or height (a peak), the
+// nations it runs through, its highest peak or its range, and the Talopedia's
+// article where there is one under its name
+function openFeaturePanel(f: Feature) {
+  if (measuring) return
+  const range = f.kind === 'region'
+  const top = range ? rangePeak(f) : null
+  const host = range ? null : peakRange(f)
+  const peakNation = range ? null : nationAtPx(f.x!, f.y!)
+  const nats = range ? rangeShares(f) : peakNation ? [{ name: peakNation }] : []
+  const stats: Stat[] = []
+  if (range) stats.push({ label: 'Length', icon: GEO_ICON.length, value: fmtKm(rangeKm(f)) })
+  const height = range ? top?.elevation : f.elevation
+  if (height) stats.push({ label: range ? 'Highest Peak' : 'Elevation', icon: GEO_ICON.peak, value: fmtElevation(height) })
+  cityPanel.innerHTML =
+    `<div class="cp-banner"><img alt=""></div>` +
+    `<button class="cp-close" aria-label="Close">✕</button>` +
+    `<div class="cp-name cp-geo">${esc(f.name)}</div>` +
+    `<div class="cp-native">${range ? `Mountain Range <span class="cp-sub">(Tier ${tierOf(f)})</span>` : 'Mountain Peak'}</div>` +
+    (stats.length ? statStrip(stats) : '') +
+    nationRows(nats) +
+    detailsCard([
+      top ? detailRow('Highest Peak', esc(top.name), true) : '',
+      host ? detailRow('Range', esc(host.name), true) : '',
+    ])
+  cityPanel.classList.remove('cp-closing')
+  cityPanel.hidden = false
+  document.body.classList.add('panel-open')
   closeSheetList()
-  exploring = true
-  touring = false
+  // The list and the panel share one slot, and closeSheetList leaves the list up
+  // in ?dev: there the panel opened underneath it, so a click on a range seemed
+  // to do nothing ("Clicking the mountain range doesn't even open it's menu?")
+  if (!bsList.hidden) {
+    searchOpen = false
+    bsList.hidden = true
+    bsHome.hidden = false
+  }
   markNavOpen(null)
-  document.body.classList.add('exploring')
-  cardLayer.addTo(map)
-  renderCards()
-  xBar.classList.remove('mb-closing')
-  xBar.hidden = false
-  syncBar()
+  cityPanel.querySelector('.cp-close')!.addEventListener('click', closeCityPanel)
+  const to = top ?? host
+  if (to) cityPanel.querySelector('.cp-card .cp-row-value.cp-link')?.addEventListener('click', () => goGeo(geoItems().indexOf(to)))
+  for (const row of cityPanel.querySelectorAll<HTMLElement>('.cp-nat[data-nation]')) {
+    const n = nationByName.get(norm(row.dataset.nation!))
+    if (n) row.querySelector('.cp-link')!.addEventListener('click', () => flyToNation(n))
+  }
+  const pic = byCityName(rangePhotos, f.name)
+  if (pic) {
+    const holder = cityPanel.querySelector('.cp-banner') as HTMLElement
+    const img = holder.querySelector('img') as HTMLImageElement
+    img.src = byCityName(rangeThumbs, f.name) ?? pic
+    img.dataset.full = pic
+    img.alt = f.name
+    holder.classList.add('cp-banner-show')
+  }
+  hideSheet()
+  openCityName = null
+  clearFocus()
+  openNationName = null
+  panelFeature = f
+  syncHash()
+  const open = () => !cityPanel.hidden && panelFeature === f && !!cityPanel.querySelector('.cp-geo')
+  // the nations wait on the lookup the first time
+  if (!nationLook) loadNationLookup().then(() => { if (nationLook && open()) openFeaturePanel(f) })
+  loadTalopediaIndex().then(async () => {
+    const slug = talopediaSlug(f.name)
+    const a = talopediaIndex.get(slug)
+    if (!a?.lede || !open() || cityPanel.querySelector('.cp-about')) return
+    const at = cityPanel.querySelector('.cp-strip') ?? cityPanel.querySelector('.cp-native')
+    at?.insertAdjacentHTML('afterend', geoAbout(slug, talopediaLead.get(slug) ?? a.lede))
+    wireAboutToggle()
+    if (talopediaLead.has(slug)) return
+    const lead = await loadLead(slug)
+    const text = cityPanel.querySelector('.cp-about-text')
+    if (!lead || !open() || !text) return
+    text.textContent = lead
+    wireAboutToggle()
+  })
 }
 
-function endExplore() {
-  if (!exploring) return
-  exploring = false
-  touring = false
-  markNavOpen(null)
-  document.body.classList.remove('exploring')
-  cardLayer.clearLayers()
-  cardMarkers.clear()
-  carded = new Set()
-  syncExploreMarkers()
-  map.removeLayer(cardLayer)
-  xBar.hidden = true
+// Frames a feature in the part of the map the column leaves clear
+function frameFeature(f: Feature) {
+  if (f.kind === 'region') {
+    const g = featureGeom(f)
+    if (!g) return
+    map.flyToBounds(L.latLngBounds(g.pts.map(([x, y]) => px(x, y))).pad(0.15), {
+      maxZoom: 6,
+      duration: 0.8,
+      paddingTopLeft: [sidebarWidth(), 0],
+    })
+    lastCover = sidebarWidth()
+  } else if (f.x != null && f.y != null) {
+    focusOn(f.x, f.y, Math.max(map.getZoom(), peakOn(f) + 0.5))
+  }
 }
 
-document.querySelector('.bs-btn[data-view="explore"]')!.addEventListener('click', () => {
-  if (exploring) endExplore()
-  else startExplore()
+// Every range's line, faint and dashed, the one open solid; a click opens it
+// Each range's crest drawn as a row of small upright peaks, the atlas sign for a
+// range, in place of the dashed lines (the user, 19 Dec 2026: "Replace the
+// dashed lines with something more mountain range like?"). One canvas a third
+// of the view larger on every side, redrawn when the map settles; while a zoom
+// animates it is scaled with the map as Leaflet's own layers are ("Don't work
+// smoothly with zooming": it was hidden and popped back). The open range's
+// peaks are larger and brighter. No mark is drawn along the stretch of line a
+// range's name covers (between its letters they read as part of the name), so
+// where the name is shown the marks run on beyond its ends. The lines are still
+// there, unseen, to take a click.
+const RIDGE_GAP = 18 // screen px between peak marks along a crest
+const RIDGE_PAD = 1 / 3 // of the view, drawn beyond each edge for a pan
+map.createPane('geo-ridges')
+map.getPane('geo-ridges')!.style.zIndex = '420'
+map.getPane('geo-ridges')!.style.pointerEvents = 'none'
+class RidgeLayer extends L.Layer {
+  private c = document.createElement('canvas')
+  private corner: L.LatLng | null = null
+  onAdd(m: L.Map) {
+    this.c.className = 'leaflet-zoom-animated'
+    this.c.style.transformOrigin = '0 0'
+    m.getPane('geo-ridges')!.appendChild(this.c)
+    // 'zoom' too: the wheel zooms the map a step every frame (the smooth zoom
+    // at the end of this file), and the names are laid afresh at each, so the
+    // marks have to be as well ("the range lines literally don't move smoothly
+    // with the name during zooming", 19 Dec 2026)
+    m.on('zoom moveend zoomend resize', this.draw, this)
+    m.on('zoomanim', this.animate, this)
+    this.draw()
+    return this
+  }
+  onRemove(m: L.Map) {
+    this.c.remove()
+    m.off('zoom moveend zoomend resize', this.draw, this)
+    m.off('zoomanim', this.animate, this)
+    return this
+  }
+  // the canvas scaled and moved to where the map is going, about its top left
+  animate(e: L.ZoomAnimEvent) {
+    const m = this._map
+    if (!m || !this.corner) return
+    const scale = m.getZoomScale(e.zoom, m.getZoom())
+    const at = (m as unknown as { _latLngToNewLayerPoint(l: L.LatLng, z: number, c: L.LatLng): L.Point })._latLngToNewLayerPoint(this.corner, e.zoom, e.center)
+    L.DomUtil.setTransform(this.c, at, scale)
+  }
+  draw() {
+    const m = this._map
+    if (!m) return
+    const view = m.getSize()
+    const padX = Math.round(view.x * RIDGE_PAD), padY = Math.round(view.y * RIDGE_PAD)
+    const size = L.point(view.x + 2 * padX, view.y + 2 * padY)
+    const dpr = window.devicePixelRatio || 1
+    const c = this.c
+    // resized only when the view is (a resize reallocates the canvas)
+    if (c.width !== size.x * dpr || c.height !== size.y * dpr) {
+      c.width = size.x * dpr
+      c.height = size.y * dpr
+      c.style.width = size.x + 'px'
+      c.style.height = size.y + 'px'
+    }
+    const tl = m.containerPointToLayerPoint([-padX, -padY])
+    this.corner = m.containerPointToLatLng([-padX, -padY])
+    L.DomUtil.setTransform(c, tl, 1)
+    const ctx = c.getContext('2d')!
+    ctx.setTransform(1, 0, 0, 1, 0, 0)
+    ctx.clearRect(0, 0, c.width, c.height)
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+    ctx.lineJoin = 'round'
+    ctx.lineCap = 'round'
+    const z = m.getZoom()
+    const sc = scaleAt(z)
+    const o = m.getPixelOrigin()
+    const ox = o.x + tl.x, oy = o.y + tl.y
+    // where each shown name lies along its line, as a share of the line
+    const held = new Map<Feature, [number, number]>()
+    for (const r of regionsAt(stepZoom(z))) {
+      const half = (Math.min(r.f.span ?? REGION_SPAN, REGION_FILL) * r.k) / 2
+      held.set(r.f, [r.mid - half, r.mid + half])
+    }
+    const items = geoItems()
+    const cur = items[geoIdx]
+    for (const f of items) {
+      if (f.kind !== 'region') continue
+      const g = featureGeom(f)
+      if (!g) continue
+      const on = f === cur
+      const w = on ? 5.5 : 4, h = on ? 6.5 : 4.5
+      // Marks stand at fixed points along the line, every `step` map px, where
+      // step is the finest spacing doubled until it is RIDGE_GAP on screen or
+      // more: zooming in spreads them and then puts one between each, so none
+      // slides along the line as the map zooms
+      let step = RIDGE_GAP / scaleAt(MAX_ZOOM)
+      while (step * sc < RIDGE_GAP) step *= 2
+      const name = held.get(f)
+      const n0 = name ? name[0] * g.length - step : Infinity, n1 = name ? name[1] * g.length + step : -Infinity
+      const marks: [number, number][] = []
+      for (let d = step; d < g.length; d += step) {
+        const p = g.at(d)
+        const x = p.x * sc - ox, y = p.y * sc - oy
+        if (x < -10 || y < -10 || x > size.x + 10 || y > size.y + 10) continue
+        if (d > n0 && d < n1) continue
+        marks.push([x, y])
+      }
+      if (!marks.length) continue
+      const path = () => {
+        ctx.beginPath()
+        for (const [x, y] of marks) {
+          ctx.moveTo(x - w, y + h / 2)
+          ctx.lineTo(x, y - h / 2)
+          ctx.lineTo(x + w, y + h / 2)
+        }
+      }
+      path()
+      ctx.strokeStyle = 'rgba(20, 16, 18, 0.55)'
+      ctx.lineWidth = on ? 4 : 3
+      ctx.stroke()
+      path()
+      ctx.strokeStyle = on ? 'rgba(255, 255, 255, 0.95)' : 'rgba(230, 235, 240, 0.6)'
+      ctx.lineWidth = on ? 1.8 : 1.3
+      ctx.stroke()
+    }
+  }
+}
+const ridges = new RidgeLayer()
+
+function drawGeoLines() {
+  geoLines.clearLayers()
+  const items = geoItems()
+  for (const f of items) {
+    if (f.kind !== 'region') continue
+    const g = featureGeom(f)
+    if (!g) continue
+    const pts = g.pts.filter((_, i) => i % GEO_LINE_STEP === 0 || i === g.pts.length - 1)
+    L.polyline(pts.map(([x, y]) => px(x, y)), {
+      renderer: geoRenderer,
+      color: '#fff',
+      weight: 10,
+      opacity: 0,
+      bubblingMouseEvents: false,
+    })
+      .on('click', () => goGeo(geoItems().indexOf(f)))
+      .addTo(geoLines)
+  }
+  if (map.hasLayer(ridges)) ridges.draw()
+}
+
+// The nations under a row's name as their flags, the most of the range first
+// (the user, 19 Dec 2026: "Replace nation names with flags"); a nation with no
+// flag shows its three letters. Past GEO_FLAGS the rest is a count.
+const GEO_FLAGS = 6
+function flagStrip(rows: { name: string; share?: number }[]): string {
+  if (!rows.length) return ''
+  const shown = rows.slice(0, GEO_FLAGS).map(({ name, share }) => {
+    const n = nationByName.get(norm(name))
+    const flag = n ? flagFor(n) : null
+    const tip = esc(name) + (share != null ? ` · ${Math.max(1, Math.round(share * 100))}%` : '')
+    return flag
+      ? `<img class="geo-flag" src="${flag.url}" alt="${esc(name)}" title="${tip}">`
+      : `<span class="geo-flag geo-flag-none" title="${tip}">${esc(n?.alpha3 || name.slice(0, 3).toUpperCase())}</span>`
+  })
+  const more = rows.length - GEO_FLAGS
+  return `<span class="geo-flags">${shown.join('')}${more > 0 ? `<span class="geo-more">+${more}</span>` : ''}</span>`
+}
+
+// Geography's tabs. Only Ranges is built; the rest are shown locked (the user,
+// 19 Dec 2026: "Add locked "coming soon" tabs for Lakes, Rivers, and
+// Archipelagos inside Geography") and do nothing when pressed.
+const GEO_TABS: { label: string; locked?: boolean }[] = [
+  { label: 'Ranges' },
+  { label: 'Lakes', locked: true },
+  { label: 'Rivers', locked: true },
+  { label: 'Archipelagos', locked: true },
+]
+const LOCK_ICON =
+  '<svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+  '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>'
+
+function renderGeoList() {
+  bsItems.innerHTML = ''
+  bsItems.scrollTop = 0
+  const frag = document.createDocumentFragment()
+  const tabs = document.createElement('li')
+  tabs.className = 'geo-tabs'
+  tabs.innerHTML = GEO_TABS.map(t =>
+    t.locked
+      ? `<button class="geo-tab geo-tab-locked" aria-disabled="true" title="Coming soon">${LOCK_ICON}${t.label}</button>`
+      : `<button class="geo-tab is-on">${t.label}</button>`
+  ).join('')
+  frag.appendChild(tabs)
+  const items = geoItems()
+  let head = ''
+  items.forEach((f, i) => {
+    const h = f.kind === 'region' ? `Tier ${tierOf(f)}` : 'Peaks'
+    if (h !== head) {
+      head = h
+      const count = items.filter(g => (g.kind === 'region' ? `Tier ${tierOf(g)}` : 'Peaks') === h).length
+      const li = document.createElement('li')
+      li.className = 'bs-ghead'
+      li.innerHTML = `<span>${h}</span><span class="bs-ghead-n">${count}</span>`
+      frag.appendChild(li)
+    }
+    const range = f.kind === 'region'
+    const nats = range ? rangeShares(f) : (n => (n ? [{ name: n }] : []))(nationAtPx(f.x!, f.y!))
+    const stat = range ? fmtKm(rangeKm(f)) : f.elevation ? fmtElevation(f.elevation) : ''
+    const strip = range ? byCityName(rangeStrips, f.name) ?? byCityName(rangePhotos, f.name) : undefined
+    const li = document.createElement('li')
+    li.className = 'geo-row' + (strip ? ' bs-pic' : '') + (i === geoIdx ? ' sel' : '')
+    if (strip) li.style.setProperty('--pic', `url("${strip}")`)
+    li.innerHTML =
+      `<span class="bs-cinfo"><span class="bs-cname"><span class="bs-ctext">${esc(f.name)}</span></span>` +
+      flagStrip(nats) + `</span>` +
+      `<span class="bs-cstat">${stat}</span>`
+    li.addEventListener('click', () => goGeo(i))
+    frag.appendChild(li)
+  })
+  bsItems.appendChild(frag)
+}
+
+function openGeoList() {
+  openColumn('Geography', false, 'geography')
+  renderGeoList()
+}
+
+function goGeo(i: number) {
+  const items = geoItems()
+  if (!items.length || i < 0) return
+  geoIdx = (i + items.length) % items.length
+  const f = items[geoIdx]
+  openFeaturePanel(f)
+  frameFeature(f)
+  drawGeoLines()
+}
+
+function startGeo() {
+  if (measuring) endMeasure()
+  closeExportBar()
+  geoOn = true
+  geoIdx = -1
+  document.body.classList.add('geography')
+  // The city markers go (updateCities reads geoOn). Nothing else is worked out
+  // again: the ranges, rivers and peaks stand where they do with the cities on,
+  // so opening and closing cost no placement pass (the user, 19 Dec 2026: "just
+  // opening the sidebar is laggy")
+  updateCities()
+  geoLines.addTo(map)
+  ridges.addTo(map)
+  drawGeoLines()
+  openGeoList()
+  loadNationLookup().then(() => {
+    if (geoOn && navOpen() === 'geography' && !bsList.hidden) renderGeoList()
+  })
+}
+
+function endGeo() {
+  if (!geoOn) return
+  geoOn = false
+  geoIdx = -1
+  panelFeature = null
+  document.body.classList.remove('geography')
+  geoLines.clearLayers()
+  map.removeLayer(geoLines)
+  ridges.remove()
+  markNavOpen(null)
+  updateCities()
+}
+
+// #range=Name and #peak=Name open that feature's panel and frame it, read here
+// rather than with the other deep links, which run before this section is
+{
+  const h = decodeURIComponent(location.hash.slice(1))
+  const m = h.match(/^(range|peak)=(.+)$/)
+  if (m) {
+    const want = norm(m[2])
+    const f = features.find(x => (m[1] === 'peak' ? x.kind === 'peak' : x.kind === 'region') && norm(x.name) === want)
+    if (f && (f.kind !== 'peak' || placedPeak(f))) {
+      openFeaturePanel(f)
+      frameFeature(f)
+    }
+  }
+}
+
+// The tab starts the mode; pressed again it reopens the list if a panel has
+// taken the column, else it ends the mode
+document.querySelector('.bs-btn[data-view="geography"]')!.addEventListener('click', () => {
+  if (!geoOn) startGeo()
+  else if (bsList.hidden) openGeoList()
+  else {
+    closeSheetList()
+    endGeo()
+  }
 })
 
-document.getElementById('xb-prev')!.addEventListener('click', () => stepTour(-1))
-document.getElementById('xb-next')!.addEventListener('click', () => stepTour(1))
-document.getElementById('xb-close')!.addEventListener('click', endExplore)
-
-document.addEventListener('keydown', e => {
-  if (!exploring || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return
-  if (e.target instanceof Element && e.target.closest('input, textarea, select')) return
-  e.preventDefault()
-  stepTour(e.key === 'ArrowLeft' ? -1 : 1)
-})
-
-map.on('zoomend', () => {
-  if (exploring) renderCards()
-})
-map.on('moveend', () => {
-  if (exploring && !touring) syncBar()
-})
 
 // Every way the column opens or closes ends in its hidden attribute flipping, so
 // that is the one place to watch. The callback runs after the code that flipped
@@ -5607,7 +7423,7 @@ const MODE_TILES: [MapMode, string, string][] = [
 const SHEET_GROUPS: [string, [keyof typeof modeAllows, string][]][] = [
   ['Shading', [['relief', 'Relief'], ['daylight', 'Day & Night']]],
   ['Lines', [['borders', 'Borders'], ['rivers', 'Rivers'], ['contours', 'Contour Lines']]],
-  ['Labels', [['territories', 'Nation Names'], ['water', 'Water Names'], ['cities', 'Cities'], ['stations', 'Research Stations']]],
+  ['Labels', [['territories', 'Nation Names'], ['water', 'Water Names'], ['cities', 'Cities'], ['stations', 'Research Stations'], ['riverNames', 'River Names'], ['features', 'Ranges & Archipelagos'], ['peaks', 'Mountain Peaks']]],
 ]
 const SHEET_ROWS = SHEET_GROUPS.flatMap(([, rows]) => rows)
 
@@ -5764,7 +7580,7 @@ timePage.querySelector('.tp-back')!.addEventListener('click', () => switchHalf('
 const timePageOpen = () => !timePage.hidden
 
 function openTimePage() {
-  endExplore()
+  endGeo()
   dismissPanel()
   irpDate.classList.add('is-on')
   timePage.hidden = false
@@ -6107,13 +7923,15 @@ toesApi = initToes({
     if (DEV) syncSaveCount()
   },
 })
+// after a Reset, its Undo (resetUndo) for the day the cleared drafts are kept
+resetUndo()
 
 // Leaving the map closes what was open on it (a place panel, a list, Measure,
-// Export, Explore), so coming back to it from a sheet opens the place fresh
+// Export, Geography), so coming back to it from a sheet opens the place fresh
 function closeMapTools() {
   if (measuring) endMeasure()
   closeExportBar()
-  endExplore()
+  endGeo()
   closeSheetList()
   // at once, not with its closing animation: that would still be running, out of
   // sight, when a jump back from a sheet opens the next place

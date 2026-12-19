@@ -17,7 +17,7 @@ import { writeExports } from './scripts/toes.mjs'
 // the placers write where things stand. cities.json, nations.tsv, cities.tsv and
 // coordinates.tsv are not on the list: they are written from these, below.
 const SAVEABLE = new Set([
-  'places.json', 'labels.json', 'stations.json',
+  'places.json', 'labels.json', 'stations.json', 'features.json', 'river-names.json',
   'toes/nations.tsv', 'toes/cities.tsv', 'toes/nations.format.json', 'toes/cities.format.json',
   'toes/universities.tsv', 'toes/universities.format.json',
 ])

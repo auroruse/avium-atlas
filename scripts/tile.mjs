@@ -5,8 +5,10 @@ import { createHash } from 'crypto'
 import { join, resolve } from 'path'
 import { writeAreas } from './areas.mjs'
 import { writeZones } from './zones.mjs'
+import { writeNationMap } from './nationmap.mjs'
 import { writeBorderLines } from './borderlines.mjs'
 import { fitBorders, fitNeeded } from './borderfit.mjs'
+import { spawnSync } from 'child_process'
 
 const root = resolve(import.meta.dirname, '..')
 const layersDir = join(root, 'layers')
@@ -67,7 +69,9 @@ const TOLERANCE = 14
 const LAYERS = {
   base: { skipBlanks: -1, background: OCEAN, coastline: true },
   // transparent overlays: skip fully-empty tiles (most of the grid)
-  borders: { skipBlanks: 0, background: CLEAR, areas: true },
+  // tiled from borders-soft.png: the same fills with a smooth coast (topo/scripts/coastsoft.py, written below when
+  // borders.PNG is newer). borders.PNG itself stays flat colour for the border lines, the areas and the regional fit
+  borders: { skipBlanks: 0, background: CLEAR, areas: true, file: 'borders-soft' },
   rivers: { skipBlanks: 0, background: CLEAR },
   // the same rivers near their real width, for the Hybrid map; written by topo/scripts/riverfine.py
   'rivers-fine': { skipBlanks: 0, background: CLEAR },
@@ -313,9 +317,18 @@ const todo = requested ? { [requested]: LAYERS[requested] } : LAYERS
 // layers/borders.PNG is made from the drawing (borders-drawn.PNG) by the river
 // fit, so a new export from ibis is fitted before the borders are tiled
 if (todo.borders && fitNeeded()) fitBorders()
+if (todo.borders) {
+  const flat = join(layersDir, 'borders.png'), soft = join(layersDir, 'borders-soft.png')
+  if (existsSync(flat) && (!existsSync(soft) || statSync(soft).mtimeMs < statSync(flat).mtimeMs)) {
+    console.log('smoothing the fills\' coast (coastsoft.py)...')
+    const py = join(layersDir, '..', 'topo', '.venv', 'bin', 'python')
+    const r = spawnSync(py, ['-I', join(layersDir, '..', 'topo', 'scripts', 'coastsoft.py')], { stdio: 'inherit' })
+    if (r.status !== 0) throw new Error(`coastsoft.py failed (exit ${r.status})`)
+  }
+}
 
 for (const [name, opts] of Object.entries(todo)) {
-  const input = join(layersDir, `${name}.png`)
+  const input = join(layersDir, `${opts.file ?? name}.png`)
   const output = join(tilesDir, name)
 
   if (!existsSync(input)) {
@@ -383,6 +396,8 @@ for (const [name, opts] of Object.entries(todo)) {
     if (r) console.log(`  areas: ${r.nations} nations, ${(r.measured / 1e6).toFixed(2)}M km²`)
     const z = await writeZones(root)
     if (z) console.log(`  zones: ${z.nations} nations, ${z.split.length} with more than one`)
+    const nm = await writeNationMap(root)
+    if (nm) console.log(`  nation lookup: ${nm.nations} nations`)
     const b = await writeBorderLines(root)
     if (b) console.log(`  border lines: ${b.lines} lines, ${b.after} points`)
   }

@@ -12,6 +12,7 @@
     "areas": "node --max-old-space-size=4096 scripts/areas.mjs",
     "exports": "node scripts/toes.mjs",
     "zones": "node --max-old-space-size=6144 scripts/zones.mjs",
+    "nationmap": "node --max-old-space-size=6144 scripts/nationmap.mjs",
     "tile": "node scripts/tile.mjs",
     "borders": "node scripts/borderfit.mjs",
     "paint": "topo/.venv/bin/python topo/scripts/paintland.py"

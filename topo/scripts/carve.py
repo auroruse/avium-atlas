@@ -4,7 +4,7 @@ a bump there. For each network the bed that differs least from the ground and ne
 programme) and the ground beside it eased by the same amount over a few px. Eivorie's hand-drawn rivers get the same treatment
 on their own, since they were never on real valleys. Then a shallow valley is pressed under every river so it reads as one.
 height_raw.npy + waterlevel.npy + river_net.pkl -> height.npy, waterlevel_c.npy"""
-import sys, time, pickle; sys.path.insert(0, __import__("os").path.dirname(__file__))
+import sys, time, pickle, json; sys.path.insert(0, __import__("os").path.dirname(__file__))
 from common import *
 from scipy import ndimage as ndi
 from scipy.sparse import coo_matrix
@@ -52,6 +52,10 @@ if riv6.any():
 
 # ---------------- the traced rivers, on the 12000 grid
 SLOPE, WMIN, WMAX = 60.0, 5.0, 30.0                         # m of change per px of reach; reach limits in px
+# A river the user laid by hand with a valley (topo/river-guides.json, valley: true) runs over the ground where it was
+# drawn, not where the ground falls (the Haguregumo over 1,000 m at Gangi): its cut is eased over a wide valley, not a gorge
+VSLOPE, VMIN, VMAX = 14.0, 14.0, 90.0
+VALLEY = {g["name"] for g in json.load(open(os.path.join(TOPO, "river-guides.json"), encoding="utf-8"))["guides"] if g.get("valley")}
 net = pickle.load(open(os.path.join(WORK, "river_net.pkl"), "rb"))
 if len(net["cy"]):
     cy, cx, pred, isl, fixed = net["cy"].astype(np.int64), net["cx"].astype(np.int64), net["pred"], net["isl"], net["fixed"]
@@ -70,13 +74,21 @@ if len(net["cy"]):
     print("traced rivers: %d cells | ground under them changed by more than 20 m: %.1f%%, 50 m: %.1f%%, 100 m: %.1f%%, 300 m: %.2f%%, 600 m: %.2f%% | largest %.0f m | cut %.0f%%, raised %.0f%% | %.0f s"
           % (len(cy), 100 * (a > 20).mean(), 100 * (a > 50).mean(), 100 * (a > 100).mean(), 100 * (a > 300).mean(), 100 * (a > 600).mean(), a.max(), 100 * -delta[delta < 0].sum() / max(a.sum(), 1), 100 * delta[delta > 0].sum() / max(a.sum(), 1), time.time() - t0), flush=True)
     D = np.zeros((M, M), np.float32); D[cy[isl], cx[isl]] = delta[isl]; node = np.zeros((M, M), bool); node[cy[isl], cx[isl]] = True
-    T, PAD = 3000, 48; moved20 = moved200 = 0
+    vnode = np.zeros((M, M), bool)
+    for p in net["paths"]:
+        if p["name"] in VALLEY: vnode[p["cells"][:, 0], p["cells"][:, 1]] = True
+    vnode &= node
+    if vnode.any(): print("valleys for the guided rivers (%s): %d cells, largest cut %.0f m" % (", ".join(sorted(VALLEY)), int(vnode.sum()), float(-D[vnode].min())), flush=True)
+    T, PAD = 3000, 96; moved20 = moved200 = 0
     for y0 in range(0, M, T):
         for x0 in range(0, M, T):
             ya, yb, xa, xb = max(y0 - PAD, 0), min(y0 + T + PAD, M), max(x0 - PAD, 0), min(x0 + T + PAD, M); nd = node[ya:yb, xa:xb]
             if not nd.any(): continue
             d, (iy, ix) = ndi.distance_transform_edt(~nd, return_indices=True); dl = D[ya:yb, xa:xb][iy, ix]
-            reach = np.clip(np.abs(dl) / SLOPE, WMIN, WMAX); F = (dl * (0.5 + 0.5 * np.cos(np.pi * np.minimum(d / reach, 1.0)))).astype(np.float32)
+            reach = np.clip(np.abs(dl) / SLOPE, WMIN, WMAX)
+            vv = vnode[ya:yb, xa:xb][iy, ix]
+            if vv.any(): reach = np.where(vv, np.clip(np.abs(dl) / VSLOPE, VMIN, VMAX), reach)
+            F = (dl * (0.5 + 0.5 * np.cos(np.pi * np.minimum(d / reach, 1.0)))).astype(np.float32)
             Fs = ndi.gaussian_filter(F, 1.2); Fs[nd] = F[nd]; Fs = Fs[y0 - ya:y0 - ya + T, x0 - xa:x0 - xa + T]; sl = (slice(y0, y0 + T), slice(x0, x0 + T)); lm = land[sl]
             H[sl] = np.where(lm, np.maximum(H[sl] + Fs, 0.5), H[sl]); moved20 += int((np.abs(Fs[lm]) > 20).sum()); moved200 += int((np.abs(Fs[lm]) > 200).sum())
     del D, node

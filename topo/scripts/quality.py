@@ -5,6 +5,12 @@ from scipy import ndimage as ndi
 flon = np.load(os.path.join(WORK, "fwd_lon.npy")); flat = np.load(os.path.join(WORK, "fwd_lat.npy")); own = np.load(os.path.join(WORK, "own.npy"))
 lo = np.radians(flon); la = np.radians(flat)
 V = np.stack([np.cos(la) * np.cos(lo), np.cos(la) * np.sin(lo), np.sin(la)], -1) * 6371.0
+if os.path.exists(os.path.join(WORK, "mapshift.npy")) and "--before-fit" not in sys.argv:
+    # the coast fit's shift on top (coastfit.py): each px reads the ground the fit gives it, so the stretch below is the final one
+    U = np.load(os.path.join(WORK, "mapshift.npy")); g = np.arange(3000, dtype=np.float32); c = [g[:, None] + U[..., 1] / 2, g[None, :] + U[..., 0] / 2]
+    one = ndi.maximum_filter(own, 3) == ndi.minimum_filter(own, 3)
+    V = np.stack([ndi.map_coordinates(V[..., k], c, order=1, mode="nearest") for k in range(3)], -1)
+    own = np.where(ndi.map_coordinates(one.astype(np.uint8), c, order=0, mode="nearest") > 0, ndi.map_coordinates(own, c, order=0, mode="nearest"), 0); del U, c, one
 Jx = (V[:, 2:] - V[:, :-2])[1:-1] / 2; Jy = (V[2:] - V[:-2])[:, 1:-1] / 2
 ok = (own[1:-1, 2:] == own[1:-1, :-2]) & (own[2:, 1:-1] == own[:-2, 1:-1]) & (own[1:-1, 1:-1] > 0)
 a = (Jx * Jx).sum(-1); b = (Jx * Jy).sum(-1); c = (Jy * Jy).sum(-1)

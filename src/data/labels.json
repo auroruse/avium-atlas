@@ -180,8 +180,8 @@
   {
     "text": "VICILY",
     "type": "nation",
-    "x": 3066,
-    "y": 3077,
+    "x": 3068,
+    "y": 3074,
     "minZoom": 3.5,
     "maxZoom": 5,
     "tier": 13,
@@ -330,8 +330,8 @@
   {
     "text": "SLYTLIA",
     "type": "nation",
-    "x": 3312,
-    "y": 2523,
+    "x": 3313,
+    "y": 2507,
     "minZoom": 3.5,
     "maxZoom": 5,
     "tier": 13,
@@ -360,8 +360,8 @@
   {
     "text": "PEROVSKA",
     "type": "nation",
-    "x": 3664,
-    "y": 1520,
+    "x": 3645,
+    "y": 1523,
     "minZoom": 3.5,
     "maxZoom": 5,
     "tier": 5,
@@ -480,8 +480,8 @@
   {
     "text": "MARSKAPIA",
     "type": "nation",
-    "x": 2463,
-    "y": 3095,
+    "x": 2450,
+    "y": 3088,
     "minZoom": 3.5,
     "maxZoom": 5,
     "tier": 13,
@@ -1205,16 +1205,16 @@
   {
     "text": "LAKE BAISHIN",
     "type": "sea",
-    "x": 2504,
-    "y": 772,
+    "x": 2505,
+    "y": 773,
     "minZoom": 3.5,
     "span": 22.99859513494377
   },
   {
     "text": "LAKE SATSUNO",
     "type": "sea",
-    "x": 2233,
-    "y": 868,
+    "x": 2228,
+    "y": 869,
     "minZoom": 3.5,
     "span": 26.25379315319419
   },
@@ -1222,7 +1222,7 @@
     "text": "LAKE KAIHOKUDO",
     "type": "sea",
     "x": 2236,
-    "y": 943,
+    "y": 941,
     "minZoom": 3.5,
     "span": 27.99434601981056
   },
@@ -1306,32 +1306,12 @@
     "size": 13
   },
   {
-    "text": "DEMÂRUZ",
-    "type": "nation",
-    "x": 3470,
-    "y": 2209,
-    "minZoom": 3.5,
-    "maxZoom": 5,
-    "tier": 13,
-    "size": 13
-  },
-  {
     "text": "LAKE LUCCON",
     "type": "sea",
     "x": 4443,
     "y": 1091,
     "minZoom": 3.5,
     "span": 30.96108428825291
-  },
-  {
-    "text": "WOXZA",
-    "type": "nation",
-    "x": 3485,
-    "y": 5184,
-    "minZoom": 3.5,
-    "maxZoom": 5,
-    "tier": 13,
-    "size": 13
   },
   {
     "text": "SANTEE",
@@ -1346,8 +1326,8 @@
   {
     "text": "ZEPHRAN",
     "type": "nation",
-    "x": 3915,
-    "y": 2099,
+    "x": 3911,
+    "y": 2124,
     "minZoom": 3.5,
     "maxZoom": 5,
     "tier": 13,
@@ -1401,15 +1381,6 @@
     "minZoom": 3.5,
     "maxZoom": 5,
     "tier": 13,
-    "size": 11
-  },
-  {
-    "text": "HUANYU",
-    "type": "nation",
-    "x": 1488,
-    "y": 2428,
-    "minZoom": 3.5,
-    "maxZoom": 5,
     "size": 11
   }
 ]

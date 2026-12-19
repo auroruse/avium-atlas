@@ -7,7 +7,7 @@ OUT = 12000
 KM = 1.75                       # real km per output px, typical for this overlay
 FLAT = 60.0                     # placeholder height for land with no Earth counterpart that polar.py does not cover
 t0 = time.time()
-E = np.load(os.path.join(WORK, "ereal_adj.npy")); has = np.load(os.path.join(WORK, "ehas_adj.npy"))
+E = np.load(os.path.join(WORK, "ereal_ts.npy")); has = np.load(os.path.join(WORK, "ehas_adj.npy"))      # ereal_adj.npy with squeezed relief laid true to scale (truescale.py); what is real sea is unchanged in it
 mono = read_png(os.path.join(LAYERS, "mono.png"))[:, :, 0] > 0
 land = ndi.gaussian_filter(mono.repeat(2, 0).repeat(2, 1).astype(np.float32), 1.8) > 0.5
 del mono

@@ -177,12 +177,38 @@ function drawText(ctx: Ctx, node: Text, k: number, origin: DOMRect, mapEl: HTMLE
   })
 }
 
+// One letter of a name set along a line (a river's, a region's): turned about its
+// own centre, which is the centre of the box the page reports for it
+function drawGlyph(ctx: Ctx, el: HTMLElement, k: number, origin: DOMRect, mapEl: HTMLElement) {
+  if (el.closest('[hidden]')) return
+  const cs = getComputedStyle(el)
+  const box = el.getBoundingClientRect()
+  if (!box.width) return
+  const size = cssPx(cs.fontSize) * k
+  const strokeW = cssPx(cs.getPropertyValue('-webkit-text-stroke-width')) * k
+  const strokeC = cs.getPropertyValue('-webkit-text-stroke-color') || 'transparent'
+  const text = el.textContent ?? ''
+  withEffects(ctx, effects(el, mapEl), () => {
+    ctx.translate((box.left + box.width / 2 - origin.left) * k, (box.top + box.height / 2 - origin.top) * k)
+    ctx.rotate(Number(el.dataset.a) || 0)
+    ctx.font = `${cs.fontStyle} ${cs.fontWeight} ${size}px ${cs.fontFamily}`
+    ctx.textAlign = 'center'
+    const m = ctx.measureText(text)
+    const y = (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2
+    ctx.lineJoin = 'round'
+    if (strokeW > 0) { ctx.strokeStyle = strokeC; ctx.lineWidth = strokeW; ctx.strokeText(text, 0, y) }
+    ctx.fillStyle = cs.color
+    ctx.fillText(text, 0, y)
+  })
+}
+
 async function drawMarker(ctx: Ctx, el: HTMLElement, k: number, origin: DOMRect, mapEl: HTMLElement) {
   if (effects(el, mapEl).alpha <= 0.001) return
   const walk = async (n: Node) => {
     if (n.nodeType === Node.TEXT_NODE) return drawText(ctx, n as Text, k, origin, mapEl)
     if (!(n instanceof Element)) return
     if (n instanceof HTMLElement && n.classList.contains('city-dot')) return drawDot(ctx, n, k, origin, mapEl)
+    if (n instanceof HTMLElement && n.classList.contains('pl-g')) return drawGlyph(ctx, n, k, origin, mapEl)
     if (n instanceof SVGSVGElement) return drawSvg(ctx, n, k, origin, mapEl)
     if (n instanceof HTMLImageElement) {
       const box = n.getBoundingClientRect()
@@ -229,7 +255,7 @@ export async function renderMap(map: L.Map, k: number): Promise<HTMLCanvasElemen
         withEffects(ctx, effects(el, mapEl), () => ctx.drawImage(el, (box.left - origin.left) * k, (box.top - origin.top) * k, box.width * k, box.height * k))
         continue
       }
-      if (el instanceof HTMLElement && el.classList.contains('leaflet-marker-icon')) await drawMarker(ctx, el, k, origin, mapEl)
+      if (el instanceof HTMLElement && (el.classList.contains('leaflet-marker-icon') || el.classList.contains('feat-label'))) await drawMarker(ctx, el, k, origin, mapEl)
     }
   }
   return canvas

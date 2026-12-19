@@ -7,14 +7,21 @@ Eivorie's rivers are fictional: the hand-drawn ones are kept there and nothing r
 GENERATED = False keeps the hand-drawn layer everywhere and traces nothing.
 -> work/river_net.pkl (the traced network: every cell and the cell it drains to), work/rivers_final.pkl (smoothed lines, 6000 grid), work/rivers12000.png, work/eiv.npy
 riverlayer.py x0,y0,x1,y1  traces only that box (6000 grid) and writes work/rivtest.png instead"""
-import sys, pickle, time, csv, heapq; sys.path.insert(0, __import__("os").path.dirname(__file__))
+import sys, pickle, time, csv, heapq, json; sys.path.insert(0, __import__("os").path.dirname(__file__))
 from common import *
 from scipy import ndimage as ndi
 from scipy.sparse import coo_matrix
 from scipy.sparse.csgraph import dijkstra, connected_components
 t0 = time.time(); M = 12000
 GENERATED = True
+# A drawn river outside Eivorie with no real river beside it is not traced: the map's rivers are the real ones and the
+# courses the user gives in river-guides.json (user, 18 Dec 2026, asked why the hand-drawn layer still made rivers: "Yeah."
+# to turning it off). The drawn layer still keeps Eivorie's rivers, holds the trace to cities that stood on a drawn river,
+# and guides the border fit.
+DRAWN_ONLY = False
 W, CHUNK, HOP, MINLEN = 10, 300, 80, 80          # corridor half-width, trace chunk, longest hop bridged, shortest river kept: px on the 12000 grid
+OUT_CLIMB = 150.0                                # m: a river does not climb more than this above its own loose low end to reach the water its network has
+MOUTH_H, MOUTH_R = 40.0, 180                     # a river that ends below this height (m) is at its mouth and is led to the sea if that lies within this many px
 BOX = [int(v) * 2 for v in sys.argv[1].split(",")] if len(sys.argv) > 1 else None
 
 H = np.load(os.path.join(WORK, "height_raw.npy")).astype(np.float32); land = np.load(os.path.join(WORK, "land12k.npy"))
@@ -38,12 +45,38 @@ occ = np.zeros((M, M), np.int32); occ[keptdrawn & land] = -1                    
 # ---------------- the real lines, cut into land runs that point downhill
 src = "river_lines_adj.pkl" if os.path.exists(os.path.join(WORK, "river_lines_adj.pkl")) else "river_lines.pkl"
 lines = pickle.load(open(os.path.join(WORK, src), "rb")) if GENERATED else []
+# River courses the user gave by hand (topo/river-guides.json): a new river traced along its guide, or points added to a real line
+GUIDES = json.load(open(os.path.join(TOPO, "river-guides.json"), encoding="utf-8")) if GENERATED else {"guides": [], "drop": []}
+# Real lines the user asked for by name (`keep`): never dropped as stubs, however short a network they make (the Korean and
+# Japanese rivers traced to water but went as stubs under MINLEN: user, 18 Dec 2026, "add the missing major Korean rivers")
+KEEP = set(GUIDES.get("keep", []))
+# A real name two rivers share (`relabel`): the lines of `from` inside `box` (6000 grid) go out as `to`, so River Names can name
+# one without the other (Korea's Han and China's Han: user, 18 Dec 2026, "Kyowa = Han/Namhan River")
+for rl in GUIDES.get("relabel", []):
+    bx = rl["box"]
+    lines = [(r, rl["to"] if n == rl["from"] and bx[0] <= np.asarray(xy)[:, 0].mean() <= bx[2] and bx[1] <= np.asarray(xy)[:, 1].mean() <= bx[3] else n, xy) for r, n, xy in lines]
+lines = [(r, n, xy, False) for r, n, xy in lines if n not in GUIDES["drop"]]
+# A real line the user had traced as a guide (`lines` in river-guides.json): kept in its own direction, never cut short, and
+# allowed through the rivers named in `through` without stopping at them (the Vistula ran into the Oder's source 25 px from
+# its own, and the 700 px past Corslawa were never traced: user, 18 Dec 2026)
+THROUGH = {}
+for g in GUIDES.get("lines", []):
+    lines = [(r, n, xy, True if n == g["name"] else gd) for r, n, xy, gd in lines]; THROUGH[g["name"]] = g.get("through", [])
+for g in GUIDES["guides"]:
+    gp = np.asarray(g["pts"], float)
+    if g.get("extend"):
+        k = [i for i, (r, n, xy, _) in enumerate(lines) if n == g["name"]]
+        k = min(k, key=lambda i: min(np.hypot(*(np.asarray(lines[i][2])[e] - gp[0])) for e in (0, -1)))
+        r, n, xy, _ = lines[k]; xy = np.asarray(xy, float)
+        if np.hypot(*(xy[0] - gp[0])) < np.hypot(*(xy[-1] - gp[0])): xy = xy[::-1]           # the end nearest the added points last: that end is its mouth
+        lines[k] = (r, n, np.r_[xy, gp], True)
+    else: lines.append((g["rank"], g["name"], gp, True))
 Hmin = None
 def dense(p):
     s = np.r_[0, np.cumsum(np.hypot(np.diff(p[:, 0]), np.diff(p[:, 1])))]; k = int(max(s[-1], 1)) + 1; t = np.linspace(0, s[-1], k)
     return np.c_[np.interp(t, s, p[:, 0]), np.interp(t, s, p[:, 1])]
 pieces = []
-for rank, name, xy in lines:
+for rank, name, xy, guide in lines:
     p = np.asarray(xy, float) * 2 + 0.5
     if BOX and not ((p[:, 0] > BOX[0] - 300) & (p[:, 0] < BOX[2] + 300) & (p[:, 1] > BOX[1] - 300) & (p[:, 1] < BOX[3] + 300)).any(): continue
     seg = np.hypot(np.diff(p[:, 0]), np.diff(p[:, 1])); cut = [0] + list(np.nonzero(seg > HOP)[0] + 1) + [len(p)]
@@ -58,7 +91,7 @@ for rank, name, xy in lines:
             if s1 - s0 < 14: continue
             r = q[s0:s1]; n = max(len(r) // 8, 3)                                             # which end is lower decides the direction; a lake at the top is a source
             h0, h1 = np.median(Hw[yc[s0:s0 + n], xc[s0:s0 + n]]), np.median(Hw[yc[s1 - n:s1], xc[s1 - n:s1]])
-            pieces.append(dict(rank=int(rank), name=name, pts=r[::-1].copy() if h0 < h1 - 3 else r))
+            pieces.append(dict(rank=int(rank), name=name, pts=r[::-1].copy() if h0 < h1 - 3 and not guide else r, guide=guide))
 pieces.sort(key=lambda d: (d["rank"], -len(d["pts"])))
 print("real river runs to trace:", len(pieces), "from", src, "| %.0f s" % (time.time() - t0), flush=True)
 
@@ -96,7 +129,8 @@ def route(pts, start, w, last, rem, me=0, free=False, avoid=0, ban=(), eager=Fal
     if len(ban): other &= ~np.isin(O, ban)                                                    # its own network is no way out, but may be crossed
     if other.any(): dO, (jy, jx) = ndi.distance_transform_edt(~other, return_indices=True)
     else: dO = np.full((hh, ww), 99.0); jy = jx = None
-    term = inC & (~L | ((dO <= 2.5) & ~zone))                                                 # water, or within reach of another river: the trace ends there and joins it
+    term = inC & ~zone & (~L | (dO <= 2.5))                                                   # water, or within reach of another river: the trace ends there and joins it. Not round its own start: a river that rises beside a lake (the Lena by Baikal) leaves it
+    if start is None and not free and not eager: term &= along >= min(40, n // 3)             # nor beside the first stretch of its line: a river does not end where it begins (the Lena runs its first 20 km along Baikal's shore, and ending there was cheaper than 1,200 cells of climbing data grain)
     node = inC & (L | term)
     if avoid: node &= O != avoid
     node[sy, sx] = True; term[sy, sx] = False
@@ -148,10 +182,10 @@ def lay(pc, fixed=False, ban=(), eager=False, minc=8):
     pts = pc["pts"]; cells, kind = trace(pts, me, W, ban, eager)
     if not fixed and len(cells) >= 8 and barrier(cells) > 120:                                              # read the wrong way round? try the other
         c2, k2 = trace(pts[::-1].copy(), me, W, ban, eager)
-        if len(c2) >= 8 and climbof(c2) < 0.6 * climbof(cells): cells, kind, pts = c2, k2, pts[::-1].copy(); flipped += 1
-    if len(cells) >= 8 and barrier(cells) > 150:                                              # the valley lies further from the line than the corridor reaches
+        if len(c2) >= max(8, 0.6 * len(cells)) and climbof(c2) < 0.6 * climbof(cells): cells, kind, pts = c2, k2, pts[::-1].copy(); flipped += 1      # not a stub that climbs less only because it stops at the first river it meets
+    if len(cells) >= 8 and barrier(cells) > 150 and not pc.get("guide"):                      # the valley lies further from the line than the corridor reaches (a guide keeps to its line: carve.py makes its valley)
         c2, k2 = trace(pts, me, 26, ban, eager)
-        if len(c2) >= 8 and barrier(c2) < 0.7 * barrier(cells) and (not fixed or k2 in ("water", "river")): cells, kind = c2, k2; widened += 1
+        if len(c2) >= max(8, 0.6 * len(cells)) and barrier(c2) < 0.7 * barrier(cells) and (not fixed or k2 in ("water", "river")): cells, kind = c2, k2; widened += 1
     seen = {}; out = []                                                                       # a trace never crosses itself
     for cell in cells:
         if cell in seen: del out[seen[cell] + 1:]; seen = {q: n for n, q in enumerate(out)}
@@ -159,11 +193,16 @@ def lay(pc, fixed=False, ban=(), eager=False, minc=8):
     if len(out) < minc: return
     c = np.array(out); son = int(occ[c[0, 0], c[0, 1]])
     own = occ[c[:, 0], c[:, 1]] == 0; own &= land[c[:, 0], c[:, 1]]; occ[c[own, 0], c[own, 1]] = me
-    paths.append(dict(rank=pc["rank"], name=pc["name"], cells=c, kind=kind, to=int(occ[c[-1, 0], c[-1, 1]]) if kind == "river" else 0, alive=True, son=son))
+    paths.append(dict(rank=pc["rank"], name=pc["name"], cells=c, kind=kind, to=int(occ[c[-1, 0], c[-1, 1]]) if kind == "river" else 0, alive=True, son=son, g0=pts[0], g1=pts[-1], guide=pc.get("guide", False)))
 for pc in pieces:
-    lay(pc)
+    ban_ = [i for i, q in enumerate(paths, 1) if q["name"] in THROUGH.get(pc["name"], [])]
+    lay(pc, fixed=pc["guide"], ban=ban_)
     if len(paths) % 400 == 0: print("  traced", len(paths), "| %.0f s" % (time.time() - t0), flush=True)
 nreal = len(paths)
+for p in paths:
+    if p["guide"]: print("  guide %s: %d cells, %s -> %s, ended: %s" % (p["name"], len(p["cells"]), (p["cells"][0][::-1] / 2).tolist(), (p["cells"][-1][::-1] / 2).tolist(), p["kind"]), flush=True)
+for pc in pieces:
+    if pc["guide"]: print("  guide piece %s: %d pts, %s -> %s" % (pc["name"], len(pc["pts"]), (pc["pts"][0] / 2).round(1).tolist(), (pc["pts"][-1] / 2).round(1).tolist()), flush=True)
 
 # ---------------- drawn rivers with no real river beside them: the same tracing, with the drawn line as the guide
 def spine(mask):
@@ -179,7 +218,7 @@ def spine(mask):
     return np.array(out), ln
 def drawn_pass():
     """Drawn rivers (outside Eivorie) with no traced river beside them: traced with the drawn line as the guide. -> how many"""
-    if not GENERATED or BOX: return 0
+    if not GENERATED or BOX or not DRAWN_ONLY: return 0
     made = 0
     far = ndi.distance_transform_edt((occ > 0).reshape(6000, 2, 6000, 2).max((1, 3)) == 0) > 12        # more than 12 px (6000 grid) from every traced river
     lab, nl = ndi.label(drawn & ~eiv & far, structure=np.ones((3, 3)))
@@ -203,7 +242,7 @@ for j, q in sorted(enumerate(paths, 1), key=lambda t: -t[0]):
     k = q["son"]
     if k <= 0 or k == j: continue
     p = paths[k - 1]
-    if p["kind"] in ("water", "river"): continue
+    if p["kind"] in ("water", "river") or p["guide"]: continue                                # a guide is never cut short by what starts on it (the Morava cut the Donau at Veynach)
     at = np.nonzero((p["cells"][:, 0] == q["cells"][0, 0]) & (p["cells"][:, 1] == q["cells"][0, 1]))[0]
     if len(at) and len(p["cells"]) - 1 - at[-1] <= max(30, 0.25 * len(p["cells"])):           # only a short overshoot is cut off; a river that merely starts where another starts is left whole
         p["cells"] = p["cells"][:at[-1] + 1]; p["kind"], p["to"] = "river", j; stitched += 1
@@ -222,15 +261,29 @@ def beside(i, p, r=2):
 def around(c, me, r=2):
     o = occ[max(c[0] - r, 0):c[0] + r + 1, max(c[1] - r, 0):c[1] + r + 1]; o = o[(o != 0) & (o != me)]
     return int(o[0]) if len(o) else 0
-led = 0
+def runs_on(i, p):
+    """The river whose line begins where this one's line ends, and the cells from this one's end to its start. Natural
+    Earth draws one river as several lines end to start (the Tongtian, the Jinsha, the Chang Jiang, the Yangtze); each is
+    traced by itself, and the two traces can end a dozen cells apart with a canyon wall between them that no downhill
+    look crosses. They are one river: the upper Yangtze ended inland at 733 m (18 Dec 2026)."""
+    for j, q in enumerate(paths, 1):
+        if j == i or not q["alive"] or np.abs(q["g0"] - p["g1"]).max() > 6: continue
+        e = p["cells"][-1]; f = q["cells"][0]; n = int(np.abs(f - e).max())
+        if 0 < n <= 40: return j, np.round(np.linspace(e, f, n + 1)).astype(np.int64)[1:]
+    return 0, None
+led = mouths = ranon = 0
 def settle(first=1):
     """Ends left in mid-air, from river number `first` on: join the river beside them, else run downhill to water, else end inland."""
-    global led
+    global led, mouths, ranon
     for rnd in (0, 1):
         for i, p in enumerate(paths, 1):
             if i >= first and loose(p):
                 t = beside(i, p)
-                if t: p["kind"], p["to"] = "river", t
+                if t: p["kind"], p["to"] = "river", t; continue
+                t, seg = runs_on(i, p)
+                if t:
+                    own = (occ[seg[:, 0], seg[:, 1]] == 0) & land[seg[:, 0], seg[:, 1]]; occ[seg[own, 0], seg[own, 1]] = i
+                    p["cells"] = np.r_[p["cells"], seg]; p["kind"], p["to"] = "river", t; ranon += 1
     for i, p in enumerate(paths, 1):
         if i < first or not loose(p): continue
         up_ = {i}; grew = True                                                                    # the rivers that already run into this one are no way out of it
@@ -239,8 +292,16 @@ def settle(first=1):
             for j, q in enumerate(paths, 1):
                 if j not in up_ and q["kind"] == "river" and q["to"] in up_: up_.add(j); grew = True
         e = tuple(int(v) for v in p["cells"][-1]); c, kind, _ = route(np.array([[e[1], e[0]]], float), e, 70, True, 0, i, free=True, avoid=-9, ban=sorted(up_ - {i}))       # is there water or a river downhill of here?
-        cb = climbof(c)                                                                           # no climb as a rule; a short last step to water may cross what the elevation data cannot resolve
-        if kind in ("water", "river") and ((len(c) <= 110 and cb <= 30) or (len(c) <= 25 and cb <= 80) or (kind == "water" and len(c) <= 70 and cb <= 150)):
+        cb = climbof(c[:-1] if kind == "water" else c)                                            # no climb as a rule; a short last step to water may cross what the elevation data cannot resolve. A lake's level is an estimate (carve.py moves it to fit its rivers): the step onto it is not a climb (the Selenga stopped 7 cells short of Baikal)
+        ok_ = kind in ("water", "river") and ((len(c) <= 110 and cb <= 30) or (len(c) <= 25 and cb <= 80) or (kind == "water" and len(c) <= 70 and cb <= 150))
+        if not ok_ and Hw[e] <= MOUTH_H:
+            # A river that ends this low stands at its mouth. Its estuary is land on the map (the painted coast runs
+            # straight past the Yangtze's and Hangzhou Bay), so the sea is further off than the usual look reaches: with
+            # the coast fitted 1:1 the whole Yangtze stopped 40 px short of it, hung on a headwater that met the Himalayan
+            # Sea's rivers, and was read as flowing backwards over Tibet (18 Dec 2026).
+            c, kind, _ = route(np.array([[e[1], e[0]]], float), e, MOUTH_R, True, 0, i, free=True, avoid=-9, ban=sorted(up_ - {i})); cb = climbof(c[:-1] if kind == "water" else c)
+            ok_ = kind == "water" and len(c) <= 1.5 * MOUTH_R and cb <= 150; mouths += ok_
+        if ok_:
             c = np.array(c); own = (occ[c[:, 0], c[:, 1]] == 0) & land[c[:, 0], c[:, 1]]; t = int(occ[c[-1, 0], c[-1, 1]]) if kind == "river" else 0
             occ[c[own, 0], c[own, 1]] = i; p["cells"] = np.r_[p["cells"], c[1:]]; p["kind"], p["to"] = kind, t; led += 1
         else:
@@ -251,7 +312,7 @@ settle()
 # a source is the top of its river: a stretch before it that lies over the divide goes, unless another river runs into it
 ends = set(tuple(p["cells"][-1].tolist()) for p in paths if p["kind"] == "river")
 for i, p in enumerate(paths, 1):
-    if p["son"] != 0: continue
+    if p["son"] != 0 or p["guide"]: continue                                                  # a guide's source is where it was drawn
     c = p["cells"]; h = ndi.gaussian_filter1d(hof(c), 1.5, mode="nearest"); k = int(np.argmax(h))
     if 0 < k < 0.45 * len(c) and h[k] - h[0] > 30 and not (set(map(tuple, c[:k].tolist())) & ends): p["cells"] = c[k:]; headcut += 1
 # A channel that runs beside a longer river for much of its way reads as the same river drawn twice (user: "Duplicate
@@ -267,7 +328,7 @@ def twins(R=18, share=0.35, run=40):
     gone = kept = carried = 0
     for i, p in al:
         c = p["cells"]
-        if len(c) < run: continue
+        if len(c) < run or p["guide"]: continue
         near = np.zeros(len(c), bool); who = np.zeros(len(c), np.int64)
         for dy, dx in offs:
             v = idm[np.clip(c[:, 0] + dy, 0, M - 1), np.clip(c[:, 1] + dx, 0, M - 1)]; hit = (v != 0) & (v != i) & (ln[v] >= len(c))
@@ -295,6 +356,7 @@ while True:
     for i, p in enumerate(paths, 1):
         if not p["alive"] or i in fed: continue
         ln = len(p["cells"]); gone = p["kind"] == "river" and p["to"] > 0 and not paths[p["to"] - 1]["alive"]
+        if p["guide"] or p["name"] in KEEP: continue                                          # a course the user gave or named stays, however short a piece of it
         if (p["name"] == "(drawn)" or (stick[p["cells"][:, 0], p["cells"][:, 1]] >= 7).any()) and ln >= 20: continue      # a river drawn by hand stays, and so does one a city stands on
         if ln < MINLEN or (p["kind"] == "inland" and ln < 3 * MINLEN) or gone: p["alive"] = False; n += 1
     if n == 0: break
@@ -312,10 +374,10 @@ for i, p in enumerate(paths, 1):
     if p["alive"]: tot[find(i)] = tot.get(find(i), 0) + len(p["cells"])
 small = 0
 for i, p in enumerate(paths, 1):
-    if p["alive"] and tot[find(i)] < 2 * MINLEN and p["name"] != "(drawn)" and not (stick[p["cells"][:, 0], p["cells"][:, 1]] >= 7).any(): p["alive"] = False; small += 1
+    if p["alive"] and tot[find(i)] < 2 * MINLEN and p["name"] != "(drawn)" and not p["guide"] and p["name"] not in KEEP and not (stick[p["cells"][:, 0], p["cells"][:, 1]] >= 7).any(): p["alive"] = False; small += 1
 net = [p for p in paths if p["alive"]]
-print("rivers kept: %d of %d | stitched end to start: %d | led downhill to water: %d | sources moved to the divide: %d | stub networks dropped: %d | %.0f s"
-      % (len(net), len(paths), stitched, led, headcut, small, time.time() - t0), flush=True)
+print("rivers kept: %d of %d | stitched end to start: %d, run on into the line that continues them: %d | led downhill to water: %d (%d of them from a mouth the map's coast runs past) | sources moved to the divide: %d | stub networks dropped: %d | %.0f s"
+      % (len(net), len(paths), stitched, ranon, led, mouths, headcut, small, time.time() - t0), flush=True)
 
 # ---------------- which way everything runs: one flood over the whole traced network, from the water up
 def orient(net):
@@ -333,16 +395,40 @@ def orient(net):
     G = coo_matrix((np.ones(2 * len(a_), np.int8), (np.r_[a_, b_], np.r_[b_, a_])), shape=(n, n)).tocsr(); nc, comp = connected_components(G, directed=False)
     hc = Hw[cy, cx].astype(np.float64); root = ~isl | (occ[cy, cx] == -1); has = np.zeros(nc, bool); has[comp[root]] = True
     od = np.lexsort((hc, comp)); low = od[np.r_[True, comp[od][1:] != comp[od][:-1]]]; inland = low[~has[comp[low]]]; root[inland] = True       # no water to reach: it ends at its lowest point
-    ip, ix = G.indptr, G.indices; hl = hc.tolist(); pred = np.full(n, -1, np.int64); order = np.zeros(n, np.int64); seen = root.copy()
-    heap = [(hl[i], 0, int(i)) for i in np.nonzero(root)[0]]; heapq.heapify(heap); k = 0
-    while heap:
-        lv, _, i = heapq.heappop(heap); order[i] = k; k += 1
-        for j in ix[ip[i]:ip[i + 1]]:
-            if not seen[j]: seen[j] = True; pred[j] = i; heapq.heappush(heap, (max(lv, hl[j]), k, int(j)))
+    ip, ix = G.indptr, G.indices; hl = hc.tolist(); deg = np.diff(ip)
+    # the low end of each river, where that end hangs loose (joins nothing)
+    lowend = np.zeros(n, bool); o = 0
+    for p in net:
+        v = inv[o:o + len(p["cells"])]; o += len(p["cells"]); hv = hc[v]
+        for e in (v[0], v[-1]):
+            if deg[e] == 1 and hc[e] <= hv.min() + 10: lowend[e] = True
+    # A guide runs the way it was drawn, from its source to its mouth, whatever the ground: the flood, which climbs
+    # from the water, may go up a guide's line but never down it (carve.py cuts its valley; the Haguregumo leaves Lake
+    # Ryusei over 1,000 m of ground at Gangi, 18 Dec 2026). Forcing the way afterwards made loops where the flood had
+    # sent the Kokuryu out by the Tumnin.
+    ban = set(); o = 0
+    for p in net:
+        v = inv[o:o + len(p["cells"])]; o += len(p["cells"])
+        if p.get("guide"): ban.update(int(a) * n + int(b) for a, b in zip(v[:-1], v[1:]) if a != b)
+    sinks = np.zeros(n, bool)
+    for rnd in range(4):
+        pred = np.full(n, -1, np.int64); order = np.zeros(n, np.int64); seen = root.copy(); lvl = np.zeros(n)
+        heap = [(hl[i], 0, int(i)) for i in np.nonzero(root)[0]]; heapq.heapify(heap); k = 0
+        while heap:
+            lv, _, i = heapq.heappop(heap); order[i] = k; lvl[i] = lv; k += 1
+            for j in ix[ip[i]:ip[i + 1]]:
+                if not seen[j] and (not ban or i * n + int(j) not in ban): seen[j] = True; pred[j] = i; heapq.heappush(heap, (max(lv, hl[j]), k, int(j)))
+        # A river whose own low end hangs loose, in a network that reaches water somewhere else, does not leave by that
+        # water if the way there climbs: it would be read as running backwards over the divide, and carve.py would cut
+        # the divide down to it (the Mekong out over Tibet by the Salween, 2,700 m of canyon, 18 Dec 2026: the squeeze
+        # brings the three parallel rivers within reach of each other). It ends where it ends.
+        hang = lowend & ~root & (lvl - hc > OUT_CLIMB)
+        if not hang.any(): break
+        root[hang] = True; sinks |= hang
     up = np.zeros(n, np.int32)
     for i in np.argsort(-order):
         if pred[i] >= 0: up[pred[i]] = max(up[pred[i]], up[i] + 1)
-    return dict(uq=uq, inv=inv, cy=cy, cx=cx, n=n, isl=isl, pred=pred, order=order, up=up, comp=comp, nc=nc, has=has, inland=inland, root=root, hc=hc)
+    return dict(uq=uq, inv=inv, cy=cy, cx=cx, n=n, isl=isl, pred=pred, order=order, up=up, comp=comp, nc=nc, has=has, inland=inland, root=root, hc=hc, sinks=sinks)
 
 # ---------------- rivers whose sea Pangaea closed: on along the lowest ground to the nearest sea, lake or river, if that takes no real climb
 occ[:] = 0; occ[keptdrawn & land] = -1                                                       # only the rivers that were kept still hold ground
@@ -416,7 +502,8 @@ for rnd in range(4):
 uq, inv, cy, cx, n, isl, pred, order, up, comp, nc, has, inland, root = (O_[k] for k in ("uq", "inv", "cy", "cx", "n", "isl", "pred", "order", "up", "comp", "nc", "has", "inland", "root"))
 size = np.bincount(comp, minlength=nc)
 print("networks: %d | reach the sea or a lake: %d (%.1f%% of river length) | end inland: %d | led onward over low ground: %d | %.0f s" % (nc, int(has.sum()), 100 * size[has].sum() / n, int((~has).sum()), over, time.time() - t0), flush=True)
-pickle.dump(dict(cy=cy, cx=cx, pred=pred, order=order, isl=isl, fixed=root & ~np.isin(np.arange(n), inland), up=up, comp=comp, inland=inland,
+print("rivers that end at their own loose low end, the network's water lying over a climb: %d" % int(O_["sinks"].sum()), flush=True)
+pickle.dump(dict(cy=cy, cx=cx, pred=pred, order=order, isl=isl, fixed=root & ~np.isin(np.arange(n), inland) & ~O_["sinks"], up=up, comp=comp, inland=inland,
                  paths=[dict(rank=p["rank"], name=p["name"], cells=p["cells"].astype(np.int32)) for p in net]), open(os.path.join(WORK, "river_net.pkl"), "wb"))
 
 # ---------------- draw
@@ -424,25 +511,34 @@ def smooth(c):
     p = c[:, ::-1].astype(np.float64); q = ndi.gaussian_filter1d(p, 2.0, axis=0, mode="nearest")
     wgt = np.clip(np.minimum(np.arange(len(p)), len(p) - 1 - np.arange(len(p))) / 5.0, 0, 1)[:, None]; return p + (q - p) * wgt          # ends stay where they join
 final = [(p["rank"], p["name"], smooth(p["cells"])) for p in net]
-pickle.dump([(r, nm, (xy - 0.5) / 2) for r, nm, xy in final], open(os.path.join(WORK, "rivers_final.pkl"), "wb"))
+# Eivorie's hand-drawn rivers as lines (eivrivers.py), drawn as wide as traced rivers in place of the strokes (user, 18 Dec 2026)
+_ev = os.path.join(WORK, "eiv_lines.pkl")
+EIV = [(r, nm, np.asarray(xy, float) * 2) for r, nm, xy in pickle.load(open(_ev, "rb"))] if os.path.exists(_ev) and GENERATED and not BOX else []
+pickle.dump([(r, nm, (xy - 0.5) / 2) for r, nm, xy in final] + [(r, nm, xy / 2) for r, nm, xy in EIV], open(os.path.join(WORK, "rivers_final.pkl"), "wb"))
 alpha = np.zeros((M, M), np.float32); land_d = ndi.binary_dilation(land, iterations=3)
-HALF = np.array([1.3, 1.6, 1.9, 2.4]); marks = [np.ones((M, M), bool) for _ in HALF]; o = 0
+# half widths, 12000 grid: 0.8 of what they were (user, 18 Dec 2026: "change river display width to be slightly lower, to avoid clutter")
+HALF = np.array([1.05, 1.3, 1.5, 1.9]); marks = [np.ones((M, M), bool) for _ in HALF]; o = 0
 for (rank, name, xy), p in zip(final, net):
-    u = up[inv[o:o + len(xy)]].astype(np.float64); o += len(xy); base = 2.4 if rank <= 3 else 1.9 if rank <= 6 else 1.6
+    u = up[inv[o:o + len(xy)]].astype(np.float64); o += len(xy); base = 1.9 if rank <= 3 else 1.5 if rank <= 6 else 1.3
     s_ = np.r_[0, np.cumsum(np.hypot(np.diff(xy[:, 0]), np.diff(xy[:, 1])))]; q = dense(xy); uq_ = np.interp(np.linspace(0, s_[-1], len(q)), s_, u)
     hw_ = base * np.clip(0.55 + 0.45 * uq_ / 70.0, 0, 1)                                      # a river grows from its source
     k = np.argmin(np.abs(hw_[:, None] - HALF[None, :]), 1); qq = np.r_[q, (q[:-1] + q[1:]) / 2]; kk = np.r_[k, k[:-1]]
     yy = np.clip(np.round(qq[:, 1]).astype(int), 0, M - 1); xx = np.clip(np.round(qq[:, 0]).astype(int), 0, M - 1)
     for c in range(len(HALF)): marks[c][yy[kk == c], xx[kk == c]] = False
+for rank, name, xy in EIV:                                                                   # one width each, a traced river's of its rank
+    q = dense(xy) if len(xy) > 1 else xy; k = 1 if name == "(drawn)" else 2
+    yy = np.clip(np.round(q[:, 1]).astype(int), 0, M - 1); xx = np.clip(np.round(q[:, 0]).astype(int), 0, M - 1); marks[k][yy, xx] = False
 for half, m in zip(HALF, marks):
     if not m.all(): alpha = np.maximum(alpha, np.clip(half + 0.5 - ndi.distance_transform_edt(m).astype(np.float32), 0, 1))
 del marks
 alpha = np.clip((ndi.gaussian_filter(alpha, 0.7) - 0.5) * 2.0 + 0.5, 0, 1)                                   # take the stair-steps off
-oa = ndi.gaussian_filter(keptdrawn.astype(np.float32), 1.3); alpha = np.maximum(alpha, np.clip((oa - 0.5) * 3.0 + 0.5, 0, 1)); del oa
+if not EIV: oa = ndi.gaussian_filter(keptdrawn.astype(np.float32), 1.3); alpha = np.maximum(alpha, np.clip((oa - 0.5) * 3.0 + 0.5, 0, 1)); del oa
 alpha *= np.clip((ndi.gaussian_filter(land.astype(np.float32), 0.8) - 0.35) / 0.3, 0, 1)                  # a river stops at the shore: nothing is drawn on water
 if BOX:
     T = read_png(os.path.join(LAYERS, "terrain.png"))[BOX[1]:BOX[3], BOX[0]:BOX[2], :3].astype(np.float32); a = alpha[BOX[1]:BOX[3], BOX[0]:BOX[2], None]
     write_png(os.path.join(WORK, "rivtest.png"), (T * (1 - a) + np.array((30, 40, 120), np.float32) * a).astype(np.uint8)); print("wrote work/rivtest.png"); sys.exit()
-out = np.zeros((M, M, 4), np.uint8); out[..., 0] = 56; out[..., 1] = 72; out[..., 2] = 104; out[..., 3] = np.clip(alpha * 255, 0, 255).astype(np.uint8)
+# the lakes' and shallows' blue on the Political and Terrain maps (render.py), so a river runs into its lake or sea with no
+# change of colour (user, 18 Dec 2026: "See how jarring the colors are?"); was 56, 72, 104
+out = np.zeros((M, M, 4), np.uint8); out[..., 0] = 108; out[..., 1] = 130; out[..., 2] = 166; out[..., 3] = np.clip(alpha * 255, 0, 255).astype(np.uint8)
 write_png(os.path.join(WORK, "rivers12000.png"), out)
 print("rivers drawn: %d cells of line | done %.0f s" % (n, time.time() - t0))

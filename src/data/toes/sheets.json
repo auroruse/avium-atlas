@@ -283,6 +283,15 @@
           "width": 150
         },
         {
+          "key": "continent",
+          "label": "Continent",
+          "type": "select",
+          "options": "continent",
+          "group": "City",
+          "width": 132,
+          "from": "nation"
+        },
+        {
           "key": "alpha3",
           "label": "Alpha-3",
           "type": "text",
@@ -317,14 +326,14 @@
           "label": "Stat Donor",
           "type": "donor",
           "group": "Miscellaneous",
-          "width": 210
+          "width": 202
         },
         {
           "key": "native_script",
           "label": "Native Script",
           "type": "text",
           "group": "Miscellaneous",
-          "width": 110,
+          "width": 96,
           "none": "N/A"
         }
       ],
