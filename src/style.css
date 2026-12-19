@@ -1031,7 +1031,7 @@ body.placer-off #place-panel { display: none; }
   pointer-events: none;
 }
 
-#bs-search, #bs-filter {
+#bs-search, #bs-filter, .geo-q {
   width: 100%;
   box-sizing: border-box;
   background: rgba(255,255,255,0.08);
@@ -1047,11 +1047,11 @@ body.placer-off #place-panel { display: none; }
   appearance: none;
 }
 
-#bs-search:focus, #bs-filter:focus {
+#bs-search:focus, #bs-filter:focus, .geo-q:focus {
   border-color: rgba(100,180,255,0.4);
 }
 
-#bs-search::placeholder, #bs-filter::placeholder {
+#bs-search::placeholder, #bs-filter::placeholder, .geo-q::placeholder {
   color: #6b7075;
 }
 
@@ -1331,6 +1331,84 @@ body.placer-off #place-panel { display: none; }
   font-variant-numeric: tabular-nums;
 }
 #bs-items li.bs-ghead:first-child { padding-top: 4px; }
+/* Geography's menu as Apple's grouped lists: a card per section, rows 44px with
+   a coloured glyph tile, hairlines inset past the tile, the locked rows dimmed */
+#bs-items li.geo-group {
+  display: block;
+  padding: 0;
+  margin: 0 0 6px;
+  border-radius: 12px;
+  overflow: hidden;
+  background: rgba(255,255,255,0.055);
+  cursor: default;
+}
+#bs-items li.geo-group:hover { background: rgba(255,255,255,0.055); }
+.geo-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 44px;
+  padding: 0 12px;
+  cursor: pointer;
+}
+.geo-item:hover { background: rgba(255,255,255,0.05); }
+.geo-item + .geo-item::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 52px;
+  right: 0;
+  height: 1px;
+  background: rgba(255,255,255,0.08);
+}
+.geo-tile {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  background: var(--tile);
+  color: #fff;
+}
+.geo-tile svg { width: 17px; height: 17px; }
+.geo-item-label { flex: 1; min-width: 0; font-size: 14.5px; font-weight: 500; color: #fff; }
+.geo-item-n { flex: none; font-size: 13.5px; color: #8b9096; font-variant-numeric: tabular-nums; }
+.geo-item > svg:last-child { flex: none; width: 13px; height: 13px; color: #6b7076; }
+.geo-item-locked { cursor: default; }
+.geo-item-locked:hover { background: none; }
+.geo-item-locked .geo-tile { opacity: 0.4; }
+.geo-item-locked .geo-item-label { color: #8b9096; }
+.geo-item-locked .geo-item-n { font-size: 12.5px; }
+#bs-items li.geo-group + li.bs-ghead { padding-top: 18px; }
+/* Geography's plain list rows (no picture) */
+#bs-items li.geo-menu,
+#bs-items li.geo-plain { min-height: 40px; }
+.geo-menu-ico { flex: none; display: grid; place-items: center; width: 22px; color: #9aa0a6; }
+.geo-menu-ico svg { width: 17px; height: 17px; }
+.geo-menu-label { flex: 1; min-width: 0; font-size: 14px; font-weight: 500; color: #fff; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.geo-menu-n { flex: none; font-size: 12.5px; color: #8b9096; font-variant-numeric: tabular-nums; }
+#bs-items li.geo-menu > svg:last-child { flex: none; color: #6b7076; }
+#bs-items li.geo-menu-locked { cursor: not-allowed; opacity: 0.45; }
+#bs-items li.geo-menu-locked:hover { background: none; }
+/* Geography's lists: a picture as a 3:1 banner with the name and figure small at
+   the top left, as the panels' range and peak cards */
+#bs-items li.geo-card {
+  display: block;
+  aspect-ratio: 3 / 1;
+  box-sizing: border-box;
+  margin: 6px 0;
+  padding: 10px 13px;
+  border-radius: 13px;
+  background: var(--pic) center / cover;
+  transition: filter 0.15s;
+}
+#bs-items li.geo-card:hover,
+#bs-items li.geo-card.sel { filter: brightness(1.08); background: var(--pic) center / cover; }
+#bs-items li.geo-card .cp-range-name,
+#bs-items li.geo-card .cp-range-len { text-shadow: 0 1px 3px rgba(0,0,0,0.85), 0 0 8px rgba(0,0,0,0.5); }
+
 #bs-items li.bs-ghead:hover { background: none; }
 
 /* .sel is the arrow-key highlight, which the search results now use here rather
@@ -2193,6 +2271,29 @@ body.placer-off #place-panel { display: none; }
   font-variant-numeric: tabular-nums;
   color: #9aa0a6;
 }
+/* A peak's range: a small banner that opens it, the range's picture whole and
+   its name and length small at the top left */
+.cp-range {
+  display: block;
+  padding: 10px 13px;
+  cursor: pointer;
+  overflow: hidden;
+}
+.cp-range-pic {
+  aspect-ratio: 3 / 1;
+  box-sizing: border-box;
+  background: var(--pic) center / cover;
+  transition: filter 0.15s;
+}
+.cp-range-pic:hover { filter: brightness(1.08); }
+.cp-range-name { font-size: 13px; font-weight: 600; color: #fff; }
+.cp-range-len { margin-top: 1px; font-size: 11.5px; color: rgba(255,255,255,0.78); font-variant-numeric: tabular-nums; }
+.cp-range-pic .cp-range-name,
+.cp-range-pic .cp-range-len { text-shadow: 0 1px 3px rgba(0,0,0,0.85), 0 0 8px rgba(0,0,0,0.5); }
+
+/* A range's peaks use the nation rows, with the peak mark where the flag goes */
+.cp-peak-ico { display: grid; place-items: center; box-shadow: none; color: #9aa0a6; }
+.cp-peak-ico svg { width: 18px; height: 18px; }
 
 /* min-width:0 so a long value wraps inside its own column instead of shoving
    the label off the left edge */
@@ -3514,6 +3615,8 @@ body.rail-collapsed #place-rail .tz-sheet { justify-content: center; padding: 9p
   outline: none;
 }
 .pe-input:focus { border-color: #0a84ff; }
+select.pe-input { padding: 0 6px; cursor: pointer; }
+select.pe-input option { background: #1c1f24; color: #fff; }
 .pe-ro { color: #c6cacd; font-variant-numeric: tabular-nums; }
 .pe-span { display: block; }
 #place-kind button, #size-seg button { font-size: 11.5px; padding: 6px 0; }
@@ -4032,8 +4135,8 @@ body.rail-collapsed .edit-switch { justify-content: center; padding: 9px 0; }
 /* A range's tier sets its weight; RANGE_TIER in main.ts measures with the same
    numbers and sets the spacing and the zoom (19 Dec 2026) */
 .feat-region.rt-1 { font-weight: 800; }
-.feat-region.rt-2 { font-weight: 750; }
-.feat-region.rt-3 { font-weight: 700; }
+.feat-region.rt-2 { font-weight: 700; }
+.feat-region.rt-3 { font-weight: 600; }
 .feat-archipelago {
   color: #dfe4ea;
   font-weight: 500;
@@ -4118,3 +4221,32 @@ body.placer-rivers .dev-label { pointer-events: none !important; }
 #feat-kind button, #river-shown button { font-size: 11.5px; padding: 6px 0; }
 .pp-seg.pp-seg-fit { grid-auto-columns: auto; }
 .pp-seg.pp-seg-fit button { padding: 7px 8px; }
+#bs-items li.bs-ghead:has(+ li.geo-group) { padding-left: 12px; }
+
+/* Geography's lists: a search over them (accents ignored), and beside the title a
+   quiet toggle for the ones with pictures, styled as TOES's Merge Dependencies:
+   grey until on, then white with the icon in the accent */
+#bs-items li.geo-search { display: block; padding: 0 0 6px; cursor: default; }
+#bs-items li.geo-search:hover { background: none; }
+#bs-items li.geo-none { cursor: default; color: #8b9096; font-size: 13px; padding: 14px 8px; }
+#bs-items li.geo-none:hover { background: none; }
+.geo-toggle {
+  height: 26px;
+  padding: 0 9px 0 7px;
+  border: none;
+  border-radius: 6px;
+  background: none;
+  color: #8b9096;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font: 500 12.5px/1 inherit;
+  font-family: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 0.12s, background 0.12s;
+}
+.geo-toggle:hover { color: #c6cacd; background: rgba(255, 255, 255, 0.07); }
+.geo-toggle[aria-pressed='true'] { color: #fff; background: rgba(255, 255, 255, 0.12); }
+.geo-toggle[aria-pressed='true'] svg { color: #0a84ff; }
+.geo-toggle:focus-visible { outline: 2px solid #0a84ff; outline-offset: 1px; }

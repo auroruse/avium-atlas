@@ -2,6 +2,6 @@
   "_": "Where a list strip is centred, as a fraction of the picture's height (0 top, 1 bottom), for pictures the automatic ridge crop misses. scripts/thumbs.mjs reads it; a picture not named here is cropped automatically.",
   "Caucasus Mountains": 0.27,
   "Orkhan Tagh": 0.28,
-  "Ryozetsu Mountains": 0.38,
+  "Hirasaka Mountains": 0.38,
   "Asir Mountains": 0.5
 }

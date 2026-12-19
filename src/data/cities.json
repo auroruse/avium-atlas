@@ -10740,7 +10740,7 @@
   {
     "id": 879,
     "name": "Nagoniara",
-    "nation": "Gonenite Islands",
+    "nation": "Prinz Ruprecht Islands",
     "population": 143000,
     "gdp": 385275000,
     "gdpPerCapita": 2694,
@@ -15082,7 +15082,7 @@
   {
     "id": 1213,
     "name": "Kaisershafen",
-    "nation": "Kienam",
+    "nation": "Neuwarnow",
     "population": 23000,
     "gdp": 91681000,
     "gdpPerCapita": 3986,
@@ -17039,8 +17039,8 @@
     "nativeScript": "蒼天港",
     "irlParallel": "Fuji",
     "alpha3": "NCH",
-    "x": 2479,
-    "y": 666
+    "x": 2461,
+    "y": 673
   },
   {
     "id": 1364,

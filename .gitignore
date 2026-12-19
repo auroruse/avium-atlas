@@ -13,6 +13,10 @@ src/assets/city-thumbs/
 src/assets/city-cards/
 src/assets/range-thumbs/
 src/assets/range-strips/
+src/assets/peak-thumbs/
+src/assets/peak-strips/
+src/assets/range-banners/
+src/assets/peak-banners/
 
 # topography build: downloaded source data and the Python environment
 topo/data/

@@ -123,11 +123,8 @@ writeFileSync(join(root, 'src', 'assets', 'city-focus.json'), JSON.stringify(foc
 // most to look at (contrast, saturation, edges), so a ridge or a summit stays in
 // the crop and a band of empty sky does not (the user: "automatically compute
 // best banner crop"). Generated like the city crops, never committed.
-const rangeSrc = join(root, 'src', 'assets', 'ranges')
-const RANGE_SETS = [
-  { dir: join(root, 'src', 'assets', 'range-thumbs'), w: W, h: H, q: QUALITY },
-  { dir: join(root, 'src', 'assets', 'range-strips'), w: 800, h: 160, q: 74 },
-]
+// Peaks the same way (src/assets/peaks/<name>.jpg into peak-thumbs and
+// peak-strips, hand crops in src/assets/peaks/crops.json), since 19 Dec 2026.
 // The strip is cut to hold the ridge, not wherever attention lands: in the
 // Parvateshwaras the busiest part of the picture is a hill town under the snow
 // line, and the strip showed the town with no mountain in it (the user, 19 Dec
@@ -164,13 +161,34 @@ async function ridgeTop(file) {
   }
   return at >= 0 && best > mean * RIDGE_MIN ? at / h : null
 }
-// Pictures the ridge crop misses are placed by hand in src/assets/ranges/crops.json:
+// Pictures the ridge crop misses are placed by hand in <folder>/crops.json:
 // the strip's centre as a fraction of the picture's height
-const cropsPath = join(rangeSrc, 'crops.json')
-const crops = existsSync(cropsPath) ? JSON.parse(readFileSync(cropsPath, 'utf8')) : {}
-async function stripCrop(from, w, h) {
+// A hand crop is a number (the strip's centre) or { strip, banner }
+const handOf = (crops, from, key) => {
+  const v = crops[basename(from, extname(from))]
+  return typeof v === 'number' ? (key === 'strip' ? v : undefined) : v?.[key]
+}
+// The small 3:1 banner a peak's panel shows for its range (and a range's for its
+// own, later): taken with its centre BANNER_AT down the picture, which keeps the
+// sky and the summits and leaves the foreground (the user, 19 Dec 2026: "Hyuga
+// missed the eclipse and Parvateshwaras missed the actual mountain"; the 16:9
+// banner shown at 3:1 had kept the middle)
+// A peak's picture is framed on the summit, lower than a range's ridge and sky:
+// at 0.35 Mount Sōten's card had the halo and only the top of the mountain ("Mount
+// Soten doesnt even have a lot of the mountain. Though the halo should be kept
+// visible", 19 Dec 2026); at 0.5 it holds both, as it does the other two
+const BANNER_AT = { range: 0.35, peak: 0.5 }
+async function bannerCrop(from, w, h, crops, kind) {
   const meta = await sharp(from).metadata()
-  const hand = crops[basename(from, extname(from))]
+  const at = handOf(crops, from, 'banner') ?? BANNER_AT[kind]
+  const ch = Math.min(meta.height, Math.round((meta.width * h) / w))
+  const cw = ch < Math.round((meta.width * h) / w) ? Math.round((ch * w) / h) : meta.width
+  const y0 = Math.max(0, Math.min(meta.height - ch, Math.round(at * meta.height - ch / 2)))
+  return sharp(from).extract({ left: Math.round((meta.width - cw) / 2), top: y0, width: cw, height: ch }).resize(w, h)
+}
+async function stripCrop(from, w, h, crops) {
+  const meta = await sharp(from).metadata()
+  const hand = handOf(crops, from, 'strip')
   if (typeof hand === 'number') {
     const ch = Math.round((meta.width * h) / w)
     const y0 = Math.max(0, Math.min(meta.height - ch, Math.round(hand * meta.height - ch / 2)))
@@ -184,24 +202,39 @@ async function stripCrop(from, w, h) {
   const y0 = Math.max(0, Math.min(meta.height - ch, Math.round(top * meta.height - RIDGE_AT * ch)))
   return sharp(from).extract({ left: 0, top: y0, width: meta.width, height: ch }).resize(w, h)
 }
-const ridgeLog = []
-
-const rangeFiles = existsSync(rangeSrc) ? readdirSync(rangeSrc).filter(f => /\.(png|jpe?g|webp)$/i.test(f)) : []
-const rangeWanted = new Set(rangeFiles.map(f => basename(f, extname(f)) + '.jpg'))
-let rangeBuilt = 0
-for (const { dir, w, h, q } of RANGE_SETS) {
-  mkdirSync(dir, { recursive: true })
-  for (const f of readdirSync(dir)) if (!rangeWanted.has(f)) rmSync(join(dir, f), { recursive: true })
-  for (const f of rangeFiles) {
-    const from = join(rangeSrc, f)
-    const to = join(dir, basename(f, extname(f)) + '.jpg')
-    const handNewer = dir.endsWith('range-strips') && existsSync(cropsPath) && existsSync(to) && statSync(cropsPath).mtimeMs > statSync(to).mtimeMs
-    if (existsSync(to) && statSync(to).mtimeMs >= statSync(from).mtimeMs && !handNewer) continue
-    const strip = dir.endsWith('range-strips')
-    const img = strip ? await stripCrop(from, w, h) : sharp(from).resize(w, h, { fit: 'cover', position: sharp.strategy.attention })
-    await img.jpeg({ quality: q, mozjpeg: true }).toFile(to)
-    if (strip) ridgeLog.push(`${basename(f, extname(f))}: ${typeof crops[basename(f, extname(f))] === 'number' ? 'by hand' : (await ridgeTop(from)) == null ? 'attention' : 'ridge'}`)
-    rangeBuilt++
+// One kind of mountain picture: <kind>s/ into <kind>-thumbs/ (banner) and <kind>-strips/ (row)
+async function mountainCrops(kind) {
+  const src = join(root, 'src', 'assets', kind + 's')
+  const sets = [
+    { dir: join(root, 'src', 'assets', kind + '-thumbs'), w: W, h: H, q: QUALITY, strip: false },
+    { dir: join(root, 'src', 'assets', kind + '-strips'), w: 800, h: 160, q: 74, strip: true },
+    { dir: join(root, 'src', 'assets', kind + '-banners'), w: 900, h: 300, q: 78, banner: true },
+  ]
+  const cropsPath = join(src, 'crops.json')
+  const crops = existsSync(cropsPath) ? JSON.parse(readFileSync(cropsPath, 'utf8')) : {}
+  const log = []
+  const files = existsSync(src) ? readdirSync(src).filter(f => /\.(png|jpe?g|webp)$/i.test(f)) : []
+  const wanted = new Set(files.map(f => basename(f, extname(f)) + '.jpg'))
+  let built = 0
+  for (const { dir, w, h, q, strip, banner } of sets) {
+    mkdirSync(dir, { recursive: true })
+    for (const f of files) {
+      const from = join(src, f)
+      const to = join(dir, basename(f, extname(f)) + '.jpg')
+      const handNewer = (strip || banner) && existsSync(cropsPath) && existsSync(to) && statSync(cropsPath).mtimeMs > statSync(to).mtimeMs
+      if (existsSync(to) && statSync(to).mtimeMs >= statSync(from).mtimeMs && !handNewer) continue
+      const img = strip ? await stripCrop(from, w, h, crops) : banner ? await bannerCrop(from, w, h, crops, kind) : sharp(from).resize(w, h, { fit: 'cover', position: sharp.strategy.attention })
+      await img.jpeg({ quality: q, mozjpeg: true }).toFile(to)
+      if (strip) log.push(`${basename(f, extname(f))}: ${handOf(crops, from, 'strip') != null ? 'by hand' : (await ridgeTop(from)) == null ? 'attention' : 'ridge'}`)
+      built++
+    }
+    // Stale crops go only after the new ones are written: the dev server reloads
+    // the page as the folder changes, and a crop deleted before its replacement
+    // existed left the page importing a file that was gone (a renamed picture,
+    // 19 Dec 2026)
+    for (const f of readdirSync(dir)) if (!wanted.has(f)) rmSync(join(dir, f), { recursive: true })
   }
+  console.log(`${files.length} ${kind} pictures (${built} crops rebuilt)${log.length ? ': ' + log.join(', ') : ''}`)
 }
-console.log(`${rangeFiles.length} range pictures (${rangeBuilt} crops rebuilt)${ridgeLog.length ? ': ' + ridgeLog.join(', ') : ''}`)
+await mountainCrops('range')
+await mountainCrops('peak')

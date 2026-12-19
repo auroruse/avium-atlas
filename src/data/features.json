@@ -152,29 +152,7 @@
     ]
   },
   {
-    "name": "Kyōyasu Range",
-    "kind": "region",
-    "path": [
-      [
-        2562,
-        848.5
-      ],
-      [
-        2592.4,
-        839.7
-      ],
-      [
-        2623.3,
-        853.9
-      ],
-      [
-        2656.6,
-        857.2
-      ]
-    ]
-  },
-  {
-    "name": "Ryōzetsu Mountains",
+    "name": "Hirasaka Mountains",
     "kind": "region",
     "path": [
       [
@@ -216,44 +194,6 @@
       [
         2321.7,
         936.7
-      ]
-    ]
-  },
-  {
-    "name": "Verkhoyansk Range",
-    "kind": "region",
-    "path": [
-      [
-        2310.7,
-        1479.1
-      ],
-      [
-        2330.2,
-        1455.5
-      ],
-      [
-        2348,
-        1430.6
-      ],
-      [
-        2363.6,
-        1404.3
-      ],
-      [
-        2374.1,
-        1375.4
-      ],
-      [
-        2359.9,
-        1352.1
-      ],
-      [
-        2334,
-        1340.8
-      ],
-      [
-        2303.3,
-        1341.5
       ]
     ]
   },
@@ -322,52 +262,6 @@
     ]
   },
   {
-    "name": "Yablonoi Mountains",
-    "kind": "region",
-    "path": [
-      [
-        2946.9,
-        956.5
-      ],
-      [
-        2915.3,
-        967.3
-      ],
-      [
-        2882.4,
-        972.9
-      ],
-      [
-        2849.2,
-        977.5
-      ],
-      [
-        2816.9,
-        984.7
-      ],
-      [
-        2787,
-        999.5
-      ],
-      [
-        2762.7,
-        1022.3
-      ],
-      [
-        2739.3,
-        1046.3
-      ],
-      [
-        2716.3,
-        1070.6
-      ],
-      [
-        2692.4,
-        1093.9
-      ]
-    ]
-  },
-  {
     "name": "Dabie Mountains",
     "kind": "region",
     "path": [
@@ -416,7 +310,7 @@
     ]
   },
   {
-    "name": "Western Ghats",
+    "name": "Northern Ghats",
     "kind": "region",
     "path": [
       [
@@ -454,52 +348,6 @@
       [
         3701.1,
         4592.1
-      ]
-    ]
-  },
-  {
-    "name": "Eastern Ghats",
-    "kind": "region",
-    "path": [
-      [
-        3593.6,
-        4857.6
-      ],
-      [
-        3629.3,
-        4859.6
-      ],
-      [
-        3665.1,
-        4856.7
-      ],
-      [
-        3699.6,
-        4848.6
-      ],
-      [
-        3733.5,
-        4840.1
-      ],
-      [
-        3768.2,
-        4849.1
-      ],
-      [
-        3800.6,
-        4863.9
-      ],
-      [
-        3830.1,
-        4883.6
-      ],
-      [
-        3856.1,
-        4908.3
-      ],
-      [
-        3885.2,
-        4929.1
       ]
     ]
   },
@@ -1054,78 +902,6 @@
     ]
   },
   {
-    "name": "Stanovoy Range",
-    "kind": "region",
-    "path": [
-      [
-        2363.6,
-        1121.7
-      ],
-      [
-        2389.5,
-        1108.6
-      ],
-      [
-        2414.4,
-        1093.6
-      ],
-      [
-        2439.5,
-        1078.9
-      ],
-      [
-        2465.2,
-        1065.8
-      ],
-      [
-        2493.8,
-        1060.9
-      ],
-      [
-        2522.8,
-        1059
-      ],
-      [
-        2551.8,
-        1058.3
-      ],
-      [
-        2580.9,
-        1057.7
-      ]
-    ]
-  },
-  {
-    "name": "Karakoram",
-    "kind": "region",
-    "path": [
-      [
-        4300.2,
-        4615.2
-      ],
-      [
-        4275.7,
-        4600.1
-      ],
-      [
-        4256.9,
-        4578.9
-      ],
-      [
-        4249.8,
-        4550.4
-      ],
-      [
-        4246.3,
-        4521.3
-      ],
-      [
-        4250.2,
-        4493.8
-      ]
-    ]
-  },
-  {
     "name": "Langfeng Mountains",
     "kind": "region",
     "path": [
@@ -1206,52 +982,6 @@
       [
         1753.5,
         1944.2
-      ]
-    ]
-  },
-  {
-    "name": "Coast Mountains",
-    "kind": "region",
-    "path": [
-      [
-        1581.2,
-        2156.4
-      ],
-      [
-        1574.2,
-        2196.9
-      ],
-      [
-        1557.5,
-        2234.5
-      ],
-      [
-        1537.5,
-        2270.4
-      ],
-      [
-        1516.4,
-        2305.8
-      ],
-      [
-        1497.5,
-        2342.3
-      ],
-      [
-        1476.7,
-        2377.9
-      ],
-      [
-        1455.4,
-        2413.1
-      ],
-      [
-        1434.1,
-        2448.4
-      ],
-      [
-        1430.8,
-        2489.3
       ]
     ]
   },
@@ -1782,7 +1512,7 @@
     ]
   },
   {
-    "name": "Cordillera Blanca",
+    "name": "Yuraq Urqukuna",
     "kind": "region",
     "path": [
       [
@@ -2012,6 +1742,1614 @@
       [
         2498,
         5341
+      ]
+    ]
+  },
+  {
+    "name": "Mount Sagarmatha",
+    "kind": "peak",
+    "x": 4184.8,
+    "y": 4910.2,
+    "elevation": 8848
+  },
+  {
+    "name": "Pancharatna",
+    "kind": "peak",
+    "x": 4196.8,
+    "y": 4950.8,
+    "elevation": 8586
+  },
+  {
+    "name": "Kailasa",
+    "kind": "peak",
+    "x": 4165.8,
+    "y": 4795.2,
+    "elevation": 8172
+  },
+  {
+    "name": "Mount Yama",
+    "kind": "peak",
+    "x": 4235.2,
+    "y": 4429.8,
+    "elevation": 8125,
+    "range": "Parvateshwaras"
+  },
+  {
+    "name": "Namchak Ri",
+    "kind": "peak",
+    "x": 3915.2,
+    "y": 1102.2,
+    "elevation": 7782
+  },
+  {
+    "name": "Tirich Mir",
+    "kind": "peak",
+    "x": 3850.8,
+    "y": 1769.2,
+    "elevation": 7708
+  },
+  {
+    "name": "Kongur Tagh",
+    "kind": "peak",
+    "x": 3756.2,
+    "y": 1645.8,
+    "elevation": 7649
+  },
+  {
+    "name": "Mount Gongga",
+    "kind": "peak",
+    "x": 3848.8,
+    "y": 914.2,
+    "elevation": 7556
+  },
+  {
+    "name": "Ismoil Somoni Peak",
+    "kind": "peak",
+    "x": 3751.8,
+    "y": 1723.8,
+    "elevation": 7495
+  },
+  {
+    "name": "Jengish Chokusu",
+    "kind": "peak",
+    "x": 3619.8,
+    "y": 1500.2,
+    "elevation": 7439
+  },
+  {
+    "name": "Drakpo Ri",
+    "kind": "peak",
+    "x": 3910.8,
+    "y": 1104.8,
+    "elevation": 7294
+  },
+  {
+    "name": "Sumeru",
+    "kind": "peak",
+    "x": 4200.2,
+    "y": 4490.8,
+    "elevation": 7135,
+    "range": "Parvateshwaras"
+  },
+  {
+    "name": "Ulugh Muztagh",
+    "kind": "peak",
+    "x": 3769.2,
+    "y": 1326.8,
+    "elevation": 6973
+  },
+  {
+    "name": "Aconcagua",
+    "kind": "peak",
+    "x": 2067.2,
+    "y": 5072.8,
+    "elevation": 6959
+  },
+  {
+    "name": "Ojos del Salado",
+    "kind": "peak",
+    "x": 2000.2,
+    "y": 4908.2,
+    "elevation": 6880
+  },
+  {
+    "name": "Huascarán",
+    "kind": "peak",
+    "x": 1552.2,
+    "y": 4458.2,
+    "elevation": 6768
+  },
+  {
+    "name": "Aktag",
+    "kind": "peak",
+    "x": 3782.2,
+    "y": 1401.2,
+    "elevation": 6748
+  },
+  {
+    "name": "Llullaillaco",
+    "kind": "peak",
+    "x": 1969.2,
+    "y": 4844.8,
+    "elevation": 6739
+  },
+  {
+    "name": "Coropuna",
+    "kind": "peak",
+    "x": 1723.8,
+    "y": 4598.2,
+    "elevation": 6425
+  },
+  {
+    "name": "Chimborazo volcano",
+    "kind": "peak",
+    "x": 1444.8,
+    "y": 4228.8,
+    "elevation": 6267
+  },
+  {
+    "name": "Hyas Tyee",
+    "kind": "peak",
+    "x": 1618.8,
+    "y": 1917.2,
+    "elevation": 6194
+  },
+  {
+    "name": "Mount Moolack",
+    "kind": "peak",
+    "x": 1604.2,
+    "y": 2051.8,
+    "elevation": 5959
+  },
+  {
+    "name": "Mount Kilimanjaro",
+    "kind": "peak",
+    "x": 3392.8,
+    "y": 4493.8,
+    "elevation": 5895
+  },
+  {
+    "name": "Kangze'gyai",
+    "kind": "peak",
+    "x": 3568.2,
+    "y": 1031.2,
+    "elevation": 5808
+  },
+  {
+    "name": "Pico Cristóbal Colón",
+    "kind": "peak",
+    "x": 1463.2,
+    "y": 3718.8,
+    "elevation": 5775
+  },
+  {
+    "name": "Mount Elbrus",
+    "kind": "peak",
+    "x": 3475.2,
+    "y": 2283.8,
+    "elevation": 5642
+  },
+  {
+    "name": "Pico de Muere",
+    "kind": "peak",
+    "x": 1233.2,
+    "y": 3857.2,
+    "elevation": 5636
+  },
+  {
+    "name": "Damavand",
+    "kind": "peak",
+    "x": 3828.2,
+    "y": 2153.2,
+    "elevation": 5610
+  },
+  {
+    "name": "Bogda Peak",
+    "kind": "peak",
+    "x": 3515.2,
+    "y": 1309.2,
+    "elevation": 5445
+  },
+  {
+    "name": "Ayauhtepetl",
+    "kind": "peak",
+    "x": 1210.8,
+    "y": 3881.8,
+    "elevation": 5420
+  },
+  {
+    "name": "Pico Blanco",
+    "kind": "peak",
+    "x": 1540.2,
+    "y": 3868.8,
+    "elevation": 5410
+  },
+  {
+    "name": "La Mesa de Herrero",
+    "kind": "peak",
+    "x": 1474.8,
+    "y": 3962.8,
+    "elevation": 5311
+  },
+  {
+    "name": "Shkhara",
+    "kind": "peak",
+    "x": 3479.8,
+    "y": 2284.8,
+    "elevation": 5200
+  },
+  {
+    "name": "Mount Kenya",
+    "kind": "peak",
+    "x": 3408.2,
+    "y": 4407.2,
+    "elevation": 5199
+  },
+  {
+    "name": "Klale Peak",
+    "kind": "peak",
+    "x": 1607.2,
+    "y": 2009.8,
+    "elevation": 4996
+  },
+  {
+    "name": "Mount Stanley",
+    "kind": "peak",
+    "x": 3193.8,
+    "y": 4323.8,
+    "elevation": 4979
+  },
+  {
+    "name": "Mount Sabalan",
+    "kind": "peak",
+    "x": 3637.2,
+    "y": 2314.2,
+    "elevation": 4814
+  },
+  {
+    "name": "Mont Maudit",
+    "kind": "peak",
+    "x": 3040.8,
+    "y": 2808.2,
+    "elevation": 4807
+  },
+  {
+    "name": "Sikaram",
+    "kind": "peak",
+    "x": 3897.8,
+    "y": 1805.2,
+    "elevation": 4755
+  },
+  {
+    "name": "Klyuchevskaya Sopka",
+    "kind": "peak",
+    "x": 1873.8,
+    "y": 1337.2,
+    "elevation": 4750
+  },
+  {
+    "name": "Kloshe Sun",
+    "kind": "peak",
+    "x": 1569.2,
+    "y": 2090.2,
+    "elevation": 4671,
+    "range": "Saghalie Mountains"
+  },
+  {
+    "name": "Mont Rouésa",
+    "kind": "peak",
+    "x": 2967.8,
+    "y": 2897.8,
+    "elevation": 4634
+  },
+  {
+    "name": "Köketau",
+    "kind": "peak",
+    "x": 3506.8,
+    "y": 1451.2,
+    "elevation": 4622
+  },
+  {
+    "name": "Zard Kuh",
+    "kind": "peak",
+    "x": 3899.2,
+    "y": 2254.2,
+    "elevation": 4548
+  },
+  {
+    "name": "Ras Dashen",
+    "kind": "peak",
+    "x": 3610.2,
+    "y": 4032.2,
+    "elevation": 4533
+  },
+  {
+    "name": "Mount Karisimbi",
+    "kind": "peak",
+    "x": 3162.8,
+    "y": 4361.2,
+    "elevation": 4519
+  },
+  {
+    "name": "Mount Wilhelm",
+    "kind": "peak",
+    "x": 3750.8,
+    "y": 5506.8,
+    "elevation": 4509
+  },
+  {
+    "name": "Belukha Mountain",
+    "kind": "peak",
+    "x": 3307.2,
+    "y": 1355.8,
+    "elevation": 4506
+  },
+  {
+    "name": "Tebulosmta",
+    "kind": "peak",
+    "x": 3487.2,
+    "y": 2257.2,
+    "elevation": 4494
+  },
+  {
+    "name": "Kūh-e Hezār",
+    "kind": "peak",
+    "x": 3931.8,
+    "y": 2063.2,
+    "elevation": 4465
+  },
+  {
+    "name": "Mount Whitney",
+    "kind": "peak",
+    "x": 1134.2,
+    "y": 2904.8,
+    "elevation": 4421
+  },
+  {
+    "name": "Talo",
+    "kind": "peak",
+    "x": 3562.2,
+    "y": 4090.2,
+    "elevation": 4413
+  },
+  {
+    "name": "Dena",
+    "kind": "peak",
+    "x": 4102.8,
+    "y": 3561.2,
+    "elevation": 4409
+  },
+  {
+    "name": "Mount Elbert",
+    "kind": "peak",
+    "x": 1368.2,
+    "y": 3007.2,
+    "elevation": 4402
+  },
+  {
+    "name": "Mount Rainier",
+    "kind": "peak",
+    "x": 1350.2,
+    "y": 2614.8,
+    "elevation": 4392
+  },
+  {
+    "name": "Tavan Bogd",
+    "kind": "peak",
+    "x": 3325.8,
+    "y": 1327.8,
+    "elevation": 4374
+  },
+  {
+    "name": "White Mountain Peak",
+    "kind": "peak",
+    "x": 1166.8,
+    "y": 2873.8,
+    "elevation": 4342
+  },
+  {
+    "name": "Colima",
+    "kind": "peak",
+    "x": 1081.2,
+    "y": 3802.8,
+    "elevation": 4330
+  },
+  {
+    "name": "Mount Shasta",
+    "kind": "peak",
+    "x": 1216.8,
+    "y": 2734.8,
+    "elevation": 4322
+  },
+  {
+    "name": "Mount Elgon",
+    "kind": "peak",
+    "x": 3348.8,
+    "y": 4341.8,
+    "elevation": 4321
+  },
+  {
+    "name": "Mount Batu",
+    "kind": "peak",
+    "x": 3547.8,
+    "y": 4204.8,
+    "elevation": 4307
+  },
+  {
+    "name": "Dufarspitze",
+    "kind": "peak",
+    "x": 3062.2,
+    "y": 2764.8,
+    "elevation": 4274
+  },
+  {
+    "name": "Mönkh Khairkhan",
+    "kind": "peak",
+    "x": 3377.8,
+    "y": 1249.2,
+    "elevation": 4231
+  },
+  {
+    "name": "Volcán Tajumulco y Tacana",
+    "kind": "peak",
+    "x": 1158.2,
+    "y": 4210.8,
+    "elevation": 4220
+  },
+  {
+    "name": "Gannett Peak",
+    "kind": "peak",
+    "x": 1405.8,
+    "y": 2839.8,
+    "elevation": 4207
+  },
+  {
+    "name": "Grand Teton",
+    "kind": "peak",
+    "x": 1400.2,
+    "y": 2808.2,
+    "elevation": 4199
+  },
+  {
+    "name": "Munte Major",
+    "kind": "peak",
+    "x": 2404.8,
+    "y": 3130.8,
+    "elevation": 4165
+  },
+  {
+    "name": "Mount Cameroon",
+    "kind": "peak",
+    "x": 2619.2,
+    "y": 4041.8,
+    "elevation": 4040
+  },
+  {
+    "name": "Mount Victoria",
+    "kind": "peak",
+    "x": 3610.2,
+    "y": 5535.2,
+    "elevation": 4038
+  },
+  {
+    "name": "Kalitan Peak",
+    "kind": "peak",
+    "x": 1435.8,
+    "y": 2466.8,
+    "elevation": 4019
+  },
+  {
+    "name": "Mount Satima",
+    "kind": "peak",
+    "x": 3389.2,
+    "y": 4407.8,
+    "elevation": 4001
+  },
+  {
+    "name": "Otgontenger",
+    "kind": "peak",
+    "x": 3283.2,
+    "y": 1132.8,
+    "elevation": 4000
+  },
+  {
+    "name": "Wheeler Peak",
+    "kind": "peak",
+    "x": 1242.2,
+    "y": 2893.8,
+    "elevation": 3982
+  },
+  {
+    "name": "Yushan Main Peak",
+    "kind": "peak",
+    "x": 3494.2,
+    "y": 410.2,
+    "elevation": 3952
+  },
+  {
+    "name": "Mount Taftan",
+    "kind": "peak",
+    "x": 3953.8,
+    "y": 1980.2,
+    "elevation": 3941
+  },
+  {
+    "name": "Erciyes Dagi",
+    "kind": "peak",
+    "x": 3634.2,
+    "y": 3204.2,
+    "elevation": 3917
+  },
+  {
+    "name": "Nagataung",
+    "kind": "peak",
+    "x": 4051.8,
+    "y": 1078.2,
+    "elevation": 3826
+  },
+  {
+    "name": "Cerro Chirripó",
+    "kind": "peak",
+    "x": 1464.2,
+    "y": 4517.2,
+    "elevation": 3820
+  },
+  {
+    "name": "Mount Kerinci",
+    "kind": "peak",
+    "x": 4536.2,
+    "y": 1355.2,
+    "elevation": 3805
+  },
+  {
+    "name": "Großglocken",
+    "kind": "peak",
+    "x": 3115.2,
+    "y": 2669.8,
+    "elevation": 3798
+  },
+  {
+    "name": "Mount Sōten",
+    "kind": "peak",
+    "x": 2469.2,
+    "y": 680.2,
+    "elevation": 3776
+  },
+  {
+    "name": "Kizilkaya",
+    "kind": "peak",
+    "x": 3552.8,
+    "y": 3239.2,
+    "elevation": 3767
+  },
+  {
+    "name": "Demirkazık Peak",
+    "kind": "peak",
+    "x": 3622.2,
+    "y": 3227.2,
+    "elevation": 3756
+  },
+  {
+    "name": "Aoraki / Mount Cook",
+    "kind": "peak",
+    "x": 3000.8,
+    "y": 5525.2,
+    "elevation": 3754
+  },
+  {
+    "name": "Cerro San Mateo",
+    "kind": "peak",
+    "x": 1334.8,
+    "y": 3655.8,
+    "elevation": 3710
+  },
+  {
+    "name": "Mount Loolmalasin",
+    "kind": "peak",
+    "x": 3342.2,
+    "y": 4480.2,
+    "elevation": 3682
+  },
+  {
+    "name": "Jabal an Nabi Shu'ayb",
+    "kind": "peak",
+    "x": 3765.8,
+    "y": 4058.8,
+    "elevation": 3666
+  },
+  {
+    "name": "Ovoot Uul",
+    "kind": "peak",
+    "x": 3417.8,
+    "y": 869.8,
+    "elevation": 3540
+  },
+  {
+    "name": "Sankt Gregor Mountain",
+    "kind": "peak",
+    "x": 1082.8,
+    "y": 3012.8,
+    "elevation": 3505
+  },
+  {
+    "name": "Mönkh Saridag",
+    "kind": "peak",
+    "x": 3104.2,
+    "y": 1129.2,
+    "elevation": 3491
+  },
+  {
+    "name": "Thabana Ntlenyana",
+    "kind": "peak",
+    "x": 2846.8,
+    "y": 5198.2,
+    "elevation": 3482
+  },
+  {
+    "name": "Pico Sulayr",
+    "kind": "peak",
+    "x": 2652.8,
+    "y": 3020.8,
+    "elevation": 3479
+  },
+  {
+    "name": "Koryaksky",
+    "kind": "peak",
+    "x": 1929.8,
+    "y": 1290.8,
+    "elevation": 3456
+  },
+  {
+    "name": "Mount Hood",
+    "kind": "peak",
+    "x": 1327.2,
+    "y": 2642.8,
+    "elevation": 3426
+  },
+  {
+    "name": "Pico Pirene",
+    "kind": "peak",
+    "x": 2837.8,
+    "y": 2949.8,
+    "elevation": 3404
+  },
+  {
+    "name": "Cerro Mohinora",
+    "kind": "peak",
+    "x": 1166.2,
+    "y": 3540.8,
+    "elevation": 3348
+  },
+  {
+    "name": "Munte Santu Aurelio",
+    "kind": "peak",
+    "x": 2520.2,
+    "y": 3089.8,
+    "elevation": 3340
+  },
+  {
+    "name": "Kinyeti",
+    "kind": "peak",
+    "x": 3332.2,
+    "y": 4241.2,
+    "elevation": 3187
+  },
+  {
+    "name": "Mount Borea",
+    "kind": "peak",
+    "x": 2715.2,
+    "y": 1095.2,
+    "elevation": 3072
+  },
+  {
+    "name": "Jebel Shams",
+    "kind": "peak",
+    "x": 4240.8,
+    "y": 3788.2,
+    "elevation": 3035
+  },
+  {
+    "name": "Mount Hashizume",
+    "kind": "peak",
+    "x": 2477.2,
+    "y": 694.2,
+    "elevation": 3015
+  },
+  {
+    "name": "Mount Oku",
+    "kind": "peak",
+    "x": 2678.8,
+    "y": 3992.8,
+    "elevation": 3011
+  },
+  {
+    "name": "Sapitwa",
+    "kind": "peak",
+    "x": 3187.2,
+    "y": 4867.2,
+    "elevation": 3003
+  },
+  {
+    "name": "Perun's Peak",
+    "kind": "peak",
+    "x": 2151.8,
+    "y": 1425.8,
+    "elevation": 3003,
+    "range": "Great Riphaean Wall"
+  },
+  {
+    "name": "Jabal Sawda",
+    "kind": "peak",
+    "x": 3753.2,
+    "y": 3940.2,
+    "elevation": 3000
+  },
+  {
+    "name": "Kūh-e Nāy Band",
+    "kind": "peak",
+    "x": 3886.2,
+    "y": 2055.2,
+    "elevation": 2960
+  },
+  {
+    "name": "Musala",
+    "kind": "peak",
+    "x": 3247.2,
+    "y": 3152.2,
+    "elevation": 2925
+  },
+  {
+    "name": "Mount Olympus",
+    "kind": "peak",
+    "x": 3206.8,
+    "y": 3228.2,
+    "elevation": 2917
+  },
+  {
+    "name": "Corno Grande",
+    "kind": "peak",
+    "x": 3027.8,
+    "y": 3033.8,
+    "elevation": 2912
+  },
+  {
+    "name": "Pico da Bandeira",
+    "kind": "peak",
+    "x": 2552.2,
+    "y": 4494.2,
+    "elevation": 2890
+  },
+  {
+    "name": "Tapuae-o-Uenuku",
+    "kind": "peak",
+    "x": 3046.2,
+    "y": 5620.2,
+    "elevation": 2885
+  },
+  {
+    "name": "Maromokotro",
+    "kind": "peak",
+    "x": 3676.2,
+    "y": 4459.2,
+    "elevation": 2876
+  },
+  {
+    "name": "Pedra da Mina",
+    "kind": "peak",
+    "x": 2491.2,
+    "y": 4581.8,
+    "elevation": 2798
+  },
+  {
+    "name": "Mount Ruapehu",
+    "kind": "peak",
+    "x": 3120.8,
+    "y": 5630.2,
+    "elevation": 2797
+  },
+  {
+    "name": "Mount Champaquí",
+    "kind": "peak",
+    "x": 2155.8,
+    "y": 5025.2,
+    "elevation": 2770
+  },
+  {
+    "name": "Pico Naiguatá",
+    "kind": "peak",
+    "x": 1616.8,
+    "y": 3657.8,
+    "elevation": 2765
+  },
+  {
+    "name": "Gora Polunochnaya",
+    "kind": "peak",
+    "x": 1748.8,
+    "y": 1923.8,
+    "elevation": 2749
+  },
+  {
+    "name": "Mount Hakutō",
+    "kind": "peak",
+    "x": 2754.8,
+    "y": 674.8,
+    "elevation": 2744
+  },
+  {
+    "name": "Anamudi",
+    "kind": "peak",
+    "x": 3499.8,
+    "y": 4825.2,
+    "elevation": 2695
+  },
+  {
+    "name": "Gerlachowy Szczyt",
+    "kind": "peak",
+    "x": 3166.2,
+    "y": 2522.2,
+    "elevation": 2655
+  },
+  {
+    "name": "Doddabetta",
+    "kind": "peak",
+    "x": 3547.8,
+    "y": 4790.2,
+    "elevation": 2636
+  },
+  {
+    "name": "Mount Catherine",
+    "kind": "peak",
+    "x": 3645.2,
+    "y": 3501.8,
+    "elevation": 2629
+  },
+  {
+    "name": "Ngoc Linh",
+    "kind": "peak",
+    "x": 4277.8,
+    "y": 848.8,
+    "elevation": 2598
+  },
+  {
+    "name": "Mount Halcon",
+    "kind": "peak",
+    "x": 4509.2,
+    "y": 1041.2,
+    "elevation": 2585
+  },
+  {
+    "name": "Mount Darwin",
+    "kind": "peak",
+    "x": 2699.8,
+    "y": 5365.8,
+    "elevation": 2580
+  },
+  {
+    "name": "Jabal al-Lawz",
+    "kind": "peak",
+    "x": 3665.2,
+    "y": 3528.8,
+    "elevation": 2580
+  },
+  {
+    "name": "Moldyvětsi",
+    "kind": "peak",
+    "x": 3317.8,
+    "y": 2517.2,
+    "elevation": 2543
+  },
+  {
+    "name": "Pidurutalagala",
+    "kind": "peak",
+    "x": 3399.2,
+    "y": 4856.8,
+    "elevation": 2524
+  },
+  {
+    "name": "Mount Taranaki",
+    "kind": "peak",
+    "x": 3136.8,
+    "y": 5597.2,
+    "elevation": 2518
+  },
+  {
+    "name": "Stribogov Golets",
+    "kind": "peak",
+    "x": 2407.2,
+    "y": 1139.2,
+    "elevation": 2482
+  },
+  {
+    "name": "Isdalstoppen",
+    "kind": "peak",
+    "x": 2782.8,
+    "y": 2407.2,
+    "elevation": 2469
+  },
+  {
+    "name": "La Vigia",
+    "kind": "peak",
+    "x": 2518.2,
+    "y": 3044.2,
+    "elevation": 2456
+  },
+  {
+    "name": "Gora Ledyanaya",
+    "kind": "peak",
+    "x": 1773.8,
+    "y": 1503.2,
+    "elevation": 2453
+  },
+  {
+    "name": "Chu Yang Sin",
+    "kind": "peak",
+    "x": 4367.2,
+    "y": 867.2,
+    "elevation": 2420
+  },
+  {
+    "name": "Honoikazuchi",
+    "kind": "peak",
+    "x": 2182.2,
+    "y": 878.2,
+    "elevation": 2290
+  },
+  {
+    "name": "Ramlo",
+    "kind": "peak",
+    "x": 3727.2,
+    "y": 4062.8,
+    "elevation": 2248
+  },
+  {
+    "name": "Mount Kosciuszko",
+    "kind": "peak",
+    "x": 2968.2,
+    "y": 5426.8,
+    "elevation": 2228
+  },
+  {
+    "name": "Mount Tahan",
+    "kind": "peak",
+    "x": 4525.2,
+    "y": 1283.2,
+    "elevation": 2190
+  },
+  {
+    "name": "Huanggangshan",
+    "kind": "peak",
+    "x": 3527.8,
+    "y": 514.2,
+    "elevation": 2170
+  },
+  {
+    "name": "Hvanndale Peak",
+    "kind": "peak",
+    "x": 2726.2,
+    "y": 2553.2,
+    "elevation": 2110
+  },
+  {
+    "name": "Ōkamuzumi",
+    "kind": "peak",
+    "x": 2326.8,
+    "y": 897.2,
+    "elevation": 2090
+  },
+  {
+    "name": "Black Dome",
+    "kind": "peak",
+    "x": 1898.8,
+    "y": 3335.2,
+    "elevation": 2037
+  },
+  {
+    "name": "Wangxiang Feng",
+    "kind": "peak",
+    "x": 2995.8,
+    "y": 773.2,
+    "elevation": 2029
+  },
+  {
+    "name": "Shengtang Mountain",
+    "kind": "peak",
+    "x": 3897.8,
+    "y": 656.2,
+    "elevation": 1935
+  },
+  {
+    "name": "Mount Agiochook",
+    "kind": "peak",
+    "x": 2216.2,
+    "y": 3083.2,
+    "elevation": 1917
+  },
+  {
+    "name": "Mount Snezhnaya",
+    "kind": "peak",
+    "x": 2852.2,
+    "y": 1811.2,
+    "elevation": 1895
+  },
+  {
+    "name": "Mount Tianzhu",
+    "kind": "peak",
+    "x": 3438.8,
+    "y": 611.8,
+    "elevation": 1760
+  },
+  {
+    "name": "Salher",
+    "kind": "peak",
+    "x": 3767.8,
+    "y": 4586.8,
+    "elevation": 1567
+  },
+  {
+    "name": "Mahendragiri",
+    "kind": "peak",
+    "x": 3886.2,
+    "y": 4971.2,
+    "elevation": 1501
+  },
+  {
+    "name": "Mount Mitra",
+    "kind": "peak",
+    "x": 2616.2,
+    "y": 4135.2,
+    "elevation": 1200
+  },
+  {
+    "name": "Saghalie Mountains",
+    "kind": "region",
+    "path": [
+      [
+        1473,
+        2424
+      ],
+      [
+        1555,
+        2306
+      ],
+      [
+        1612,
+        2192
+      ],
+      [
+        1638,
+        2094
+      ],
+      [
+        1632,
+        2010
+      ],
+      [
+        1614,
+        1938
+      ],
+      [
+        1586,
+        1899
+      ]
+    ]
+  },
+  {
+    "name": "Southern Ghats",
+    "kind": "region",
+    "path": [
+      [
+        3604,
+        4860
+      ],
+      [
+        3689,
+        4831
+      ],
+      [
+        3754,
+        4834
+      ],
+      [
+        3809,
+        4859
+      ],
+      [
+        3847,
+        4888
+      ],
+      [
+        3897,
+        4923
+      ],
+      [
+        3926,
+        4948
+      ],
+      [
+        3928,
+        4969
+      ]
+    ]
+  },
+  {
+    "name": "Nevado del Bayaquim",
+    "kind": "peak",
+    "x": 1474.2,
+    "y": 4042.2,
+    "elevation": 5364
+  },
+  {
+    "name": "Cerro Matatá",
+    "kind": "peak",
+    "x": 1454.2,
+    "y": 3960.8,
+    "elevation": 4100
+  },
+  {
+    "name": "Mount Dolor",
+    "kind": "peak",
+    "x": 2046.2,
+    "y": 3201.2,
+    "elevation": 469
+  },
+  {
+    "name": "Mount Helbrus",
+    "kind": "peak",
+    "x": 3645.2,
+    "y": 3384.8,
+    "elevation": 740
+  },
+  {
+    "name": "Pemako Mountains",
+    "kind": "region",
+    "path": [
+      [
+        3970,
+        1007
+      ],
+      [
+        3928,
+        1030
+      ],
+      [
+        3906,
+        1052
+      ],
+      [
+        3893,
+        1077
+      ],
+      [
+        3895,
+        1105
+      ],
+      [
+        3908,
+        1122
+      ],
+      [
+        3937,
+        1139
+      ]
+    ]
+  },
+  {
+    "name": "Rakhaing Yoma",
+    "kind": "region",
+    "path": [
+      [
+        4005,
+        1050
+      ],
+      [
+        4045,
+        1082
+      ],
+      [
+        4079,
+        1107
+      ],
+      [
+        4120,
+        1123
+      ],
+      [
+        4149,
+        1141
+      ],
+      [
+        4188,
+        1164
+      ],
+      [
+        4210,
+        1178
+      ]
+    ]
+  },
+  {
+    "name": "Helan Mountains",
+    "kind": "region",
+    "path": [
+      [
+        3377,
+        864
+      ],
+      [
+        3393,
+        863
+      ],
+      [
+        3402,
+        865
+      ],
+      [
+        3411,
+        870
+      ],
+      [
+        3431,
+        867
+      ]
+    ]
+  },
+  {
+    "name": "Yin Mountains",
+    "kind": "region",
+    "path": [
+      [
+        2970,
+        778
+      ],
+      [
+        3123,
+        722
+      ],
+      [
+        3182,
+        719
+      ],
+      [
+        3244,
+        734
+      ],
+      [
+        3290,
+        746
+      ],
+      [
+        3317,
+        753
+      ],
+      [
+        3357,
+        763
+      ]
+    ]
+  },
+  {
+    "name": "Mount Karachun",
+    "kind": "peak",
+    "x": 2357,
+    "y": 1419,
+    "elevation": 2409,
+    "range": "Great Riphaean Wall"
+  },
+  {
+    "name": "Tsumagushi Peak",
+    "kind": "peak",
+    "x": 2587,
+    "y": 825,
+    "elevation": 1008
+  },
+  {
+    "name": "Zolotoy Peak",
+    "kind": "peak",
+    "x": 3719,
+    "y": 1323,
+    "elevation": 6076
+  },
+  {
+    "name": "Throne of the August Goddess Who Burns Above the World",
+    "kind": "peak",
+    "x": 2891,
+    "y": 821,
+    "elevation": 1676
+  },
+  {
+    "name": "Kushinada Range",
+    "kind": "region",
+    "path": [
+      [
+        2642,
+        785
+      ],
+      [
+        2624,
+        794
+      ],
+      [
+        2612,
+        806
+      ],
+      [
+        2608,
+        812
+      ],
+      [
+        2595,
+        824
+      ],
+      [
+        2588,
+        834
+      ],
+      [
+        2571,
+        843
+      ],
+      [
+        2552,
+        845
+      ]
+    ]
+  },
+  {
+    "name": "Chōhaku Mountains",
+    "kind": "region",
+    "path": [
+      [
+        2822,
+        645
+      ],
+      [
+        2810,
+        656
+      ],
+      [
+        2793,
+        657
+      ],
+      [
+        2773,
+        650
+      ],
+      [
+        2752,
+        652
+      ],
+      [
+        2734,
+        660
+      ],
+      [
+        2723,
+        667
+      ],
+      [
+        2714,
+        672
+      ]
+    ]
+  },
+  {
+    "name": "Yaegaki Mountains",
+    "kind": "region",
+    "path": [
+      [
+        2721,
+        705
+      ],
+      [
+        2690,
+        708
+      ],
+      [
+        2652,
+        714
+      ],
+      [
+        2610,
+        735
+      ],
+      [
+        2588,
+        759
+      ],
+      [
+        2576,
+        772
+      ]
+    ]
+  },
+  {
+    "name": "Burei Range",
+    "kind": "region",
+    "path": [
+      [
+        2485,
+        885
+      ],
+      [
+        2453,
+        915
+      ],
+      [
+        2440,
+        944
+      ],
+      [
+        2434,
+        976
+      ],
+      [
+        2431,
+        1003
+      ],
+      [
+        2429,
+        1024
+      ],
+      [
+        2423,
+        1030
+      ]
+    ]
+  },
+  {
+    "name": "Amanoukihashi Range",
+    "kind": "region",
+    "path": [
+      [
+        2553,
+        687
+      ],
+      [
+        2494,
+        671
+      ],
+      [
+        2439,
+        697
+      ],
+      [
+        2397,
+        721
+      ],
+      [
+        2369,
+        739
+      ],
+      [
+        2342,
+        755
+      ],
+      [
+        2304,
+        763
+      ],
+      [
+        2277,
+        798
+      ],
+      [
+        2269,
+        821
+      ]
+    ],
+    "tier": 3
+  },
+  {
+    "name": "Tohanto Range",
+    "kind": "region",
+    "path": [
+      [
+        2861,
+        526
+      ],
+      [
+        2841,
+        544
+      ],
+      [
+        2832,
+        561
+      ],
+      [
+        2825,
+        580
+      ],
+      [
+        2822,
+        598
+      ],
+      [
+        2822,
+        614
+      ],
+      [
+        2822,
+        633
+      ]
+    ]
+  },
+  {
+    "name": "Great Riphaean Wall",
+    "kind": "region",
+    "path": [
+      [
+        2898,
+        1045
+      ],
+      [
+        2791,
+        1064
+      ],
+      [
+        2726,
+        1092
+      ],
+      [
+        2636,
+        1076
+      ],
+      [
+        2526,
+        1074
+      ],
+      [
+        2441,
+        1071
+      ],
+      [
+        2305,
+        1176
+      ],
+      [
+        2241,
+        1275
+      ],
+      [
+        2223,
+        1341
+      ],
+      [
+        2216,
+        1381
+      ],
+      [
+        2218,
+        1443
+      ],
+      [
+        2217,
+        1470
+      ]
+    ]
+  },
+  {
+    "name": "Kamui Mintara",
+    "kind": "region",
+    "path": [
+      [
+        2187,
+        840
+      ],
+      [
+        2189,
+        841
+      ],
+      [
+        2190,
+        851
+      ],
+      [
+        2188,
+        861
+      ],
+      [
+        2162,
+        883
       ]
     ]
   }

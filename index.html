@@ -85,6 +85,7 @@
         <label class="pe-l" data-for="label station region peak river">Name</label><input id="place-rename" class="pe-input" data-for="label station region peak river" type="text" autocomplete="off">
         <label class="pe-l" data-for="region">Type</label><div class="pp-seg" id="feat-kind" data-for="region"><button data-k="region">Range</button><button data-k="archipelago">Archipelago</button></div>
         <label class="pe-l" data-for="peak">Elevation</label><div class="pe-elev" data-for="peak"><input id="feat-elev" class="pe-input" type="text" inputmode="numeric" autocomplete="off" placeholder="None"><span>m</span></div>
+        <label class="pe-l" data-for="peak">Range<button id="peak-range-auto" class="pe-mini" hidden>Auto</button></label><select id="peak-range" class="pe-input" data-for="peak"></select>
         <label class="pe-l" data-for="river">On Map</label><div class="pp-seg" id="river-shown" data-for="river"><button data-k="shown">Shown</button><button data-k="hidden">Hidden</button></div>
         <label class="pe-l" data-for="label">Type</label><div class="pp-seg" id="place-kind" data-for="label"><button data-k="nation">Nation</button><button data-k="colony">Colony</button><button data-k="sea">Sea</button><button data-k="ocean">Ocean</button></div>
         <label class="pe-l" id="span-label" data-for="label">Size</label>
@@ -97,8 +98,8 @@
         <div class="pe-zoom" id="pe-zoom" data-for="label region peak"><div class="pz-track"></div><div class="pz-fill"></div><div class="pz-now"></div><div class="pz-h" data-h="lo"></div><div class="pz-h" data-h="hi"></div><div class="pz-ticks"><span>0</span><span>2</span><span>4</span><span>6</span><span>8</span><span>10</span><span>12</span></div></div>
         <label class="pe-l" data-for="region" id="arc-l">Span<button id="arc-auto" class="pe-mini" hidden>Auto</button></label>
         <div class="pe-arc" id="arc-row" data-for="region"><input id="arc-range" type="range" min="10" max="98" step="1"><span id="arc-val"></span></div>
-        <label class="pe-l" data-for="region" id="tier-l">Tier<button id="tier-auto" class="pe-mini" hidden>Auto</button></label>
-        <div class="pp-seg" id="tier-seg" data-for="region"><button data-t="1">1</button><button data-t="2">2</button><button data-t="3">3</button></div>
+        <label class="pe-l" data-for="region peak" id="tier-l">Tier<button id="tier-auto" class="pe-mini" hidden>Auto</button></label>
+        <div class="pp-seg" id="tier-seg" data-for="region peak"><button data-t="1">1</button><button data-t="2">2</button><button data-t="3">3</button></div>
         <label class="pe-l" data-for="city">Coordinates</label><div class="pe-ro" id="pe-coords" data-for="city"></div>
         <label class="pe-l" data-for="city">Population</label><div class="pe-ro" id="pe-pop" data-for="city"></div>
       </div>
@@ -155,6 +156,7 @@
     <div class="bs-list-head">
       <button id="bs-back" aria-label="Back">‹</button>
       <span id="bs-title"></span>
+      <button id="geo-pics" class="geo-toggle" aria-pressed="false" hidden><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="15" rx="2.5"/><circle cx="8.5" cy="9.5" r="1.6"/><path d="m21 16-5-5-9 8.5"/></svg>With Images</button>
     </div>
     <ul id="bs-items"></ul>
   </div>

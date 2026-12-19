@@ -91,14 +91,15 @@ function publishPlaces(): Plugin {
 
 // A photograph dropped into src/assets/cities gets its panel crop, card and skyline
 // focus (scripts/thumbs.mjs, incremental) and the page reloads, so a city's
-// banners follow the file without restarting the dev server.
+// banners follow the file without restarting the dev server. The same for a range's
+// or a peak's picture (src/assets/ranges, src/assets/peaks) and their crops.json.
 function cityPhotos(): Plugin {
-  const dir = resolve(import.meta.dirname, 'src/assets/cities')
+  const dirs = ['cities', 'ranges', 'peaks'].map(d => resolve(import.meta.dirname, 'src/assets', d))
   return {
     name: 'avium-city-photos',
     apply: 'serve',
     configureServer(server) {
-      server.watcher.add(dir)
+      server.watcher.add(dirs)
       let t: ReturnType<typeof setTimeout> | undefined
       let running = false
       let again = false
@@ -112,7 +113,7 @@ function cityPhotos(): Plugin {
         })
       }
       const hit = (f: string) => {
-        if (!f.startsWith(dir) || !/\.(png|jpe?g)$/i.test(f)) return
+        if (!dirs.some(d => f.startsWith(d + '/')) || !/\.(png|jpe?g|webp)$|crops\.json$/i.test(f)) return
         clearTimeout(t)
         t = setTimeout(run, 600)
       }
