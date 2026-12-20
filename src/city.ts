@@ -382,11 +382,14 @@ export function initCity(
       const [a0, a1] = lk.groundA ?? [0.5, 0.88]
       return ramp(z, EDGE_IN) * (a0 + (a1 - a0) * ramp(z, [7, 10]))
     },
-    (ctx, s, ox, oy) => {
+    (ctx, s, ox, oy, _z, moving) => {
       mapSpace(ctx, s, ox, oy)
       if (opts.mode() === 'hybrid') {
         if (!sharpReady()) return
-        ctx.imageSmoothingQuality = 'high'
+        // 'high' cost about 125 ms a redraw from zoom 10 in, 'low' about 24 (measured 20 Dec 2026), and a zoom redraws
+        // every MOVING_REDRAW ms (the user, 20 Dec 2026: the map "gets extremely [laggy] in Shinkeisei at higher zoom
+        // levels while zooming"): low while the map moves, high once it rests
+        ctx.imageSmoothingQuality = moving ? 'low' : 'high'
         ctx.drawImage(sharp!, BUILT_UP[0], BUILT_UP[1], BUILT_UP[2] - BUILT_UP[0], BUILT_UP[3] - BUILT_UP[1])
         return
       }
