@@ -4353,6 +4353,10 @@ body.placer-wards #wards-status { left: calc(50% + (var(--rail, 220px) + var(--p
 }
 /* a mark that gives way to a greater one it would overlap (landmarks.ts, sync) */
 .lm.lm-off { visibility: hidden; }
+/* company HQs a step smaller and quieter than the landmarks (the user, 20 Dec 2026: "Should we make company HQs even
+   smaller lol") */
+.lm.lm-small i svg { width: 7px; height: 7px; }
+.lm.lm-small b { left: 14.5px; max-width: 92px; font-size: 8.5px; line-height: 9.5px; opacity: 0.85; }
 .placer-landmarks .lm { cursor: grab; }
 .lm.is-sel i { box-shadow: 0 1px 3px rgba(0,0,0,0.65), 0 0 0 2px #fff, 0 0 0 4.5px rgba(10,132,255,0.6); }
 

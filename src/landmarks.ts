@@ -77,7 +77,10 @@ export function initLandmarks(
   const shownM = new Map<Landmark, L.Marker>()
   function make(l: Landmark): L.Marker {
     const m = L.marker(px(l.x, l.y), {
-      icon: L.divIcon({ className: 'lm' + (l === selected ? ' is-sel' : ''), iconSize: [13, 13], iconAnchor: [6.5, 6.5], html: mark(l.kind, l.name) }),
+      icon: L.divIcon({
+        className: 'lm' + (l.kind === 'hq' ? ' lm-small' : '') + (l === selected ? ' is-sel' : ''),
+        iconSize: l.kind === 'hq' ? [11, 11] : [13, 13], iconAnchor: l.kind === 'hq' ? [5.5, 5.5] : [6.5, 6.5], html: mark(l.kind, l.name),
+      }),
       draggable: on,
       keyboard: false,
       autoPan: on,
@@ -102,13 +105,16 @@ export function initLandmarks(
   const probe = document.createElement('canvas').getContext('2d')!
   const widths = new Map<string, number>()
   function boxesOf(l: Landmark, s: number): number[][] {
-    let w = widths.get(l.name)
+    // a company HQ is a step smaller than the rest (style.css .lm-small): its own sizes here too
+    const small = l.kind === 'hq', fs = small ? 8.5 : 9.5, lineH = small ? 9.5 : 10.5, max = small ? 92 : 100
+    const half = small ? 5.5 : 6.5, left = small ? 14.5 : 17
+    let w = widths.get(l.kind + l.name)
     if (w == null) {
-      probe.font = '600 9.5px -apple-system, "SF Pro Text", "Helvetica Neue", sans-serif'
-      widths.set(l.name, (w = probe.measureText(l.name).width))
+      probe.font = `600 ${fs}px -apple-system, "SF Pro Text", "Helvetica Neue", sans-serif`
+      widths.set(l.kind + l.name, (w = probe.measureText(l.name).width))
     }
-    const lines = Math.max(1, Math.ceil(w / 100)), lw = Math.min(100, w / lines), lh = lines * 10.5
-    const d = 6.5 - 1, x0 = 17 - 6.5 + 1                               // the disc's half, the label's left edge, less a px
+    const lines = Math.max(1, Math.ceil(w / max)), lw = Math.min(max, w / lines), lh = lines * lineH
+    const d = half - 1, x0 = left - half + 1                           // the disc's half, the label's left edge, less a px
     return [
       [l.x - d / s, l.y - d / s, l.x + d / s, l.y + d / s],
       [l.x + x0 / s, l.y - (lh / 2 - 1) / s, l.x + (x0 + lw - 2) / s, l.y + (lh / 2 - 1) / s],
