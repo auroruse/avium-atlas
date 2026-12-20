@@ -1,0 +1,566 @@
+[
+ {
+  "name": "Foxtrot Base",
+  "kind": "research",
+  "x": 432,
+  "y": 1288
+ },
+ {
+  "name": "Forward Operating Base Keter",
+  "kind": "research",
+  "x": 928,
+  "y": 769
+ },
+ {
+  "name": "Da'at Research Station",
+  "kind": "research",
+  "x": 512,
+  "y": 515
+ },
+ {
+  "name": "Palace of the Solar Halo",
+  "kind": "castle",
+  "x": 2438.52,
+  "y": 677.59
+ },
+ {
+  "name": "Tenshukaku Stadium Kōgai",
+  "kind": "stadium",
+  "x": 2440.12,
+  "y": 675.78
+ },
+ {
+  "name": "Tsukumo Tower",
+  "kind": "hq",
+  "x": 2439.31,
+  "y": 677.11
+ },
+ {
+  "name": "Arena Tsukumo",
+  "kind": "stadium",
+  "x": 2444.88,
+  "y": 676.38
+ },
+ {
+  "name": "Zenbonsakura Station",
+  "kind": "station",
+  "x": 2438.77,
+  "y": 676.45
+ },
+ {
+  "name": "Shinkeisei Institute of Technology",
+  "kind": "school",
+  "x": 2437.73,
+  "y": 679.27
+ },
+ {
+  "name": "Chamber of High Ordinance",
+  "kind": "government",
+  "x": 2438.29,
+  "y": 677.09
+ },
+ {
+  "name": "National Museum of Nichirin",
+  "kind": "museum",
+  "x": 2437.88,
+  "y": 680.84
+ },
+ {
+  "name": "Chiyoda Metropolitan Museum",
+  "kind": "museum",
+  "x": 2439.16,
+  "y": 675.55
+ },
+ {
+  "name": "Fushinban Tower",
+  "kind": "landmark",
+  "x": 2437.21,
+  "y": 676.19
+ },
+ {
+  "name": "Ofunagura Sheltered Harbor",
+  "kind": "port",
+  "x": 2438.02,
+  "y": 674.63
+ },
+ {
+  "name": "Nichirin Tobacco",
+  "kind": "hq",
+  "x": 2438.95,
+  "y": 676.01
+ },
+ {
+  "name": "Echigoya Trading & Store",
+  "kind": "hq",
+  "x": 2439.92,
+  "y": 674.66
+ },
+ {
+  "name": "Ashcombe & Kanda",
+  "kind": "hq",
+  "x": 2440.93,
+  "y": 676.63
+ },
+ {
+  "name": "Tokiwa Group",
+  "kind": "hq",
+  "x": 2440.34,
+  "y": 676.3
+ },
+ {
+  "name": "Echigoya Bank",
+  "kind": "hq",
+  "x": 2439.86,
+  "y": 676.81
+ },
+ {
+  "name": "Tsukumo Bank",
+  "kind": "hq",
+  "x": 2439.48,
+  "y": 677.47
+ },
+ {
+  "name": "Izumiya Bank",
+  "kind": "hq",
+  "x": 2439.64,
+  "y": 677.85
+ },
+ {
+  "name": "Nichirin Hypothec Bank",
+  "kind": "hq",
+  "x": 2438.75,
+  "y": 678.44
+ },
+ {
+  "name": "Industrial Bank of Nichirin",
+  "kind": "hq",
+  "x": 2439.15,
+  "y": 679.28
+ },
+ {
+  "name": "Seikai Fire & Marine",
+  "kind": "hq",
+  "x": 2436.14,
+  "y": 679.3
+ },
+ {
+  "name": "Hotaru Group",
+  "kind": "hq",
+  "x": 2436.25,
+  "y": 676.26
+ },
+ {
+  "name": "Shinkeisei Gas",
+  "kind": "hq",
+  "x": 2435.99,
+  "y": 677.38
+ },
+ {
+  "name": "Yanagihara Group",
+  "kind": "hq",
+  "x": 2437.4,
+  "y": 678.5
+ },
+ {
+  "name": "Izumiya Group",
+  "kind": "hq",
+  "x": 2439.08,
+  "y": 678.06
+ },
+ {
+  "name": "Nikaidō Group",
+  "kind": "hq",
+  "x": 2454.06,
+  "y": 669.39
+ },
+ {
+  "name": "Nikaidō Bank",
+  "kind": "hq",
+  "x": 2440.16,
+  "y": 677.24
+ },
+ {
+  "name": "Hyakuyonjū Group",
+  "kind": "hq",
+  "x": 2439.89,
+  "y": 679.22
+ },
+ {
+  "name": "Hyakuyonjū Bank",
+  "kind": "hq",
+  "x": 2439.7,
+  "y": 678.99
+ },
+ {
+  "name": "Senpan Tribune",
+  "kind": "hq",
+  "x": 2437.59,
+  "y": 678.87
+ },
+ {
+  "name": "Ryōzetsu Hydroelectric",
+  "kind": "hq",
+  "x": 2436.42,
+  "y": 678.64
+ },
+ {
+  "name": "Izumiya Group",
+  "kind": "hq",
+  "x": 2437.95,
+  "y": 678.14
+ },
+ {
+  "name": "Hanamichi Group",
+  "kind": "hq",
+  "x": 2438.43,
+  "y": 679.74
+ },
+ {
+  "name": "Kanayama Group",
+  "kind": "hq",
+  "x": 2437.16,
+  "y": 677.74
+ },
+ {
+  "name": "Otohime Group",
+  "kind": "hq",
+  "x": 2438.53,
+  "y": 677.92
+ },
+ {
+  "name": "Itokura Group",
+  "kind": "hq",
+  "x": 2443.1,
+  "y": 673.13
+ },
+ {
+  "name": "Tsukumo Steel & Heavy Industries",
+  "kind": "hq",
+  "x": 2445.44,
+  "y": 674.34
+ },
+ {
+  "name": "Nanatsuboshi Spinning",
+  "kind": "hq",
+  "x": 2446.46,
+  "y": 672.26
+ },
+ {
+  "name": "Arima Electric Wire",
+  "kind": "hq",
+  "x": 2445.73,
+  "y": 673.41
+ },
+ {
+  "name": "Andon Glass",
+  "kind": "hq",
+  "x": 2446.18,
+  "y": 672.98
+ },
+ {
+  "name": "Tsūshin Holdings",
+  "kind": "hq",
+  "x": 2439.6,
+  "y": 682.22
+ },
+ {
+  "name": "Sōten Telecom",
+  "kind": "hq",
+  "x": 2440.4,
+  "y": 682.02
+ },
+ {
+  "name": "Wadatsumi Group",
+  "kind": "hq",
+  "x": 2447.33,
+  "y": 670.06
+ },
+ {
+  "name": "Wadatsumi Bank",
+  "kind": "hq",
+  "x": 2448.48,
+  "y": 672.79
+ },
+ {
+  "name": "Spartak Coliseum",
+  "kind": "stadium",
+  "x": 2450.09,
+  "y": 673.4
+ },
+ {
+  "name": "Eishō Railways",
+  "kind": "hq",
+  "x": 2440.78,
+  "y": 681.3
+ },
+ {
+  "name": "Kodama Group",
+  "kind": "hq",
+  "x": 2438.56,
+  "y": 681.69
+ },
+ {
+  "name": "Kurobara",
+  "kind": "hq",
+  "x": 2439.73,
+  "y": 680.12
+ },
+ {
+  "name": "Senpan University",
+  "kind": "school",
+  "x": 2431.67,
+  "y": 675.15
+ },
+ {
+  "name": "Metropolitan Academy of Fine Arts",
+  "kind": "school",
+  "x": 2436.94,
+  "y": 679.63
+ },
+ {
+  "name": "University of Shinkeisei",
+  "kind": "school",
+  "x": 2440.94,
+  "y": 678.38
+ },
+ {
+  "name": "War College",
+  "kind": "school",
+  "x": 2433.42,
+  "y": 663.53
+ },
+ {
+  "name": "University of Heitanmachi",
+  "kind": "school",
+  "x": 2417.88,
+  "y": 676.11
+ },
+ {
+  "name": "Sen'ninhara Academy of Aeronautics",
+  "kind": "school",
+  "x": 2453.68,
+  "y": 680.34
+ },
+ {
+  "name": "Kanagawa National University",
+  "kind": "school",
+  "x": 2450.6,
+  "y": 670.25
+ },
+ {
+  "name": "IzuArena",
+  "kind": "stadium",
+  "x": 2453.72,
+  "y": 668.5
+ },
+ {
+  "name": "Konohanasakuya Goshin'en",
+  "kind": "stadium",
+  "x": 2461.34,
+  "y": 674.62
+ },
+ {
+  "name": "Fuchūmachi Power Park",
+  "kind": "stadium",
+  "x": 2449.43,
+  "y": 679.48
+ },
+ {
+  "name": "1st of October Arena",
+  "kind": "stadium",
+  "x": 2452.59,
+  "y": 678.63
+ },
+ {
+  "name": "Tenchō Field",
+  "kind": "stadium",
+  "x": 2416.83,
+  "y": 676.03
+ },
+ {
+  "name": "Sanzugawara Park",
+  "kind": "stadium",
+  "x": 2443.47,
+  "y": 678.64
+ },
+ {
+  "name": "Hyakki Yogyō Field",
+  "kind": "stadium",
+  "x": 2431.9,
+  "y": 675.34
+ },
+ {
+  "name": "Keystone Arena",
+  "kind": "stadium",
+  "x": 2437.2,
+  "y": 679.84
+ },
+ {
+  "name": "Zakurozaka",
+  "kind": "stadium",
+  "x": 2450.25,
+  "y": 669.65
+ },
+ {
+  "name": "Meiwa Sugar",
+  "kind": "hq",
+  "x": 2426.93,
+  "y": 673.96
+ },
+ {
+  "name": "Serafini",
+  "kind": "hq",
+  "x": 2439.72,
+  "y": 675.26
+ },
+ {
+  "name": "Hengyuan Group",
+  "kind": "hq",
+  "x": 2447.45,
+  "y": 671.23
+ },
+ {
+  "name": "Port of Tetsuhama",
+  "kind": "port",
+  "x": 2443.93,
+  "y": 672.74
+ },
+ {
+  "name": "Port of Kanagawa",
+  "kind": "port",
+  "x": 2446.1,
+  "y": 671.16
+ },
+ {
+  "name": "The Harbor Wall",
+  "kind": "landmark",
+  "x": 2438.41,
+  "y": 673.96
+ },
+ {
+  "name": "Shinkeisei Harbor",
+  "kind": "port",
+  "x": 2435.65,
+  "y": 675.7
+ },
+ {
+  "name": "Port of Taira",
+  "kind": "port",
+  "x": 2429.36,
+  "y": 671.07
+ },
+ {
+  "name": "The Barrier Cove",
+  "kind": "port",
+  "x": 2451.73,
+  "y": 664.79
+ },
+ {
+  "name": "Wanmon Naval Station",
+  "kind": "government",
+  "x": 2451.65,
+  "y": 665.58
+ },
+ {
+  "name": "Port of Inuhoe",
+  "kind": "port",
+  "x": 2378.92,
+  "y": 688.79
+ },
+ {
+  "name": "Port of Takebori",
+  "kind": "port",
+  "x": 2424.33,
+  "y": 662.39
+ },
+ {
+  "name": "East Koseimori National Park",
+  "kind": "park",
+  "x": 2457.47,
+  "y": 683.55
+ },
+ {
+  "name": "Dai-Nichirin Meidō-kan Shrine",
+  "kind": "shrine",
+  "x": 2461.03,
+  "y": 676.23
+ },
+ {
+  "name": "Kanagawa Station",
+  "kind": "station",
+  "x": 2449.1,
+  "y": 672.29
+ },
+ {
+  "name": "Shinkeisei Station",
+  "kind": "station",
+  "x": 2442.9,
+  "y": 677.33
+ },
+ {
+  "name": "Sakitama Station",
+  "kind": "station",
+  "x": 2443.65,
+  "y": 683.31
+ },
+ {
+  "name": "Shinkeisei South Station",
+  "kind": "station",
+  "x": 2440.22,
+  "y": 684.04
+ },
+ {
+  "name": "Ariake Station",
+  "kind": "station",
+  "x": 2435.41,
+  "y": 676.64
+ },
+ {
+  "name": "Taira Station",
+  "kind": "station",
+  "x": 2426.15,
+  "y": 673.63
+ },
+ {
+  "name": "Shinkeisei West Station",
+  "kind": "station",
+  "x": 2433.78,
+  "y": 681.7
+ },
+ {
+  "name": "Edamachi Station",
+  "kind": "station",
+  "x": 2449.79,
+  "y": 674.11
+ },
+ {
+  "name": "Sōten Station",
+  "kind": "station",
+  "x": 2461.6,
+  "y": 671.88
+ },
+ {
+  "name": "Fusehime Castle",
+  "kind": "castle",
+  "x": 2430.12,
+  "y": 661.9
+ },
+ {
+  "name": "Kaigarazuka Shell Mound Park",
+  "kind": "park",
+  "x": 2440.83,
+  "y": 678.1
+ },
+ {
+  "name": "Mukaimasa Miyamoto Memorial Ship",
+  "kind": "museum",
+  "x": 2449.98,
+  "y": 664.95
+ },
+ {
+  "name": "Kurogome Racecourse",
+  "kind": "stadium",
+  "x": 2448.65,
+  "y": 674.19
+ }
+]

@@ -1839,21 +1839,21 @@
     "elevation": 6973
   },
   {
-    "name": "Aconcagua",
+    "name": "Marienspitze",
     "kind": "peak",
     "x": 2067.2,
     "y": 5072.8,
     "elevation": 6959
   },
   {
-    "name": "Ojos del Salado",
+    "name": "Feuerriese",
     "kind": "peak",
     "x": 2000.2,
     "y": 4908.2,
     "elevation": 6880
   },
   {
-    "name": "Huascarán",
+    "name": "Anta Urqu",
     "kind": "peak",
     "x": 1552.2,
     "y": 4458.2,
@@ -1902,7 +1902,7 @@
     "elevation": 5959
   },
   {
-    "name": "Mount Kilimanjaro",
+    "name": "Mount Solitude",
     "kind": "peak",
     "x": 3392.8,
     "y": 4493.8,
@@ -1937,7 +1937,7 @@
     "elevation": 5636
   },
   {
-    "name": "Damavand",
+    "name": "Kadzielnica",
     "kind": "peak",
     "x": 3828.2,
     "y": 2153.2,
@@ -1993,7 +1993,7 @@
     "elevation": 4996
   },
   {
-    "name": "Mount Stanley",
+    "name": "Har HaAnan",
     "kind": "peak",
     "x": 3193.8,
     "y": 4323.8,
@@ -2021,7 +2021,7 @@
     "elevation": 4755
   },
   {
-    "name": "Klyuchevskaya Sopka",
+    "name": "Gora Predkov",
     "kind": "peak",
     "x": 1873.8,
     "y": 1337.2,
@@ -2127,7 +2127,7 @@
     "elevation": 4402
   },
   {
-    "name": "Mount Rainier",
+    "name": "Mount Liberty",
     "kind": "peak",
     "x": 1350.2,
     "y": 2614.8,
@@ -2204,7 +2204,7 @@
     "elevation": 4207
   },
   {
-    "name": "Grand Teton",
+    "name": "Grand Teuton",
     "kind": "peak",
     "x": 1400.2,
     "y": 2808.2,
@@ -2295,7 +2295,7 @@
     "elevation": 3820
   },
   {
-    "name": "Mount Kerinci",
+    "name": "Puncak Cahaya",
     "kind": "peak",
     "x": 4536.2,
     "y": 1355.2,
@@ -2330,7 +2330,7 @@
     "elevation": 3756
   },
   {
-    "name": "Aoraki / Mount Cook",
+    "name": "Kusanagi Peak",
     "kind": "peak",
     "x": 3000.8,
     "y": 5525.2,
@@ -2379,7 +2379,7 @@
     "elevation": 3491
   },
   {
-    "name": "Thabana Ntlenyana",
+    "name": "Puèg Dragonièr",
     "kind": "peak",
     "x": 2846.8,
     "y": 5198.2,
@@ -2499,7 +2499,7 @@
     "elevation": 2925
   },
   {
-    "name": "Mount Olympus",
+    "name": "Agiovetta",
     "kind": "peak",
     "x": 3206.8,
     "y": 3228.2,
@@ -2597,7 +2597,7 @@
     "elevation": 2636
   },
   {
-    "name": "Mount Catherine",
+    "name": "Har Kazzamar",
     "kind": "peak",
     "x": 3645.2,
     "y": 3501.8,
@@ -2646,7 +2646,7 @@
     "elevation": 2524
   },
   {
-    "name": "Mount Taranaki",
+    "name": "Minami-Sōten",
     "kind": "peak",
     "x": 3136.8,
     "y": 5597.2,

@@ -402,3 +402,5 @@ if __name__ == "__main__":
             if i % 10 == 9: tick("sea and all: %d of %d bands" % (i + 1, OUT // BAND))
     write_png(os.path.join(LAYERS, "hybrid.png"), fm("out.npy"), zlevel=1); tick("wrote hybrid.png at %d px" % N)
     os.remove(os.path.join(FINE, "land.npy")); os.remove(os.path.join(FINE, "out.npy"))
+    # Shinkeisei's built-up ground, drawn from its wards, goes in over the photograph (shinkeisei_ground.py)
+    if os.path.exists(os.path.join(WORK, "shinkeisei_wards_placed.npy")): import shinkeisei_ground; shinkeisei_ground.after_build()

@@ -2282,10 +2282,16 @@ body.placer-off #place-panel { display: none; }
 .cp-range-pic {
   aspect-ratio: 3 / 1;
   box-sizing: border-box;
-  background: var(--pic) center / cover;
+  background: var(--pic) var(--pic-pos, center) / cover;
   transition: filter 0.15s;
 }
 .cp-range-pic:hover { filter: brightness(1.08); }
+
+/* a Shinkeisei ward's name on the map opens its panel (city.ts, wardAt) */
+.leaflet-container.ward-hover { cursor: pointer; }
+/* the ward list's sorts, under its search */
+#bs-items li.ward-sorts { display: flex; gap: 4px; padding: 0 0 6px; cursor: default; }
+#bs-items li.ward-sorts:hover { background: none; }
 .cp-range-name { font-size: 13px; font-weight: 600; color: #fff; }
 .cp-range-len { margin-top: 1px; font-size: 11.5px; color: rgba(255,255,255,0.78); font-variant-numeric: tabular-nums; }
 .cp-range-pic .cp-range-name,
@@ -4250,3 +4256,165 @@ body.placer-rivers .dev-label { pointer-events: none !important; }
 .geo-toggle[aria-pressed='true'] { color: #fff; background: rgba(255, 255, 255, 0.12); }
 .geo-toggle[aria-pressed='true'] svg { color: #0a84ff; }
 .geo-toggle:focus-visible { outline: 2px solid #0a84ff; outline-offset: 1px; }
+
+/* The Ward Placer (wards.ts): a centre is a dot to drag, its ward's name beside it
+   once the map is close enough to tell the wards apart (and under the pointer always) */
+.wc { cursor: grab; }
+.wc i {
+  position: absolute; left: 2px; top: 2px; width: 10px; height: 10px; border-radius: 50%;
+  background: #fff; border: 2px solid #1c1c1e; box-sizing: border-box;
+}
+.wc b {
+  position: absolute; left: 16px; top: -2px; display: none; white-space: nowrap;
+  font: 600 12px/18px -apple-system, "SF Pro Text", "Helvetica Neue", sans-serif; color: #1c1c1e;
+  text-shadow: 0 0 2px #fff, 0 0 2px #fff, 0 0 3px #fff, 0 0 3px #fff;
+  pointer-events: none;
+}
+.wc-names .wc b, .wc:hover b { display: block; }
+.wc:hover { z-index: 10000 !important; }
+#wards-status {
+  position: fixed; top: 14px; left: 50%; transform: translateX(-50%); z-index: 1200;
+  padding: 6px 14px; border-radius: 999px; background: rgba(28, 28, 30, 0.86); color: #fff;
+  font: 600 12px/16px -apple-system, "SF Pro Text", "Helvetica Neue", sans-serif;
+}
+#wards-status.is-bad { background: rgba(190, 30, 45, 0.92); }
+
+/* The Ward Placer's column: where the placers' column stands, at its width */
+#wards-panel {
+  position: fixed; top: 0; bottom: 0; left: var(--rail, 220px); width: var(--panel, 380px); z-index: 1000;
+  box-sizing: border-box; display: flex; flex-direction: column;
+  background: rgba(24, 27, 29, 0.9); backdrop-filter: blur(24px) saturate(1.4); -webkit-backdrop-filter: blur(24px) saturate(1.4);
+  border-right: 1px solid rgba(255,255,255,0.09); box-shadow: 8px 0 30px rgba(0,0,0,0.4);
+  font-family: -apple-system, 'SF Pro Display', 'SF Pro Text', 'Inter', system-ui, sans-serif; color: #fff; letter-spacing: -0.01em;
+}
+#wards-panel[hidden] { display: none; }
+.wp-head { flex: none; display: flex; gap: 8px; padding: 16px 16px 10px; }
+#wards-search {
+  flex: 1; width: 0; min-width: 0; height: 32px; box-sizing: border-box; padding: 0 10px;
+  background: rgba(0,0,0,0.26); border: 1px solid rgba(255,255,255,0.07); border-radius: 9px;
+  color: #fff; font: inherit; font-size: 13px; outline: none; transition: border-color 0.15s, background 0.15s;
+}
+#wards-search::placeholder { color: #6f7479; }
+#wards-search:focus { border-color: #0a84ff; background: rgba(0,0,0,0.36); }
+#wards-add.is-on { color: #fff; background: #0a84ff; border-color: #0a84ff; }
+#wards-add:focus-visible, .wp-del:focus-visible { outline: 2px solid #0a84ff; outline-offset: 1px; }
+#wards-list { flex: 1; min-height: 0; margin: 0; padding: 0; list-style: none; overflow-y: auto; border-top: 1px solid rgba(255,255,255,0.08); }
+#wards-list:empty { border-top: 0; }
+.wp-row {
+  display: grid; grid-template-columns: 1fr 76px 64px; align-items: center; gap: 10px;
+  height: 42px; padding: 0 16px; cursor: pointer; transition: background 0.15s;
+}
+.wp-row:hover { background: rgba(255,255,255,0.05); }
+.wp-row.is-selected { background: rgba(10,132,255,0.22); }
+.wp-row b { font-weight: 500; font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wp-row span { font-size: 12.5px; color: #c6cacd; font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+.wp-del {
+  justify-self: end; height: 26px; min-width: 26px; padding: 0 6px; border-radius: 7px; border: 0; background: none;
+  color: #8b9096; font: inherit; font-size: 11.5px; font-weight: 600; cursor: pointer; display: grid; place-items: center;
+}
+.wp-del:hover { color: #fff; background: rgba(255,255,255,0.1); }
+.wp-del.is-armed, .wp-del.is-armed:hover { color: #fff; background: #d0312d; }
+.wc.is-sel i { background: #0a84ff; border-color: #fff; box-shadow: 0 0 0 2px rgba(10,132,255,0.45); }
+.wc.is-sel b { display: block; }
+.wc-placing, .wc-placing .leaflet-interactive { cursor: crosshair !important; }
+body.placer-wards #wards-status { left: calc(50% + (var(--rail, 220px) + var(--panel, 380px)) / 2); }
+
+/* The city drawn from the inside (city.ts): its marker's dot fades as the city
+   comes in, its name slides to the middle of the city and goes as the wards'
+   names come; city.ts keeps the numbers on the marker itself */
+.city-inside .city-dot { opacity: var(--city-dot, 1); }
+.city-inside .city-label { opacity: var(--city-name, 1); translate: var(--city-x, 0px) var(--city-y, 0px); }
+.city-inside.city-inside-gone { pointer-events: none; }
+
+/* Landmarks (landmarks.ts), as Apple Maps sets a place: a small disc shaded top to bottom with a soft shadow and no
+   ring, its icon in white; the name in the kind's colour lightened, medium weight, over a soft dark shadow, wrapped */
+.lm { cursor: default; }
+.lm-in { position: absolute; inset: 0; }
+.lm i {
+  position: absolute; inset: 0; display: grid; place-items: center; border-radius: 50%;
+  background: linear-gradient(180deg,
+    color-mix(in srgb, color-mix(in srgb, var(--c) 78%, #6b6b6b) 70%, #fff) 0%,
+    color-mix(in srgb, var(--c) 78%, #6b6b6b) 55%,
+    color-mix(in srgb, color-mix(in srgb, var(--c) 78%, #6b6b6b) 82%, #000) 100%);
+  box-shadow: 0 0 0 1px rgba(0,0,0,0.38), 0 1px 3px rgba(0,0,0,0.65), 0 0 6px rgba(0,0,0,0.3), inset 0 0.5px 0 rgba(255,255,255,0.35);
+}
+.lm b {
+  /* just under the ward names, as small city names are set (the user, 20 Dec 2026: "Are the landmark labels and
+     dots still too big") */
+  position: absolute; left: 17px; top: 50%; transform: translateY(-50%);
+  width: max-content; max-width: 100px; white-space: normal; text-wrap: balance; pointer-events: none;
+  font: 600 9.5px/10.5px -apple-system, "SF Pro Text", "Helvetica Neue", sans-serif; letter-spacing: -0.005em;
+  color: color-mix(in srgb, var(--c) 68%, #fff);
+  /* a dense dark halo that softens outward, near an outline at the letter (the user, 20 Dec 2026: "Needs more shadows") */
+  text-shadow:
+    0 0 1px rgba(0,0,0,0.95), 0 0 1px rgba(0,0,0,0.95),
+    0 0 2px rgba(0,0,0,0.9), 0 0 3px rgba(0,0,0,0.8),
+    0 1px 4px rgba(0,0,0,0.7), 0 0 8px rgba(0,0,0,0.45);
+}
+/* a mark that gives way to a greater one it would overlap (landmarks.ts, sync) */
+.lm.lm-off { visibility: hidden; }
+.placer-landmarks .lm { cursor: grab; }
+.lm.is-sel i { box-shadow: 0 1px 3px rgba(0,0,0,0.65), 0 0 0 2px #fff, 0 0 0 4.5px rgba(10,132,255,0.6); }
+
+/* The Landmark Placer's column, as the Ward Placer's */
+#lm-panel {
+  position: fixed; top: 0; bottom: 0; left: var(--rail, 220px); width: var(--panel, 380px); z-index: 1000;
+  box-sizing: border-box; display: flex; flex-direction: column;
+  background: rgba(24, 27, 29, 0.9); backdrop-filter: blur(24px) saturate(1.4); -webkit-backdrop-filter: blur(24px) saturate(1.4);
+  border-right: 1px solid rgba(255,255,255,0.09); box-shadow: 8px 0 30px rgba(0,0,0,0.4);
+  font-family: -apple-system, 'SF Pro Display', 'SF Pro Text', 'Inter', system-ui, sans-serif; color: #fff; letter-spacing: -0.01em;
+}
+#lm-panel[hidden] { display: none; }
+#lm-search {
+  flex: 1; width: 0; min-width: 0; height: 32px; box-sizing: border-box; padding: 0 10px;
+  background: rgba(0,0,0,0.26); border: 1px solid rgba(255,255,255,0.07); border-radius: 9px;
+  color: #fff; font: inherit; font-size: 13px; outline: none; transition: border-color 0.15s, background 0.15s;
+}
+#lm-search::placeholder { color: #6f7479; }
+#lm-search:focus { border-color: #0a84ff; background: rgba(0,0,0,0.36); }
+#lm-add.is-on { color: #fff; background: #0a84ff; border-color: #0a84ff; }
+#lm-add:focus-visible { outline: 2px solid #0a84ff; outline-offset: 1px; }
+.lm-menu { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; padding: 0 16px 10px; }
+.lm-menu[hidden] { display: none; }
+.lm-menu button {
+  display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 10px; border: 0; border-radius: 8px;
+  background: rgba(255,255,255,0.05); color: #fff; font: inherit; font-size: 13px; text-align: left; cursor: pointer;
+}
+.lm-menu button:hover { background: rgba(255,255,255,0.1); }
+.lm-menu button:focus-visible { outline: 2px solid #0a84ff; outline-offset: 1px; }
+#lm-list { flex: 1; min-height: 0; margin: 0; padding: 0; list-style: none; overflow-y: auto; border-top: 1px solid rgba(255,255,255,0.08); }
+.lm-grp { padding: 14px 16px 4px; font-size: 11.5px; font-weight: 600; color: #8b9096; text-transform: uppercase; letter-spacing: 0.04em; }
+.wp-row.lm-row { grid-template-columns: 16px 1fr 128px 64px; }
+.lm-kind {
+  height: 26px; min-width: 0; padding: 0 6px; border-radius: 7px; border: 1px solid rgba(255,255,255,0.1);
+  background: rgba(0,0,0,0.3); color: #fff; font: inherit; font-size: 12px; cursor: pointer;
+}
+.lm-empty { padding: 16px; font-size: 13px; color: #8b9096; }
+#lm-status {
+  position: fixed; top: 14px; left: calc(50% + (var(--rail, 220px) + var(--panel, 380px)) / 2); transform: translateX(-50%); z-index: 1200;
+  padding: 6px 14px; border-radius: 999px; background: rgba(28, 28, 30, 0.86); color: #fff;
+  font: 600 12px/16px -apple-system, "SF Pro Text", "Helvetica Neue", sans-serif;
+}
+#lm-status.is-bad { background: rgba(190, 30, 45, 0.92); }
+
+/* Inside Shinkeisei (city.ts): the city's wordmark at the top of the map, no box, held off the ground by a soft
+   dark shadow, and a round button back out in the zoom controls' glass */
+#city-header {
+  position: fixed; top: 14px; left: 50%; transform: translateX(-50%); z-index: 1090;
+  display: flex; align-items: center; gap: 12px; pointer-events: none;
+  animation: cp-in 0.32s cubic-bezier(0.32, 0.72, 0, 1);
+}
+#city-header[hidden] { display: none; }
+#city-header .ch-mark {
+  display: block; height: 30px; width: auto; user-select: none;
+  filter: drop-shadow(0 0 1px rgba(0,0,0,0.85)) drop-shadow(0 1px 3px rgba(0,0,0,0.7)) drop-shadow(0 0 10px rgba(0,0,0,0.45));
+}
+#city-header .ch-leave {
+  pointer-events: auto; display: grid; place-items: center; width: 34px; height: 34px; padding: 0; border-radius: 50%;
+  background: rgba(24, 27, 29, 0.82); backdrop-filter: blur(24px) saturate(1.4); -webkit-backdrop-filter: blur(24px) saturate(1.4);
+  border: 1px solid rgba(255,255,255,0.09); box-shadow: 0 6px 20px rgba(0,0,0,0.45);
+  color: #fff; cursor: pointer; transition: background 0.15s, transform 0.15s;
+}
+#city-header .ch-leave:hover { background: rgba(44, 48, 51, 0.9); }
+#city-header .ch-leave:active { transform: scale(0.92); }
+#city-header .ch-leave:focus-visible { outline: 2px solid #0a84ff; outline-offset: 2px; }

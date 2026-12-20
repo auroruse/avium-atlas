@@ -21,6 +21,11 @@ import { TALOPEDIA, talopedia, talopediaSlug, talopediaUrl, type TalopediaEntry 
 import { initToes, type Toes } from './toes/toes'
 import { transition } from './vt'
 import { startIntro } from './intro'
+import { initWards } from './wards'
+import { initLandmarks } from './landmarks'
+import { initCity, type Ward } from './city'
+import { photoOf, bannerPos } from './toes/model'
+import { preset } from './toes/icons'
 import { renderMap, exportScale } from './export'
 import featuresData from './data/features.json'
 import riverNamesData from './data/river-names.json'
@@ -296,7 +301,6 @@ function syncDragging() {
   if (!DEV || !placerReady) return
   for (const [, s] of shownCities) setDrag(s.marker, tab === 'cities')
   for (const [, m] of labelMarkers) setDrag(m, tab === 'labels')
-  for (const [, m] of stationMarkers) setDrag(m, tab === 'features')
 }
 
 // How much of the map the sidebar hides. Zero on a phone, where the sheet
@@ -490,6 +494,7 @@ interface Settings {
   water: boolean
   cities: boolean
   stations: boolean
+  landmarks: boolean
   riverNames: boolean
   features: boolean
   peaks: boolean
@@ -515,6 +520,7 @@ const settings: Settings = {
   water: true,
   cities: true,
   stations: true,
+  landmarks: true,
   riverNames: true,
   features: true,
   peaks: true,
@@ -576,6 +582,7 @@ const modeAllows = {
   water: (_m: MapMode) => true,
   cities: (_m: MapMode) => true,
   stations: (_m: MapMode) => true,
+  landmarks: (_m: MapMode) => true,
   // A river's name goes where its river is drawn
   riverNames: (m: MapMode) => m !== 'zones',
   features: (_m: MapMode) => true,
@@ -736,6 +743,26 @@ function anchors(): Map<string, Anchor> {
 
 // Screen px per map px at a zoom level
 const scaleAt = (z: number) => (2 ** z * U) / TILE_GRID
+
+// Shinkeisei from the inside (city.ts): its ground, edge, wards and their names
+// come in as the map is zoomed onto it, and its marker fades out for them
+const cityInside = initCity(map, scaleAt, {
+  mode: () => settings.mode,
+  flat: () => !shows('relief'),
+  names: () => settings.cities && !geoOn,
+  idle: () => !measuring,
+})
+
+// Parks, stations, airports, ports and the rest (landmarks.ts): a layer for everyone,
+// and in ?dev the Landmark Placer. Positions unrounded: a map px is about 2.4 km.
+const landmarks = initLandmarks(map, px, ll => [(ll.lng * TILE_GRID) / U, (-ll.lat * TILE_GRID) / U], {
+  shown: () => shows('landmarks'),
+  scaleAt,
+  block: boxes => cityInside.block(boxes),
+  dev: DEV,
+  tabButton: document.querySelector<HTMLButtonElement>('#landmarks-tab'),
+  onOpen: () => { setTab(null); wards?.close() },
+})
 
 // A hand-placed coord always wins; otherwise territories fall back to the
 // centre of their cities, which is why no nation needs placing by hand.
@@ -2091,7 +2118,7 @@ function cityIcon(p: Placement, fade: boolean): L.DivIcon {
   const svg = cityMarkerHtml(g, ink)
   const focus = c === focusedCity ? ' city-icon-focus' : ''
   return L.divIcon({
-    className: (fade ? 'city-icon' : 'city-icon city-icon-still') + focus,
+    className: (fade ? 'city-icon' : 'city-icon city-icon-still') + focus + (cityInside.is(c.name, c.nation) ? ' city-inside' : ''),
     html: svg + `<span class="city-label" style="${cityLabelStyle(p, S)}">${c.name}</span>`,
     iconSize: [S, S],
     iconAnchor: [S / 2, S / 2],
@@ -2282,6 +2309,8 @@ function updateCities(panOnly = false) {
     prevPlaced = new Set(all.map(p => p.c))
     lastAll = all
   }
+  // a marker made or restyled just now takes its place in the city's fade
+  cityInside.syncMarker()
 }
 
 // --- City info panel (Apple Maps style) ---
@@ -2597,6 +2626,7 @@ function openCityPanel(c: City) {
   const pcRank = cityRank(c, 'gdpPerCapita')
   const nat = nationByName.get(norm(c.nation))
   const wiki = byCityName(talopediaByCity, c.name)
+  const wardsHere = cityInside.is(c.name, c.nation) ? cityInside.wards() : []
   cityPanel.innerHTML =
     `<div class="cp-banner"><img alt=""></div>` +
     `<button class="cp-close" aria-label="Close">✕</button>` +
@@ -2635,13 +2665,20 @@ function openCityPanel(c: City) {
         `<div class="cp-about"><p class="cp-about-text">${esc(wiki.about)}</p>` +
         `<button class="cp-more" hidden>More</button></div>`
       : '') +
-    detailsCard([c.irlParallel ? detailRow('Stat Donor', c.irlParallel) : ''])
+    // Shinkeisei alone has a known size, its wards' ground summed (the user, 20 Dec 2026:
+    // "a size above stats donor (its the only city with a known size)")
+    detailsCard([
+      wardsHere.length ? detailRow('Size', fmtArea(wardsHere.reduce((t, w) => t + wardKm2(w), 0))) : '',
+      c.irlParallel ? detailRow('Stat Donor', c.irlParallel) : '',
+    ]) +
+    (wardsHere.length ? `<button class="cp-action cp-wards">View ${wardsHere.length} Wards</button>` : '')
   cityPanel.classList.remove('cp-closing')
   cityPanel.hidden = false
   document.body.classList.add('panel-open')
   closeSheetList()
   markNavOpen(null)
   cityPanel.querySelector('.cp-close')!.addEventListener('click', closeCityPanel)
+  cityPanel.querySelector('.cp-wards')?.addEventListener('click', openWardList)
   wireAboutToggle()
   // flyToNation/goCity rather than the bare open*Panel: a link should land you
   // where the thing is, which is what the search results already do
@@ -2653,6 +2690,174 @@ function openCityPanel(c: City) {
   openNationName = null
   syncHash()
   loadBanner(c.name)
+}
+
+// A ward of Shinkeisei, opened from its name on the map (city.ts), as a city's
+// panel is (the user, 20 Dec 2026: "Ward / Native Script / Center Coordinates ---
+// Population - Size - Density --- Nation / City (use same banner card as ranges do
+// for peaks; these ones would use Shinkeisei)"). The coordinates are the centre the
+// user placed. Size is the ward's ground measured where it stands, as the Measure
+// tool would (the wards file counts every map px alike).
+let openWardName: string | null = null
+const WARD_KM2_PER_PX = (20003.93 / (6000 * Math.SQRT2)) ** 2
+const wardKm2 = (w: Ward) => (w.km2 / WARD_KM2_PER_PX) * pxArea(w.x, w.y, 1)
+const wardDensity = (w: Ward) => (w.pop ?? 0) / wardKm2(w)
+// A ward's type as TOES draws an option: its own icon in its own colour (the user,
+// 20 Dec 2026: "make TOES-style icons for each type of ward")
+const WARD_TYPES: Record<string, { label: string; icon: string; color: string }> = {
+  'central-business': { label: 'Central Business', icon: 'towers', color: '#5e5ce6' },
+  'commercial-core': { label: 'Commercial Core', icon: 'shop', color: '#ff9f0a' },
+  'inner-residential': { label: 'Inner Residential', icon: 'flats', color: '#ff453a' },
+  'suburban-residential': { label: 'Suburban Residential', icon: 'house', color: '#ffd60a' },
+  'port-industrial': { label: 'Port and Industrial', icon: 'factory', color: '#64d2ff' },
+  'outer-semi-rural': { label: 'Outer Semi-Rural', icon: 'tree', color: '#30d158' },
+}
+const wardType = (w: Ward) => (w.type ? WARD_TYPES[w.type] : undefined)
+// The ward's panel with the map on the ward, its name in: the zoom past the map's
+// own ceiling is let in only once the view stands over the city
+function goWard(w: Ward) {
+  openWardPanel(w)
+  focusOn(w.x, w.y, MAX_ZOOM)
+  map.once('moveend', () => focusOn(w.x, w.y, MAX_ZOOM + 2.5))
+}
+
+// Shinkeisei's wards as a list, from its city panel (the user, 20 Dec 2026: "same-ish
+// thing as the list of peaks. Wards (no images yet), search wards, but have sorts –
+// population, size, density. And then a list."). Each sort runs most first.
+type WardSort = 'pop' | 'size' | 'density'
+const WARD_SORTS: [WardSort, string][] = [['pop', 'Population'], ['size', 'Size'], ['density', 'Density']]
+let wardSort: WardSort = 'pop'
+let wardQuery = ''
+function openWardList() {
+  openColumn('Wards', false, null)
+  renderWardList()
+}
+function renderWardList() {
+  bsItems.innerHTML = ''
+  bsItems.scrollTop = 0
+  const frag = document.createDocumentFragment()
+  const search = document.createElement('li')
+  search.className = 'geo-search'
+  const input = document.createElement('input')
+  input.className = 'geo-q'
+  input.type = 'search'
+  input.placeholder = 'Search Wards'
+  input.autocomplete = 'off'
+  input.value = wardQuery
+  input.addEventListener('input', () => { wardQuery = input.value; filterWardList() })
+  search.appendChild(input)
+  frag.appendChild(search)
+  const sorts = document.createElement('li')
+  sorts.className = 'ward-sorts'
+  for (const [key, label] of WARD_SORTS) {
+    const b = document.createElement('button')
+    b.className = 'geo-toggle'
+    b.textContent = label
+    b.setAttribute('aria-pressed', String(key === wardSort))
+    b.addEventListener('click', () => {
+      if (wardSort === key) return
+      wardSort = key
+      renderWardList()
+    })
+    sorts.appendChild(b)
+  }
+  frag.appendChild(sorts)
+  const by = (w: Ward) => (wardSort === 'pop' ? w.pop ?? 0 : wardSort === 'size' ? wardKm2(w) : wardDensity(w))
+  const fig = (w: Ward) =>
+    wardSort === 'pop' ? (w.pop ? fmtCompact(w.pop) : '—') : wardSort === 'size' ? fmtArea(wardKm2(w)) : fmtDensity(wardDensity(w))
+  for (const w of [...cityInside.wards()].sort((a, b) => by(b) - by(a))) {
+    const li = document.createElement('li')
+    li.className = 'geo-plain' + (cityPanel.hidden || openWardName !== w.name ? '' : ' sel')
+    li.dataset.k = norm(w.name) + ' ' + (w.native ?? '')
+    li.innerHTML =
+      `<span class="geo-menu-ico">${wardType(w) ? preset(wardType(w)!.icon, wardType(w)!.color) : ''}</span>` +
+      `<span class="geo-menu-label">${esc(w.name)}</span><span class="geo-menu-n">${fig(w)}</span>`
+    li.addEventListener('click', () => goWard(w))
+    frag.appendChild(li)
+  }
+  const none = document.createElement('li')
+  none.className = 'geo-none'
+  none.textContent = 'No Matches'
+  frag.appendChild(none)
+  bsItems.appendChild(frag)
+  filterWardList()
+}
+function filterWardList() {
+  const q = norm(wardQuery.trim())
+  let shown = 0
+  for (const li of bsItems.querySelectorAll<HTMLElement>('li[data-k]')) {
+    li.hidden = !!q && !li.dataset.k!.includes(q)
+    if (!li.hidden) shown++
+  }
+  const none = bsItems.querySelector<HTMLElement>('li.geo-none')
+  if (none) none.hidden = shown > 0
+}
+function openWardPanel(w: Ward) {
+  if (measuring) return
+  const city = cities.find(c => cityInside.is(c.name, c.nation))
+  const km2 = wardKm2(w)
+  const pop = w.pop ?? 0
+  const pic = city ? photoOf(city.name) : undefined
+  cityPanel.innerHTML =
+    `<div class="cp-banner"><img alt=""></div>` +
+    `<button class="cp-close" aria-label="Close">✕</button>` +
+    `<div class="cp-name cp-ward">${esc(w.name)}</div>` +
+    (w.native ? `<div class="cp-native">${esc(w.native)}</div>` : '') +
+    `<div class="cp-coord"><span>${fmtGeo(toGeo(w.x, w.y))}</span></div>` +
+    statStrip([
+      {
+        label: 'Population',
+        icon: STAT_ICON.population,
+        value: pop ? fmtCompact(pop) : '—',
+        more: pop ? [['Population', pop.toLocaleString('en-US'), STAT_ICON.population]] : [],
+      },
+      {
+        label: 'Size',
+        icon: STAT_ICON.area,
+        value: fmtArea(km2),
+      },
+      {
+        label: 'Density',
+        icon: STAT_ICON.density,
+        value: pop ? fmtDensity(pop / km2) : '—',
+      },
+    ]) +
+    (city ? nationRows([{ name: city.nation }]) : '') +
+    (city
+      ? `<div class="cp-section">City</div>` +
+        `<div class="cp-card cp-range${pic ? ' cp-range-pic' : ''}"` +
+        (pic ? ` style="--pic:url('${pic}');--pic-pos:${bannerPos(city.name)}"` : '') +
+        `><div class="cp-range-name">${esc(city.name)}</div>` +
+        `<div class="cp-range-len">${city.population.toLocaleString('en-US')}</div></div>`
+      : '') +
+    detailsCard([
+      wardType(w)
+        ? detailRow('Type', `<span class="tz-opt" style="--c:${wardType(w)!.color}">${preset(wardType(w)!.icon, wardType(w)!.color)}${wardType(w)!.label}</span>`)
+        : '',
+    ])
+  cityPanel.classList.remove('cp-closing')
+  cityPanel.hidden = false
+  document.body.classList.add('panel-open')
+  closeSheetList()
+  if (!bsList.hidden) {
+    searchOpen = false
+    bsList.hidden = true
+    bsHome.hidden = false
+  }
+  markNavOpen(null)
+  cityPanel.querySelector('.cp-close')!.addEventListener('click', closeCityPanel)
+  for (const row of cityPanel.querySelectorAll<HTMLElement>('.cp-nat[data-nation]')) {
+    const n = nationByName.get(norm(row.dataset.nation!))
+    if (n) row.querySelector('.cp-link')!.addEventListener('click', () => flyToNation(n))
+  }
+  if (city) cityPanel.querySelector('.cp-range')?.addEventListener('click', () => openCityPanel(city))
+  hideSheet()
+  openCityName = null
+  clearFocus()
+  openNationName = null
+  panelFeature = null
+  openWardName = w.name
+  syncHash()
 }
 
 // --- Nation info panel ---
@@ -2961,8 +3166,11 @@ function closeCityPanel() {
   cityPanel.addEventListener('animationend', onCloseEnd)
 }
 
-map.on('click', () => {
-  if (!measuring) closeCityPanel()
+map.on('click', e => {
+  if (measuring) return
+  const w = cityInside.wardAt(e.latlng) ?? cityInside.wardIn(e.latlng)
+  if (w) openWardPanel(w)
+  else closeCityPanel()
 })
 document.addEventListener('keydown', e => {
   if (e.key !== 'Escape') return
@@ -3097,7 +3305,32 @@ function loadLabelProgress() {
 // not touch it. Which is exactly what happened: the deployed map rendered
 // positions from a stale editing session in one profile and the committed ones
 // in a private window, with the file, the bundle and the tiles all identical.
+// A city moved in places.json by a session, not in the placer, is still at its old
+// place in an editor's draft, and the next Save would write the old place back. A
+// draft that holds the city exactly where the file had it takes the file's new place.
+const CITY_MOVES: { name: string; nation: string; from: [number, number]; to: [number, number] }[] = [
+  // to where their stat donors stand on the map (the user, 19 Dec 2026): Maebashi, Utsunomiya, Iwaki
+  { name: 'Futahashi', nation: 'Nichirin', from: [2440, 691], to: [2442, 693] },
+  { name: 'Tsukeno', nation: 'Nichirin', from: [2407, 694], to: [2404, 707] },
+  { name: 'Sekidome', nation: 'Nichirin', from: [2382, 691], to: [2344, 720] },
+]
+function applyCityMoves() {
+  const raw = localStorage.getItem(SAVE_KEY)
+  if (!raw) return
+  const coords: Record<string, [number, number]> = JSON.parse(raw)
+  let moved = 0
+  for (const mv of CITY_MOVES) {
+    const c = cities.find(c => c.name === mv.name && c.nation === mv.nation)
+    if (!c || c.x !== mv.from[0] || c.y !== mv.from[1]) continue
+    ;[c.x, c.y] = mv.to
+    coords[coordKey(c)] = mv.to
+    moved++
+  }
+  // written straight to the draft, not through saveProgress: the file already says this, so nothing is unsaved
+  if (moved) localStorage.setItem(SAVE_KEY, JSON.stringify(coords))
+}
 const loaded = DEV ? loadProgress() : 0
+if (loaded > 0) applyCityMoves()
 if (loaded > 0) {
   updateCities()
 }
@@ -3379,7 +3612,8 @@ kindsSeg.addEventListener('click', e => {
 // The filter buttons over the list, per placer. Each placer starts on All.
 const KIND_SEGS: Partial<Record<PlacerTab, [string, string][]>> = {
   labels: [['all', 'All'], ['nation', 'Nations'], ['colony', 'Colonies'], ['water', 'Water']],
-  features: [['all', 'All'], ['region', 'Ranges'], ['archipelago', 'Archipelagos'], ['peak', 'Peaks'], ['station', 'Stations']],
+  // Stations left the Feature Placer (the user, 20 Dec 2026: "Remove stations from feature placer")
+  features: [['all', 'All'], ['region', 'Ranges'], ['archipelago', 'Archipelagos'], ['peak', 'Peaks']],
 }
 function syncKindSeg() {
   const kinds = tab ? KIND_SEGS[tab] : undefined
@@ -3397,7 +3631,7 @@ const LABEL_GROUPS: [string, string][] = [
   ['nation', 'Nations'], ['colony', 'Colonies'], ['continent', 'Continents'], ['ocean', 'Oceans'], ['sea', 'Seas'],
 ]
 const FEATURE_GROUPS: [FeatureKind | 'station', string][] = [
-  ['region', 'Ranges'], ['archipelago', 'Archipelagos'], ['peak', 'Peaks'], ['station', 'Stations'],
+  ['region', 'Ranges'], ['archipelago', 'Archipelagos'], ['peak', 'Peaks'],
 ]
 const featurePlaced = (f: Feature) => (f.kind === 'peak' ? f.x != null : (f.path?.length ?? 0) >= 2)
 
@@ -3922,7 +4156,9 @@ function applySettings() {
   updateLabels()
   updateCities()
   updateStations()
+  landmarks.draw()
   rebuildFeatures()
+  cityInside.redraw()
   renderMapSheet()
 }
 
@@ -3943,12 +4179,16 @@ let openCityName: string | null = null
 let openNationName: string | null = null
 
 function syncHash() {
+  // the ward whose panel is open is lit on the map (city.ts)
+  cityInside.focus(!cityPanel.hidden && cityPanel.querySelector('.cp-ward') ? openWardName : null)
   if (toesApi?.isOpen()) return
   let h: string
   if (openCityName) {
     h = 'city=' + encodeURIComponent(openCityName)
   } else if (openNationName) {
     h = 'nation=' + encodeURIComponent(openNationName)
+  } else if (openWardName && !cityPanel.hidden && cityPanel.querySelector('.cp-ward')) {
+    h = 'ward=' + encodeURIComponent(openWardName)
   } else if (panelFeature && !cityPanel.hidden) {
     // a range or a peak has its own address (the user, 19 Dec 2026)
     h = (panelFeature.kind === 'peak' ? 'peak=' : 'range=') + encodeURIComponent(panelFeature.name)
@@ -4370,7 +4610,7 @@ document.getElementById('measure-clear')!.addEventListener('click', () => {
 
 document.getElementById('measure-done')!.addEventListener('click', endMeasure)
 
-// --- Deep links: #city=Name, #nation=Name, or #zoom/x/y (#range= and #peak= are in Geography) ---
+// --- Deep links: #city=Name, #nation=Name, #ward=Name, or #zoom/x/y (#range= and #peak= are in Geography) ---
 
 {
   const h = decodeURIComponent(location.hash.slice(1))
@@ -4394,6 +4634,14 @@ document.getElementById('measure-done')!.addEventListener('click', endMeasure)
         lastCover = sidebarWidth()
       }
     }
+  } else if (h.startsWith('ward=')) {
+    // the wards come with the city layer; the zoom past the map's own ceiling is
+    // let in only once the view stands over the city
+    const want = norm(h.slice(5))
+    cityInside.ready.then(c => {
+      const w = c.wards.find(x => norm(x.name) === want)
+      if (w) goWard(w)
+    })
   } else {
     const m = h.match(/^(\d+(?:\.\d+)?)\/(-?\d+)\/(-?\d+)$/)
     if (m) {
@@ -4621,7 +4869,7 @@ function updateStations() {
 
     const m = new FlatMarker(px(station.x, station.y), {
       icon: stationIcon(station, hit.dir),
-      draggable: editing('features'),
+      draggable: false,
     }).addTo(stationLayer)
     if (DEV) {
       m.on('dragend', () => {
@@ -6689,10 +6937,28 @@ window.addEventListener('beforeunload', (e) => {
 
 const tabButtons = [...document.querySelectorAll<HTMLButtonElement>('.pp-tab[data-tab]')]
 
+// The Ward Placer (wards.ts) is a tool of its own beside the placers: it has no
+// list and no panel, so it is not a PlacerTab. Going in turns the placers off,
+// and a placer coming on closes it.
+const wardsTab = document.querySelector<HTMLButtonElement>('#wards-tab')
+const wards = DEV ? initWards(map, scaleAt, cityInside, wardsTab, () => { setTab(null); landmarks.close() }) : null
+wardsTab?.addEventListener('click', () => {
+  if (toesApi?.isOpen()) transition('half', () => { showHalf('map'); wards?.toggle() })
+  else wards?.toggle()
+})
+// The Landmark Placer is the same kind of tool: its own column; a placer or the
+// Ward Placer coming on closes it
+const landmarksTab = document.querySelector<HTMLButtonElement>('#landmarks-tab')
+landmarksTab?.addEventListener('click', () => {
+  if (toesApi?.isOpen()) transition('half', () => { showHalf('map'); landmarks.toggle() })
+  else landmarks.toggle()
+})
+
 function setTab(next: PlacerTab | null, focus = true) {
   // every range shows in the Feature Placer (allRanges), so the ranges and the
   // city names that make way for them are worked out again going in or out
   const rangesChange = (tab === 'features') !== (next === 'features')
+  if (next) { wards?.close(); landmarks.close() }
   tab = next
   if (rangesChange) rebuildFeatures()
   for (const b of tabButtons) b.classList.toggle('is-on', b.dataset.tab === next)
@@ -7410,6 +7676,7 @@ function startGeo() {
   if (measuring) endMeasure()
   closeExportBar()
   geoOn = true
+  cityInside.redraw()
   geoIdx = -1
   geoView = 'menu'
   document.body.classList.add('geography')
@@ -7430,6 +7697,7 @@ function startGeo() {
 function endGeo() {
   if (!geoOn) return
   geoOn = false
+  cityInside.redraw()
   geoIdx = -1
   panelFeature = null
   document.body.classList.remove('geography')
@@ -7917,7 +8185,7 @@ const MODE_TILES: [MapMode, string, string][] = [
 const SHEET_GROUPS: [string, [keyof typeof modeAllows, string][]][] = [
   ['Shading', [['relief', 'Relief'], ['daylight', 'Day & Night']]],
   ['Lines', [['borders', 'Borders'], ['rivers', 'Rivers'], ['contours', 'Contour Lines']]],
-  ['Labels', [['territories', 'Nation Names'], ['water', 'Water Names'], ['cities', 'Cities'], ['stations', 'Research Stations'], ['riverNames', 'River Names'], ['features', 'Ranges & Archipelagos'], ['peaks', 'Mountain Peaks']]],
+  ['Labels', [['territories', 'Nation Names'], ['water', 'Water Names'], ['cities', 'Cities'], ['landmarks', 'Landmarks'], ['riverNames', 'River Names'], ['features', 'Ranges & Archipelagos'], ['peaks', 'Mountain Peaks']]],
 ]
 const SHEET_ROWS = SHEET_GROUPS.flatMap(([, rows]) => rows)
 

@@ -567,7 +567,7 @@ city	Fumino	Kinshū		2971	5353	-34.8600	-116.6376	34.86°SE 116.64°SW
 city	Funadomari	Nichirin		2525	822	39.7950	91.5865	39.79°NW 91.59°NE
 city	Funai	Nichirin		2752	604	39.6600	115.2086	39.66°NW 115.21°NE
 city	Furumiya	Nichirin		2874	545	38.7150	122.6148	38.71°NW 122.61°NE
-city	Futahashi	Nichirin		2440	691	43.0350	100.5493	43.03°NW 100.55°NE
+city	Futahashi	Nichirin		2442	693	42.9750	100.4211	42.98°NW 100.42°NE
 city	Fyrhþtun	Eivorie		2468	3853	-4.8150	-43.8986	4.81°SE 43.90°SW
 city	Gadeira	Askurias		2574	3011	6.2250	-14.0842	6.22°NW 14.08°SW
 city	Gaelham	Elvester		2813	2716	7.0650	3.1579	7.06°NW 3.16°NE
@@ -695,7 +695,7 @@ city	Hoai Pho	Great Ai		4325	819	12.8400	122.6827	12.84°NW 122.68°NE
 city	Hohenbergen	Alemannia		3062	2653	4.2750	12.8819	4.27°NW 12.88°NE
 city	Holguín	Auritania		1143	3662	17.9250	-94.3642	17.92°NW 94.36°SW
 city	Hongzhou	Furan		3525	576	28.4850	129.4367	28.48°NW 129.44°NE
-city	Horinukida	Nichirin		2372	714	43.7100	96.7077	43.71°NW 96.71°NE
+city	Horinukida	Nichirin		2370	719	43.6650	96.2059	43.66°NW 96.21°NE
 city	Huaikou	Jiang		3244	575	32.7150	125.7973	32.71°NW 125.80°NE
 city	Huangdun	Furan		3597	602	27.0150	128.3877	27.01°NW 128.39°NE
 city	Huangsha	Guandong		3029	787	32.7600	105.7547	32.76°NW 105.75°NE
@@ -931,7 +931,7 @@ city	Kumoi	Kinshū		2950	5505	-36.8250	-129.7320	36.82°SE 129.73°SW
 city	Kuntala	Arunya		3651	4747	-35.9700	-54.7696	35.97°SE 54.77°SW
 city	Kuntom	Cahaya		4443	1014	8.1450	113.1061	8.14°NW 113.11°NE
 city	Kurǎpol	Slytlia		3268	2508	3.3600	23.6842	3.36°NW 23.68°NE
-city	Kurazaki	Nichirin		2359	723	43.7700	95.5483	43.77°NW 95.55°NE
+city	Kurazaki	Nichirin		2354	730	43.7400	94.7860	43.74°NW 94.79°NE
 city	Kurchask	Rudania		3220	2231	8.2350	32.6582	8.23°NW 32.66°NE
 city	Kureha	Shashanka		4162	5120	-49.2300	-63.4437	49.23°SE 63.44°SW
 city	Kurglin	Rudania		3184	1772	15.6600	51.2833	15.66°NW 51.28°NE
@@ -1572,7 +1572,7 @@ city	Segelhām	Eivorie		2224	3741	0.5250	-45.7770	0.52°NW 45.78°SW
 city	Sehnda	E.S.U.		2215	3044	11.1150	-28.3742	11.11°NW 28.37°SW
 city	Seinal	Hollosend		1712	3656	9.4800	-65.1863	9.48°NW 65.19°SW
 city	Seitou	Kinshū		3006	5506	-37.6800	-129.0138	37.68°SE 129.01°SW
-city	Sekidome	Nichirin		2382	691	43.9050	99.0498	43.91°NW 99.05°NE
+city	Sekidome	Nichirin		2344	720	44.0400	95.4047	44.04°NW 95.40°NE
 city	Sekiringaku	Nichirin		2971	795	33.5100	104.0042	33.51°NW 104.00°NE
 city	Seleucia	Selmira		3594	3306	-13.5000	10.1647	13.50°SE 10.16°NE
 city	Semarre	Divia		3881	3359	-18.6000	19.7395	18.60°SE 19.74°NE
@@ -1660,7 +1660,7 @@ city	Solhamn	Malschellskobbarna		3732	2780	-7.6800	31.2245	7.68°SE 31.22°NE
 city	Solorsk	Rudania		3318	1906	11.6400	48.6524	11.64°NW 48.65°NE
 city	Sombáthar	Alemannia		3166	2618	3.2400	17.0539	3.24°NW 17.05°NE
 city	Somerdale	E.S.U.		1821	3000	17.6850	-44.0199	17.68°NW 44.02°SW
-city	Sōtenkō	Nichirin		2461	673	42.9900	102.6930	42.99°NW 102.69°NE
+city	Sōtenkō	Nichirin		2471	676	42.7950	102.6692	42.79°NW 102.67°NE
 city	Sōtō	Nichirin		2898	684	36.2700	111.2563	36.27°NW 111.26°NE
 city	Spaletta	Vicily		3072	3041	-1.6950	0.9479	1.69°SE 0.95°NE
 city	Speskan	Rudania		2764	1638	23.9700	46.0427	23.97°NW 46.04°NE
@@ -1816,7 +1816,7 @@ city	Tsambok	Slytlia		3319	2378	4.5450	29.7314	4.54°NW 29.73°NE
 city	Tsirvakka	Karjania		2868	2254	13.1700	21.5775	13.17°NW 21.58°NE
 city	Tsitsikua	Auritania		1105	3812	16.2450	-99.0970	16.24°NW 99.10°SW
 city	Tsubayo	Shashanka		4116	5107	-48.3450	-64.2348	48.34°SE 64.23°SW
-city	Tsukeno	Nichirin		2407	694	43.4850	99.4324	43.48°NW 99.43°NE
+city	Tsukeno	Nichirin		2404	707	43.3350	98.1871	43.34°NW 98.19°NE
 city	Tsuruoka	Nichirin		2571	832	38.9550	91.9835	38.95°NW 91.98°NE
 city	Tsuruse	Dar Hadid		3501	3847	-20.2200	-13.3878	20.22°SE 13.39°SW
 city	Tsurutani	Nichirin		2148	858	44.9100	77.2455	44.91°NW 77.25°NE

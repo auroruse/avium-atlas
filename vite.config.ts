@@ -122,8 +122,122 @@ function cityPhotos(): Plugin {
   }
 }
 
+// The Ward Placer (?dev) keeps Shinkeisei's ward centres in src/data/shinkeisei-centres.json
+// and has the wards grown around them by topo/scripts/shinkeisei_wards.py, which writes
+// src/data/shinkeisei-wards.json (about two seconds). GET hands the page both files; POST
+// takes the centres, writes them, regrows and hands back the new wards. The page fetches
+// them here instead of importing them, so a regrow does not reload it.
+function wardPlacer(): Plugin {
+  const dir = resolve(import.meta.dirname, 'src/data')
+  const read = (f: string) => JSON.parse(readFileSync(join(dir, f), 'utf8'))
+  let running: Promise<string> = Promise.resolve('')
+  const grow = () =>
+    new Promise<string>((done, fail) => {
+      let log = ''
+      const py = spawn('topo/.venv/bin/python', ['topo/scripts/shinkeisei_wards.py', 'centres'], { cwd: import.meta.dirname })
+      py.stdout.on('data', d => (log += d))
+      py.stderr.on('data', d => (log += d))
+      py.on('error', fail)
+      py.on('close', code => (code === 0 ? done(log.trim()) : fail(new Error(log.trim() || `exit ${code}`))))
+    })
+  return {
+    name: 'avium-ward-placer',
+    apply: 'serve',
+    configureServer(server) {
+      server.middlewares.use('/__wards', (req, res) => {
+        const send = (code: number, body: unknown) => {
+          res.statusCode = code
+          res.setHeader('content-type', 'application/json')
+          res.end(JSON.stringify(body))
+        }
+        if (req.method === 'GET') {
+          try { return send(200, { centres: read('shinkeisei-centres.json'), city: read('shinkeisei-wards.json') }) }
+          catch (err) { return send(500, { error: String(err) }) }
+        }
+        if (req.method !== 'POST') return send(405, { error: 'GET or POST' })
+        let body = ''
+        req.on('data', chunk => (body += chunk))
+        req.on('end', () => {
+          let centres: { name: string; x: number; y: number; [k: string]: unknown }[]
+          try {
+            centres = JSON.parse(body).centres
+            const ok = Array.isArray(centres) && centres.length <= 400 &&
+              centres.every(c => typeof c.name === 'string' && c.name.trim() && Number.isFinite(c.x) && Number.isFinite(c.y))
+            if (!ok) throw new Error('centres: a list of { name, x, y }')
+          } catch (err) { return send(400, { error: String(err) }) }
+          // one regrow at a time, each on the centres as they stood when it began
+          running = running.catch(() => '').then(() => {
+            // fields the placer does not edit (native script, type) ride through as they came
+            const out = JSON.stringify(centres.map(c => ({ ...c, name: c.name.trim(), x: +c.x.toFixed(2), y: +c.y.toFixed(2) })), null, 1) + '\n'
+            const path = join(dir, 'shinkeisei-centres.json')
+            writeFileSync(path + '.tmp', out)
+            renameSync(path + '.tmp', path)
+            return grow()
+          })
+          running.then(log => send(200, { ok: true, log, city: read('shinkeisei-wards.json') }), err => send(500, { error: String(err.message ?? err) }))
+        })
+      })
+    },
+  }
+}
+
+// The Landmark Placer (?dev) keeps the landmarks in src/data/landmarks.json. GET hands the page
+// the file, POST writes it whole; the page fetches it here instead of importing it, so a save
+// does not reload it.
+const LANDMARK_KINDS = ['park', 'station', 'airport', 'port', 'school', 'landmark', 'castle', 'hq', 'shrine', 'museum', 'stadium', 'government', 'research']
+function landmarkPlacer(): Plugin {
+  const path = resolve(import.meta.dirname, 'src/data/landmarks.json')
+  return {
+    name: 'avium-landmark-placer',
+    apply: 'serve',
+    configureServer(server) {
+      server.middlewares.use('/__landmarks', (req, res) => {
+        const send = (code: number, body: unknown) => {
+          res.statusCode = code
+          res.setHeader('content-type', 'application/json')
+          res.end(JSON.stringify(body))
+        }
+        if (req.method === 'GET') {
+          try { return send(200, { landmarks: JSON.parse(readFileSync(path, 'utf8')) }) }
+          catch (err) { return send(500, { error: String(err) }) }
+        }
+        if (req.method !== 'POST') return send(405, { error: 'GET or POST' })
+        let body = ''
+        req.on('data', chunk => (body += chunk))
+        req.on('end', () => {
+          try {
+            const list = JSON.parse(body).landmarks as { name: string; kind: string; x: number; y: number; [k: string]: unknown }[]
+            const ok = Array.isArray(list) && list.length <= 5000 && list.every(l =>
+              typeof l.name === 'string' && l.name.trim() && LANDMARK_KINDS.includes(l.kind) && Number.isFinite(l.x) && Number.isFinite(l.y))
+            if (!ok) throw new Error('landmarks: a list of { name, kind, x, y }')
+            const out = JSON.stringify(list.map(l => ({ ...l, name: l.name.trim(), x: +l.x.toFixed(2), y: +l.y.toFixed(2) })), null, 1) + '\n'
+            writeFileSync(path + '.tmp', out)
+            renameSync(path + '.tmp', path)
+            send(200, { ok: true })
+          } catch (err) { send(400, { error: String(err) }) }
+        })
+      })
+    },
+  }
+}
+
+// The Landmark Placer and the Ward Placer write their files while the page runs, and the page reads them through
+// /__landmarks and /__wards, never as modules. But the build's own `import()` of them (landmarks.ts, city.ts) puts them
+// in Vite's module graph, so every save reloaded the page (the user, 20 Dec 2026: "Why does the map reload every time
+// I place a landmark in Shinkeisei"). The dev server leaves changes to them alone.
+function placerFilesStay(): Plugin {
+  const files = ['landmarks.json', 'shinkeisei-wards.json', 'shinkeisei-centres.json'].map(f => resolve(import.meta.dirname, 'src/data', f))
+  return {
+    name: 'avium-placer-files-stay',
+    apply: 'serve',
+    handleHotUpdate({ file }) {
+      if (files.includes(resolve(file))) return []
+    },
+  }
+}
+
 export default defineConfig({
   base: './',
   build: { outDir: 'dist' },
-  plugins: [placerSave(), publishPlaces(), cityPhotos()],
+  plugins: [placerSave(), publishPlaces(), cityPhotos(), wardPlacer(), landmarkPlacer(), placerFilesStay()],
 })

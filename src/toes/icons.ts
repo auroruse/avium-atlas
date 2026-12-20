@@ -23,9 +23,29 @@ const PRESET: Record<string, string> = {
   swords: '<path d="M2.6 2.6l8.2 8.2M13.4 2.6l-8.2 8.2"/><path d="M9.6 12.2l2.6-2.6M6.4 12.2L3.8 9.6M11.4 11.4l2 2M4.6 11.4l-2 2"/>',
   palette: '<path d="M8 2C4.6 2 2 4.5 2 7.7c0 3.2 2.6 5.9 5.6 5.9 1 0 1.5-.6 1.5-1.3 0-.9-.8-1.1-.8-1.9 0-.7.6-1.2 1.4-1.2h1.6c1.6 0 2.7-1.2 2.7-2.8C14 4.1 11.3 2 8 2z"/><circle cx="5.2" cy="7.2" r=".8"/><circle cx="7.4" cy="4.8" r=".8"/><circle cx="10.4" cy="5.2" r=".8"/>',
   candle: '<rect x="5.8" y="6.4" width="4.4" height="7.8" rx=".6"/><path d="M8 6.4V5"/><path d="M8 4.8c-1-.5-1.2-1.7-.2-3 .2.9 1.4 1.4 1.1 2.4-.1.4-.4.6-.9.6z"/><path d="M3.6 14.2h8.8"/>',
+  // Shinkeisei's ward types (the Atlas's ward list and panel)
+  towers: '<path d="M2.2 14.2h11.6M3.6 14.2V6.4h3.6v7.8M7.2 14.2V1.8h5.2v12.4M9 4.6h1.6M9 7.4h1.6M9 10.2h1.6"/>',
+  shop: '<path d="M2.6 6.2l1-3.6h8.8l1 3.6"/><path d="M2.6 6.2c0 1 .8 1.6 1.8 1.6S6.2 7.2 6.2 6.2c0 1 .8 1.6 1.8 1.6S9.8 7.2 9.8 6.2c0 1 .8 1.6 1.8 1.6s1.8-.6 1.8-1.6"/><path d="M3.6 7.8v6.4h8.8V7.8M6.6 14.2v-3.4h2.8v3.4"/>',
+  flats: '<rect x="3.6" y="1.8" width="8.8" height="12.4" rx=".6"/><path d="M6 4.6h1.2M8.8 4.6H10M6 7.4h1.2M8.8 7.4H10M6 10.2h1.2M8.8 10.2H10"/>',
+  house: '<path d="M2.2 7.6L8 2.4l5.8 5.2"/><path d="M3.8 6.4v7.8h8.4V6.4"/><path d="M6.6 14.2v-3.6h2.8v3.6"/>',
+  factory: '<path d="M1.8 14.2h12.4M2.6 14.2V8l3.2 2V8L9 10V2.4h2.8v11.8"/><path d="M5 12.2h1M7.6 12.2h1"/>',
+  tree: '<path d="M5.6 14.2V9.6"/><path d="M5.6 1.8c-2 1.6-3 3.6-3 5.2 0 1.6 1.3 2.6 3 2.6s3-1 3-2.6c0-1.6-1-3.6-3-5.2z"/><path d="M9.6 14.2h4.6M10.2 11.6h4M10.8 9h3.4"/>',
+  // Landmark kinds (the Atlas's Landmark Placer and map); the rest are shared: tree, anchor, castle, towers
+  train: '<rect x="4" y="1.8" width="8" height="9.6" rx="2"/><path d="M4 6.6h8M6 11.4l-1.6 2.8M10 11.4l1.6 2.8M5.4 13h5.2"/><circle cx="6.2" cy="9" r=".4"/><circle cx="9.8" cy="9" r=".4"/>',
+  plane: '<path d="M8 1.6c.6 0 1 .7 1 1.5v3.3l5 2.9v1.5l-5-1.5v2.8l1.5 1.1v1.2L8 13.7l-2.5.7v-1.2L7 12.1V9.3l-5 1.5V9.3l5-2.9V3.1c0-.8.4-1.5 1-1.5z"/>',
+  star: '<path d="M8 1.8l1.9 3.9 4.3.6-3.1 3 .7 4.3L8 11.6l-3.8 2 .7-4.3-3.1-3 4.3-.6z"/>',
+  torii: '<path d="M1.8 3.4c2 .7 4.1 1 6.2 1s4.2-.3 6.2-1"/><path d="M3.2 6.6h9.6M5 4.3v9.9M11 4.3v9.9M8 4.4v2.2"/>',
+  museum: '<path d="M2 6.2L8 2.6l6 3.6z"/><path d="M3.6 7v5.2M6.5 7v5.2M9.5 7v5.2M12.4 7v5.2M2.6 12.4h10.8M2 14.2h12"/>',
+  stadium: '<ellipse cx="8" cy="8" rx="6.2" ry="4.6"/><ellipse cx="8" cy="8" rx="3" ry="1.9"/>',
+  dome: '<path d="M4.6 7.2a3.4 3.4 0 0 1 6.8 0z"/><path d="M8 3.8V1.8M3 7.2h10M4.2 9.2v3.4M6.7 9.2v3.4M9.3 9.2v3.4M11.8 9.2v3.4M2.4 14.2h11.2"/>',
+  flask: '<path d="M6.4 1.8h3.2M7 1.8v4.4L3.2 12.6c-.5.9.1 1.6 1 1.6h7.6c.9 0 1.5-.7 1-1.6L9 6.2V1.8M4.8 10h6.4"/>',
+  cap: '<path d="M1.6 6.2L8 3l6.4 3.2L8 9.4z"/><path d="M4.4 7.6v3.1c1 1 2.2 1.5 3.6 1.5s2.6-.5 3.6-1.5V7.6M14.4 6.2v4.2"/>',
   anchor: '<circle cx="8" cy="3.4" r="1.4"/><path d="M8 4.8v9.4M5.4 7h5.2M2.8 9.4c.4 2.8 2.6 4.8 5.2 4.8s4.8-2 5.2-4.8M2.8 9.4l-.9 1.2M2.8 9.4l1.3.6M13.2 9.4l.9 1.2M13.2 9.4l-1.3.6"/>',
   penguin: '<path d="M8 1.8c-2 0-3.1 1.7-3.1 3.9v2.6c0 3 1.3 5.4 3.1 5.4s3.1-2.4 3.1-5.4V5.7c0-2.2-1.1-3.9-3.1-3.9z"/><path d="M6.6 6.8c.4-.5.9-.7 1.4-.7s1 .2 1.4.7c.3.6.4 1.3.4 2.2 0 2-.8 3.4-1.8 3.4S6.2 11 6.2 9c0-.9.1-1.6.4-2.2z"/><path d="M4.9 7.6L3.2 9.9M11.1 7.6l1.7 2.3"/><path d="M6.7 14.4H5.5M9.3 14.4h1.2"/><circle cx="6.9" cy="4.3" r=".55" fill="currentColor" stroke="none"/><circle cx="9.1" cy="4.3" r=".55" fill="currentColor" stroke="none"/><path d="M7.4 5.1h1.2L8 5.8z" fill="currentColor" stroke-width=".8"/>',
 }
+
+// A drawn icon's own shapes, for a caller that sets its own svg round them (the map's landmark marks)
+export const presetPaths = (name: string) => PRESET[name] ?? ''
 
 export function preset(name: string, color: string): string {
   return `<svg class="tz-pi" width="15" height="15" viewBox="0 0 16 16" fill="none" style="color:${color}" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${PRESET[name] ?? ''}</svg>`
