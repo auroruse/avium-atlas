@@ -26,7 +26,7 @@ export type Border = { a: number; b: number; p: number[] }
 export type City = { wards: Ward[]; borders: Border[]; waters?: number[][] }
 export type CityMode = 'hybrid' | 'political' | 'terrain' | 'zones'
 
-const CITY = { name: 'Shinkeisei', nation: 'Nichirin', at: [2431, 681] as [number, number], box: [2366, 657, 2467, 697] }
+export const CITY = { name: 'Shinkeisei', nation: 'Nichirin', at: [2431, 681] as [number, number], box: [2366, 657, 2467, 697] }
 // How far past the map's own ceiling the city can be entered: the smallest wards
 // are about a map px across, which is eight screen px at the ceiling
 // levels past the map's own ceiling over the city: 5 since 20 Dec 2026 (the user: "increase max zoom for Shinkeisei",
@@ -119,6 +119,7 @@ const LOOKS: Record<Exclude<CityMode, 'zones'>, Look> = {
 // One canvas a third of the view larger on each side, redrawn at rest and moved
 // and scaled as a picture between (BorderCanvas in main.ts is the same thing)
 class Sheet extends L.Layer {
+  static redrewAt = NaN // the zoom of the frame in which a stretched sheet was last drawn again
   private c = document.createElement('canvas')
   private corner: L.LatLng | null = null
   private drawnZoom = 0
@@ -182,7 +183,14 @@ class Sheet extends L.Layer {
     // user, 20 Dec 2026: "still load in quite awkwardly"): that one, and the live ones, are drawn again; the rest are
     // stretched, and drawn again only now and then so their fades keep moving
     this.c.style.transition = ''
-    if (this.live || this.empty || performance.now() - this.drawnAt > MOVING_REDRAW) return this.draw(true)
+    if (this.live || this.empty) return this.draw(true)
+    // At most one of the stretched sheets is drawn again in a frame: they came due together and were drawn in the same
+    // frame, all four on top of the names (measured 20 Dec 2026). A frame is told by its zoom, which all of them share.
+    const z = m.getZoom()
+    if (performance.now() - this.drawnAt > MOVING_REDRAW && Sheet.redrewAt !== z) {
+      Sheet.redrewAt = z
+      return this.draw(true)
+    }
     this.dim(m.getZoom())
     L.DomUtil.setTransform(this.c, m.latLngToLayerPoint(this.corner), m.getZoomScale(m.getZoom(), this.drawnZoom))
   }
@@ -212,8 +220,10 @@ class Sheet extends L.Layer {
     L.DomUtil.setTransform(c, tl, 1)
     this.drawnAt = performance.now()
     const ctx = c.getContext('2d')!
-    // clear only well away from where it shows: a zoom that starts here may fade it in
-    const none = this.dim(z) <= 0 && this.fade(z + 1.5) <= 0 && this.fade(z - 1.5) <= 0
+    // clear only well away from where it shows: a zoom that starts here may fade it in. Not during a wheel zoom, which
+    // draws the sheet again the frame it comes in: the names drawn unseen every frame from zoom 8.25 to 9.75 cost about
+    // 30 ms a frame (measured 20 Dec 2026)
+    const none = this.dim(z) <= 0 && (moving || (this.fade(z + 1.5) <= 0 && this.fade(z - 1.5) <= 0))
     if (none && this.empty) return
     ctx.setTransform(1, 0, 0, 1, 0, 0)
     ctx.clearRect(0, 0, c.width, c.height)
@@ -740,6 +750,9 @@ export function initCity(
   // them every frame). A ward name one of them touches is not drawn (the user, 20 Dec 2026, of TSUNOHAZU printed
   // through Tsukumo Tower: "This is not good")
   let blockers: number[][] = []
+  let zooming = false
+  map.on('zoomstart', () => { zooming = true })
+  map.on('zoomend viewreset', () => { zooming = false })
   const names = new Sheet('citylines', '4', scaleAt, z => (on() && opts.names() ? ramp(z, NAMES_IN) * (1 - 0.45 * ramp(z, NAMES_STEP)) : 0), (ctx, s, ox, oy, z, moving) => {
     if (!city || !geom) return
     if (!measured()) return
@@ -977,6 +990,9 @@ export function initCity(
       const same = boxes.length === blockers.length && boxes.every((b, i) => b.every((v, k) => v === blockers[i][k]))
       if (same) return
       blockers = boxes
+      // during a zoom the boxes change every frame and the names are drawn every frame anyway: drawing them here as well
+      // drew them twice a frame (measured 20 Dec 2026)
+      if (zooming) return
       names.draw(true)                                                    // a name now covered starts its fade
     },
     // the ward whose panel is open, lit (null: none)

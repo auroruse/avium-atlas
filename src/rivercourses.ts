@@ -279,7 +279,8 @@ export function layCourse(c: Course, frac: number, z: number, zStep = z, maxTurn
 // Where the names of every course go at a zoom step: each spot whose name fits
 // there without touching what is already taken (`hits`), which then takes its
 // own room (`add`). The courses must be in buildCourses' order.
-export function placeRiverNames(courses: Course[], z: number, hits: (b: Box) => boolean, add: (b: Box) => void): { course: Course; mid: number }[] {
+// `within`, map px [x0, y0, x1, y1]: only the spots a name there could reach into
+export function placeRiverNames(courses: Course[], z: number, hits: (b: Box) => boolean, add: (b: Box) => void, within?: [number, number, number, number]): { course: Course; mid: number }[] {
   const out: { course: Course; mid: number }[] = []
   const s = scaleAt(z)
   for (const c of courses) {
@@ -287,6 +288,11 @@ export function placeRiverNames(courses: Course[], z: number, hits: (b: Box) => 
     const { ls, fs, gap } = courseLetters(c, z)
     const len = c.g.length * s
     if (textWidth(ls, gap) * ROOM > len) continue
+    // a course that comes nowhere near `within` is passed over before its spots are worked out
+    if (within) {
+      const r = textWidth(ls, gap) / s
+      if (!c.pts.some(([x, y]) => x >= within[0] - r && x <= within[2] + r && y >= within[1] - r && y <= within[3] + r)) continue
+    }
     // the deepest level whose names still stand CLOSEST of the repeat apart, and a long name further: with less than
     // its own length and a half of bare river between two of them a name reads as a chain
     const closest = Math.max(CLOSEST * RIVER_REPEAT, GAP * textWidth(ls, gap))
@@ -302,6 +308,10 @@ export function placeRiverNames(courses: Course[], z: number, hits: (b: Box) => 
       for (const frac of courseSpots(c, k)) {
         for (const n of k ? SLIDE : SLIDE_FIRST) {
           const at = frac + n * step
+          if (within) {
+            const p = g.at(at * g.length), r = textWidth(ls, gap) / s
+            if (p.x < within[0] - r || p.x > within[2] + r || p.y < within[1] - r || p.y > within[3] + r) continue
+          }
           if (mine.some(q => Math.abs(q - at) < apart)) continue
           const laid = layOnPath(g, at * g.length, ls, gap, s, RIVER_TURN)
           if (!laid) continue

@@ -23,7 +23,7 @@ import { transition } from './vt'
 import { startIntro } from './intro'
 import { initWards } from './wards'
 import { initLandmarks } from './landmarks'
-import { initCity, type Ward } from './city'
+import { initCity, CITY, EXTRA_ZOOM, type Ward } from './city'
 import { photoOf, bannerPos } from './toes/model'
 import { preset } from './toes/icons'
 import { renderMap, exportScale } from './export'
@@ -5372,7 +5372,8 @@ function warmFeatures() {
     if (run !== warmFeatRun) return
     const here = stepZoom(map.getZoom())
     let next: number | null = null
-    for (let z = 2; z <= MAX_ZOOM; z += ZOOM_STEP) {
+    // the city's own levels too, past the world map's top (cheap there: featuresAt tries only the city)
+    for (let z = 2; z <= MAX_ZOOM + EXTRA_ZOOM; z += ZOOM_STEP) {
       if (featureCache.has(z)) continue
       if (next == null || Math.abs(z - here) < Math.abs(next - here)) next = z
     }
@@ -5647,7 +5648,13 @@ function featuresAt(z: number): Shown[] {
 
 
   if (shows('riverNames') && courses.length) {
-    for (const { course, mid } of placeRiverNames(courses, z, hits, add)) shown.push({ kind: 'river', river: course, mid })
+    // Past the top of the world map the view's middle is held to Shinkeisei (city.ts), and a name is tried only where it
+    // can be seen: 2000 screen px round the city's box, more than half the widest window and the 600 px updateFeatures
+    // lays names out past it. Every river in the world tried at every spot took 50 ms a step at zoom 10 and 270 at 13,
+    // the first time the map zoomed through each (measured 20 Dec 2026)
+    const far = 2000 / scaleAt(z)
+    const within = z > MAX_ZOOM ? ([CITY.box[0] - far, CITY.box[1] - far, CITY.box[2] + far, CITY.box[3] + far] as [number, number, number, number]) : undefined
+    for (const { course, mid } of placeRiverNames(courses, z, hits, add, within)) shown.push({ kind: 'river', river: course, mid })
   }
   featureCache.set(z, shown)
   return shown
