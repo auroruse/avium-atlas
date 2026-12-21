@@ -1,7 +1,8 @@
 // No shebang: tile.mjs and merge-tsv.mjs both import this, and esbuild will not
 // bundle a module that starts with one.
 //
-// Writes src/data/areas.json: the territorial area of every nation, in km².
+// Writes src/data/areas.json: the land area of every nation, in km², without its
+// lakes; and src/data/water-areas.json: its share of the lakes and inland seas.
 //
 // Derived, never hand-edited. layers/borders.PNG and the city placements are the
 // source of truth, and this is regenerated whenever either changes.
@@ -155,6 +156,63 @@ export async function territories(root = resolve(import.meta.dirname, '..')) {
   return { W, H, label, comps, adopted, orphanArea }
 }
 
+// The lakes and inland seas: every body of water on the map that is not the ocean.
+// Each pixel of one goes to whoever holds the shore nearest it, so a lake inside
+// one nation is all its own and a shared one is split down the middle (the user,
+// 22 Dec 2026). Water nearest unclaimed land belongs to nobody.
+async function inlandWater({ W, H, label, comps }, root) {
+  const path = join(root, 'layers', 'mono.png') // the land in grey, the water black (tile.mjs writes it)
+  if (!existsSync(path)) return null
+  const { data, info } = await sharp(path).raw().toBuffer({ resolveWithObject: true })
+  if (info.width !== W || info.height !== H) throw new Error('layers/mono.png is not on the 6000 grid')
+  const C = info.channels
+  const wet = p => data[p * C] === 0 && label[p] < 0
+  const beside = p => {
+    const x = p % W, out = []
+    if (x + 1 < W) out.push(p + 1)
+    if (x > 0) out.push(p - 1)
+    if (p + W < W * H) out.push(p + W)
+    if (p >= W) out.push(p - W)
+    return out
+  }
+  // The border drawing can stop a few pixels short of the shore
+  const REACH = 4
+  const ownerNear = p => {
+    const x = p % W, y = (p / W) | 0
+    let best = null, bestD = Infinity
+    for (let j = Math.max(0, y - REACH); j <= Math.min(H - 1, y + REACH); j++)
+      for (let i = Math.max(0, x - REACH); i <= Math.min(W - 1, x + REACH); i++) {
+        const l = label[j * W + i], d = (i - x) ** 2 + (j - y) ** 2
+        if (l >= 0 && comps[l].owner && d < bestD) { bestD = d; best = comps[l].owner }
+      }
+    return best
+  }
+  const seen = new Uint8Array(W * H)
+  const bodies = []
+  let ocean = null
+  for (let s = 0; s < W * H; s++) {
+    if (seen[s] || !wet(s)) continue
+    const px = [s]
+    seen[s] = 1
+    for (let k = 0; k < px.length; k++)
+      for (const q of beside(px[k])) if (!seen[q] && wet(q)) { seen[q] = 1; px.push(q) }
+    if (!ocean || px.length > ocean.length) { if (ocean) bodies.push(ocean); ocean = px } else bodies.push(px)
+  }
+  const total = new Map()
+  let unclaimed = 0
+  for (const px of bodies) {
+    const shore = [...new Set(px.flatMap(p => beside(p).filter(q => !wet(q))))]
+      .map(q => [q % W, (q / W) | 0, ownerNear(q)])
+    for (const p of px) {
+      const x = p % W, y = (p / W) | 0
+      let owner = null, bestD = Infinity
+      for (const [i, j, o] of shore) { const d = (i - x) ** 2 + (j - y) ** 2; if (d < bestD) { bestD = d; owner = o } }
+      if (owner) total.set(owner, (total.get(owner) ?? 0) + pxArea(x, y)); else unclaimed += pxArea(x, y)
+    }
+  }
+  return { total, bodies: bodies.length, unclaimed }
+}
+
 export async function writeAreas(root = resolve(import.meta.dirname, '..')) {
   const t = await territories(root)
   if (!t) return null
@@ -168,8 +226,15 @@ export async function writeAreas(root = resolve(import.meta.dirname, '..')) {
   for (const [n, a] of [...total].sort((x, y) => y[1] - x[1])) areas[n] = Math.round(a)
   writeFileSync(join(dataDir, 'areas.json'), JSON.stringify(areas, null, 2) + '\n')
 
+  // Every measured nation is listed, one with no inland water at 0
+  const water = await inlandWater(t, root)
+  if (water) {
+    const w = Object.keys(areas).map(n => [n, Math.round(water.total.get(n) ?? 0)]).sort((x, y) => y[1] - x[1])
+    writeFileSync(join(dataDir, 'water-areas.json'), JSON.stringify(Object.fromEntries(w), null, 2) + '\n')
+  }
+
   const measured = [...total.values()].reduce((a, b) => a + b, 0)
-  return { nations: total.size, comps: comps.length, adopted, measured, orphanArea }
+  return { nations: total.size, comps: comps.length, adopted, measured, orphanArea, water }
 }
 
 if (process.argv[1] && process.argv[1].endsWith('areas.mjs')) {
@@ -182,6 +247,7 @@ if (process.argv[1] && process.argv[1].endsWith('areas.mjs')) {
     `areas.json — ${r.nations} nations over ${r.comps} territories ` +
       `(${r.adopted} unpopulated ones adopted by their nearest neighbour), ` +
       `${(r.measured / 1e6).toFixed(2)}M km² measured` +
-      (r.orphanArea ? `, ${(r.orphanArea / 1e6).toFixed(2)}M km² unclaimed` : '')
+      (r.orphanArea ? `, ${(r.orphanArea / 1e6).toFixed(2)}M km² unclaimed` : '') +
+      (r.water ? `; ${r.water.bodies} lakes and inland seas, ${Math.round(r.water.unclaimed)} km² of them nobody's` : '')
   )
 }

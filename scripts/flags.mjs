@@ -38,23 +38,48 @@ const ALIAS = {
   cuohpnjalla: 'cuohpajalla',
 }
 
+// The flag without see-through margins: a file with empty space down its sides
+// (Axerfreditenshin's, 22 Dec 2026) would leave the banner empty there too. Two
+// pixels more come off a side that was cut, for the drawing's own ragged edge.
+async function trimmed(src) {
+  const { data, info: { width: w, height: h } } = await sharp(src).ensureAlpha().raw().toBuffer({ resolveWithObject: true })
+  let x0 = w, x1 = -1, y0 = h, y1 = -1
+  for (let y = 0; y < h; y++)
+    for (let x = 0; x < w; x++) {
+      if (data[(y * w + x) * 4 + 3] < 128) continue
+      if (x < x0) x0 = x
+      if (x > x1) x1 = x
+      if (y < y0) y0 = y
+      if (y > y1) y1 = y
+    }
+  // a pixel or two is a soft edge, not a margin
+  const cut = gap => (gap > 2 ? gap + 2 : 0)
+  const left = cut(x0), top = cut(y0), right = cut(w - 1 - x1), bottom = cut(h - 1 - y1)
+  if (x1 < 0 || !(left || top || right || bottom)) return sharp(src)
+  return sharp(src).extract({ left, top, width: w - left - right, height: h - top - bottom })
+}
+
+// node scripts/flags.mjs <nation's file name> redoes that one alone
+const only = process.argv[2]
 const lines = readFileSync(join(root, 'src/data/nations.tsv'), 'utf8').trim().split('\n')
 const nameCol = lines[0].split('\t').map(s => s.trim()).indexOf('COMMON NAME')
 const names = lines.slice(1).map(l => l.split('\t')[nameCol].trim()).filter(Boolean)
 const have = new Map(readdirSync(TALOPEDIA).filter(f => /\.(png|jpe?g)$/i.test(f)).map(f => [f.replace(/\.[^.]+$/, ''), f]))
 
-rmSync(OUT, { recursive: true, force: true })
+if (!only) rmSync(OUT, { recursive: true, force: true })
 mkdirSync(OUT, { recursive: true })
 const none = []
 for (const name of names) {
   const s = slug(name)
+  if (only && s !== only) continue
   const tal = have.get(ALIAS[s] ?? s)
   const src = tal ? join(TALOPEDIA, tal) : null
   if (!src) {
     none.push(name)
     continue
   }
-  await sharp(src).resize({ width: WIDTH, withoutEnlargement: true }).webp({ quality: 90, effort: 6 }).toFile(join(OUT, s + '.webp'))
+  await (await trimmed(src)).resize({ width: WIDTH, withoutEnlargement: true }).webp({ quality: 90, effort: 6 }).toFile(join(OUT, s + '.webp'))
 }
-console.log(`flags: ${names.length - none.length} of ${names.length} nations`)
-console.log(`  none of their own (${none.length}): ${none.join(', ')}`)
+if (only) console.log(`flags: ${only}`)
+else console.log(`flags: ${names.length - none.length} of ${names.length} nations`)
+if (!only) console.log(`  none of their own (${none.length}): ${none.join(', ')}`)

@@ -1784,9 +1784,10 @@
   {
     "name": "Tirich Mir",
     "kind": "peak",
-    "x": 3850.8,
-    "y": 1769.2,
-    "elevation": 7708
+    "x": 3726.3,
+    "y": 1771.8,
+    "elevation": 7708,
+    "range": "Orkhan Tagh"
   },
   {
     "name": "Kongur Tagh",
@@ -2016,8 +2017,8 @@
   {
     "name": "Sikaram",
     "kind": "peak",
-    "x": 3897.8,
-    "y": 1805.2,
+    "x": 3860.3,
+    "y": 1823.3,
     "elevation": 4755
   },
   {

@@ -2,6 +2,8 @@
 // src/data/toes/ and written back there by Save. See scripts/toes.mjs for the
 // file formats and for what is generated from them.
 import sheetsJson from '../data/toes/sheets.json'
+import landAreas from '../data/areas.json'
+import waterAreas from '../data/water-areas.json'
 import { talopediaSlug } from '../data/talopedia'
 
 export type ColType = 'text' | 'number' | 'money' | 'percent' | 'select' | 'link' | 'computed' | 'donor'
@@ -15,7 +17,7 @@ export interface Col {
   decimals?: number
   options?: string
   sheet?: string
-  compute?: 'urban' | 'cityCount' | 'perCapita' | 'hdi' | 'hni'
+  compute?: 'urban' | 'cityCount' | 'perCapita' | 'hdi' | 'hni' | 'density' | 'totalArea' | 'landArea' | 'waterArea'
   format?: 'number' | 'money' | 'percent'
   picture?: 'flag' | 'photo'
   go?: 'nation' | 'city' | 'capital' | 'university'
@@ -166,10 +168,22 @@ export function hniOf(r: Row): number {
 let mergeIds: Map<string, string[]> | null = null
 export function setMergeIds(m: Map<string, string[]> | null) { mergeIds = m }
 
+// Areas are measured off the map by scripts/areas.mjs, in km² under the nation's
+// name: land without its lakes, and its share of the lakes and inland seas. A
+// nation the map has not measured shows nothing.
+function areaOf(from: Record<string, number>, r: Row): number {
+  const ids = mergeIds?.get(r.id) ?? [r.id]
+  return ids.reduce((t, id) => t + (from[sheet('nations').byId(id)?.name ?? ''] ?? NaN), 0)
+}
+
 export function computed(s: Sheet, c: Col, r: Row): number {
   if (c.compute === 'perCapita') return num(r.gdp) / num(r.population)
   if (c.compute === 'hdi') return hdiOf(num(r.gdp), num(r.population), num(r.life_expectancy), num(r.literacy))
   if (c.compute === 'hni') return hniOf(r)
+  if (c.compute === 'totalArea') return areaOf(landAreas, r) + areaOf(waterAreas, r)
+  if (c.compute === 'landArea') return areaOf(landAreas, r)
+  if (c.compute === 'waterArea') return areaOf(waterAreas, r)
+  if (c.compute === 'density') return num(r.population) / areaOf(landAreas, r)
   const cities = sheet('cities').rows
   const ids = mergeIds?.get(r.id) ?? [r.id]
   if (c.compute === 'cityCount') return cities.filter(x => ids.includes(x.nation)).length

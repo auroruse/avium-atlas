@@ -157,6 +157,16 @@
           "width": 128
         },
         {
+          "key": "density",
+          "label": "Density (/km²)",
+          "type": "computed",
+          "compute": "density",
+          "format": "number",
+          "decimals": 1,
+          "group": "Demographics",
+          "width": 118
+        },
+        {
           "key": "urban",
           "label": "Urban Population",
           "type": "computed",
@@ -215,6 +225,33 @@
           "decimals": 1,
           "group": "Development",
           "width": 108
+        },
+        {
+          "key": "total_area",
+          "label": "Total Area (km²)",
+          "type": "computed",
+          "compute": "totalArea",
+          "format": "number",
+          "group": "Geography",
+          "width": 134
+        },
+        {
+          "key": "land_area",
+          "label": "Land Area (km²)",
+          "type": "computed",
+          "compute": "landArea",
+          "format": "number",
+          "group": "Geography",
+          "width": 132
+        },
+        {
+          "key": "water_area",
+          "label": "Water Area (km²)",
+          "type": "computed",
+          "compute": "waterArea",
+          "format": "number",
+          "group": "Geography",
+          "width": 138
         },
         {
           "key": "official",
