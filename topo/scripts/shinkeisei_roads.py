@@ -246,6 +246,80 @@ def connected(runs, ngrid, anchors, touch=0.035, reach=0.1):
     keep = [i for i in range(len(runs)) if find(i) in good]
     return [runs[i] for i in keep], sum(1 for i in keep if i < ngrid)
 
+def fill(roads, city, riv, slope, lab, d20, rng, redo=None):
+    """the local streets and lanes (classes 3 and 4) of every parcel the roads leave; redo: a mask at 20 per px, only
+    the parcels lying mostly in it. -> [streets, lanes], and where they were drawn (the parcels done, at 20 per px)"""
+    H20, W20 = lab.shape; land20 = lab > 0; streets = []
+    def on20(a, x, y): return a[np.clip(((y - Y0) * 20).astype(int), 0, H20 - 1), np.clip(((x - X0) * 20).astype(int), 0, W20 - 1)]
+    def on8(a, x, y): return a[np.clip(((y - Y0) * K).astype(int), 0, a.shape[0] - 1), np.clip(((x - X0) * K).astype(int), 0, a.shape[1] - 1)]
+    on_land = lambda x, y: on20(lab, x, y) > 0
+    slope20 = ndi.zoom(slope, 20 / K, order=1)[:H20, :W20]
+    # parcels: the land the roads of classes 0 to 2 enclose, out to the shore and the city's edge
+    roadmask = np.zeros((H20, W20), bool)
+    for r_ in roads:
+        P = np.array(r_["p"]).reshape(-1, 2)
+        for (ax, ay), (bx, by) in zip(P[:-1], P[1:]):
+            m_ = max(2, int(math.hypot(bx - ax, by - ay) / 0.02))
+            tx = np.linspace(ax, bx, m_); ty = np.linspace(ay, by, m_)
+            roadmask[np.clip(((ty - Y0) * 20).astype(int), 0, H20 - 1), np.clip(((tx - X0) * 20).astype(int), 0, W20 - 1)] = True
+    region, nreg = ndi.label(land20 & ~roadmask)
+    # local streets: each parcel gridded on its own grain
+    dense, thinnest, floor = LOCAL
+    sp3 = np.where(land20 & (d20 >= floor) & (slope20 < STEEP), thinnest + (dense - thinnest) * np.clip((d20 - floor) / 0.6, 0, 1), np.inf)
+    wr = np.random.default_rng(9); wn = [ndi.gaussian_filter(wr.standard_normal((H20, W20)).astype(np.float32), 30) for _ in range(2)]
+    wn = [w_ / w_.std() * 0.03 for w_ in wn]                    # px of 6000: how far a street bends off its line
+    warp = lambda Q: np.c_[on20(wn[0], Q[:, 0], Q[:, 1]), on20(wn[1], Q[:, 0], Q[:, 1])]
+    def ok_point(Q):
+        x, y = Q[:, 0], Q[:, 1]
+        return on_land(x, y) & np.isfinite(on20(sp3, x, y)) & ~on8(riv, x, y)
+    rd = np.r_[0, np.nan_to_num(ndi.mean(d20, region, np.arange(1, nreg + 1)))]
+    todo = np.ones(nreg + 1, bool) if redo is None else np.r_[False, ndi.mean(redo, region, np.arange(1, nreg + 1)) > 0.5]
+    gridded = (rd >= GRID_D) & todo
+    order = np.clip((rd - GRID_D) / (FULL_D - GRID_D), 0, 1)
+    runs = street_grid(region, lambda P: on20(sp3, P[:, 0], P[:, 1]), ok_point, rng, warp, on20, only=gridded, order=order)
+    ngrid = len(runs)
+    # lanes in the thin parcels: scattered junctions, joined inside their own parcel, each lane bent
+    lanezone = (region > 0) & (todo & ~gridded)[region] & np.isfinite(sp3)
+    spl = np.where(lanezone, sp3 * LANE, np.inf); fl = np.where(np.isfinite(spl), spl, LOCAL[1] * LANE)
+    ptl = spread(spl, rng)
+    def same_parcel(A, B):
+        t = np.linspace(0, 1, 9)[None, :, None]; P = A[:, None] + (B - A)[:, None] * t
+        reg = on20(region, P[..., 0], P[..., 1])
+        return (reg == reg[:, :1]).all(1) & (reg[:, 0] > 0) & ok_point(P.reshape(-1, 2)).reshape(P.shape[:2]).all(1)
+    segl, _, _ = blocks(ptl, lambda P: on20(fl, P[:, 0], P[:, 1]), rng, same_parcel)
+    for x0_, y0_, x1_, y1_ in segl:
+        A, B = np.array([x0_, y0_]), np.array([x1_, y1_]); d_ = B - A; L = np.hypot(*d_); nrm = np.array([-d_[1], d_[0]]) / (L or 1)
+        P = np.array([A, A + d_ / 3 + nrm * L * rng.normal(0, 0.12), A + 2 * d_ / 3 + nrm * L * rng.normal(0, 0.12), B])
+        P = smooth(P, 3); P = P + warp(P) * 2
+        reg = on20(region, P[:, 0], P[:, 1])
+        if (reg == reg[0]).all() and ok_point(P).all(): runs.append(thin(P, 0.004))
+    print("lanes: %d junctions, %d lanes" % (len(ptl), len(runs) - ngrid))
+    # nothing left hanging: a street or lane stays only if it joins, through other streets, a road of classes 0 to 2
+    before = len(runs)
+    runs, kept_grid = connected(runs, ngrid, [np.array(r_["p"]).reshape(-1, 2) for r_ in roads])
+    print("connected: %d of %d streets and lanes kept" % (len(runs), before))
+    ngrid = kept_grid
+    streets.append(dict(c=3, l=[[round(float(v), 3) for v in r_.ravel()] for r_ in runs[:ngrid]]))
+    streets.append(dict(c=4, l=[[round(float(v), 3) for v in r_.ravel()] for r_ in runs[ngrid:]]))
+    print("local streets: %d parcels, %d gridded streets (%.0f km), %d lanes (%.0f km)" % (nreg, ngrid, sum(np.hypot(*np.diff(r_, axis=0).T).sum() for r_ in runs[:ngrid]) * KM, len(runs) - ngrid, sum(np.hypot(*np.diff(r_, axis=0).T).sum() for r_ in runs[ngrid:]) * KM))
+    return streets, todo[region] & (region > 0)
+
+def ward_streets(name, before):
+    """one ward's streets again after its density changed, every other street and every road left as it is.
+    before: density(20) as it was (.npy); the parcels redone are those where it moved by 0.04 or more"""
+    from shinkeisei_ground import density
+    f = os.path.join(DATA, "shinkeisei-roads.json"); R = json.load(open(f, encoding="utf-8"))
+    lab = np.load(os.path.join(WORK, "shinkeisei_wards_placed.npy")); d20 = density(20)[0][:lab.shape[0], :lab.shape[1]]
+    city, cost, riv, slope = ground(); moved = np.abs(d20 - np.load(before)[:lab.shape[0], :lab.shape[1]]) >= 0.04
+    new, done = fill(R["roads"], city, riv, slope, lab, d20, np.random.default_rng(5), redo=moved)
+    done = ndi.binary_dilation(done, iterations=1)
+    def there(l):
+        P = np.array(l).reshape(-1, 2); return done[np.clip(((P[:, 1] - Y0) * 20).astype(int), 0, lab.shape[0] - 1), np.clip(((P[:, 0] - X0) * 20).astype(int), 0, lab.shape[1] - 1)].mean() > 0.5
+    for st, nw in zip(R["streets"], new):
+        assert st["c"] == nw["c"]; n = len(st["l"]); st["l"] = [l for l in st["l"] if not there(l)]
+        print("%s, class %d: %d taken out, %d put in" % (name, st["c"], n - len(st["l"]), len(nw["l"]))); st["l"] += nw["l"]
+    json.dump(R, open(f + ".tmp", "w"), separators=(",", ":")); os.replace(f + ".tmp", f)
+
 def main():
     t0 = time.time(); rng = np.random.default_rng(5)
     city, cost, riv, slope = ground()
@@ -328,7 +402,6 @@ def main():
             if not bridges: good &= ~on8(riv, x, y).any(1)
             return good
         return ok
-    streets = []
     # prefectural roads: the mesh over all the land
     sp2 = spacing(PREF, 2 * STEEP); pts2 = spread(sp2, rng); fin2 = np.where(np.isfinite(sp2), sp2, PREF[1])
     # junctions along the city's edge too, so the parcels reach the shore (else the waterfront had no streets)
@@ -368,56 +441,12 @@ def main():
         roads.append(dict(c=2, p=[round(float(v), 3) for v in smooth(thin(p, 0.18), 3).ravel()]))
     km2 = sum(sum(math.hypot(r_["p"][i + 2] - r_["p"][i], r_["p"][i + 3] - r_["p"][i + 1]) for i in range(0, len(r_["p"]) - 2, 2)) for r_ in roads if r_["c"] == 2) * KM
     print("prefectural roads: %d junctions, %d routed of %d, %.0f km" % (len(pts2), len(ppaths), len(seg2), km2))
-    # parcels: the land the roads of classes 0 to 2 enclose, out to the shore and the city's edge
-    roadmask = np.zeros((H20, W20), bool)
-    for r_ in roads:
-        P = np.array(r_["p"]).reshape(-1, 2)
-        for (ax, ay), (bx, by) in zip(P[:-1], P[1:]):
-            m_ = max(2, int(math.hypot(bx - ax, by - ay) / 0.02))
-            tx = np.linspace(ax, bx, m_); ty = np.linspace(ay, by, m_)
-            roadmask[np.clip(((ty - Y0) * 20).astype(int), 0, H20 - 1), np.clip(((tx - X0) * 20).astype(int), 0, W20 - 1)] = True
-    region, nreg = ndi.label(land20 & ~roadmask)
-    # local streets: each parcel gridded on its own grain
-    sp3 = spacing(LOCAL, STEEP)
-    wr = np.random.default_rng(9); wn = [ndi.gaussian_filter(wr.standard_normal((H20, W20)).astype(np.float32), 30) for _ in range(2)]
-    wn = [w_ / w_.std() * 0.03 for w_ in wn]                    # px of 6000: how far a street bends off its line
-    warp = lambda Q: np.c_[on20(wn[0], Q[:, 0], Q[:, 1]), on20(wn[1], Q[:, 0], Q[:, 1])]
-    def ok_point(Q):
-        x, y = Q[:, 0], Q[:, 1]
-        return on_land(x, y) & np.isfinite(on20(sp3, x, y)) & ~on8(riv, x, y)
-    rd = np.r_[0, np.nan_to_num(ndi.mean(d20, region, np.arange(1, nreg + 1)))]
-    gridded = rd >= GRID_D
-    order = np.clip((rd - GRID_D) / (FULL_D - GRID_D), 0, 1)
-    runs = street_grid(region, lambda P: on20(sp3, P[:, 0], P[:, 1]), ok_point, rng, warp, on20, only=gridded, order=order)
-    ngrid = len(runs)
-    # lanes in the thin parcels: scattered junctions, joined inside their own parcel, each lane bent
-    lanezone = (region > 0) & ~gridded[region] & np.isfinite(sp3)
-    spl = np.where(lanezone, sp3 * LANE, np.inf); fl = np.where(np.isfinite(spl), spl, LOCAL[1] * LANE)
-    ptl = spread(spl, rng)
-    def same_parcel(A, B):
-        t = np.linspace(0, 1, 9)[None, :, None]; P = A[:, None] + (B - A)[:, None] * t
-        reg = on20(region, P[..., 0], P[..., 1])
-        return (reg == reg[:, :1]).all(1) & (reg[:, 0] > 0) & ok_point(P.reshape(-1, 2)).reshape(P.shape[:2]).all(1)
-    segl, _, _ = blocks(ptl, lambda P: on20(fl, P[:, 0], P[:, 1]), rng, same_parcel)
-    for x0_, y0_, x1_, y1_ in segl:
-        A, B = np.array([x0_, y0_]), np.array([x1_, y1_]); d_ = B - A; L = np.hypot(*d_); nrm = np.array([-d_[1], d_[0]]) / (L or 1)
-        P = np.array([A, A + d_ / 3 + nrm * L * rng.normal(0, 0.12), A + 2 * d_ / 3 + nrm * L * rng.normal(0, 0.12), B])
-        P = smooth(P, 3); P = P + warp(P) * 2
-        reg = on20(region, P[:, 0], P[:, 1])
-        if (reg == reg[0]).all() and ok_point(P).all(): runs.append(thin(P, 0.004))
-    print("lanes: %d junctions, %d lanes" % (len(ptl), len(runs) - ngrid))
-    # nothing left hanging: a street or lane stays only if it joins, through other streets, a road of classes 0 to 2
-    before = len(runs)
-    runs, kept_grid = connected(runs, ngrid, [np.array(r_["p"]).reshape(-1, 2) for r_ in roads])
-    print("connected: %d of %d streets and lanes kept" % (len(runs), before))
-    ngrid = kept_grid
-    streets.append(dict(c=3, l=[[round(float(v), 3) for v in r_.ravel()] for r_ in runs[:ngrid]]))
-    streets.append(dict(c=4, l=[[round(float(v), 3) for v in r_.ravel()] for r_ in runs[ngrid:]]))
-    print("local streets: %d parcels, %d gridded streets (%.0f km), %d lanes (%.0f km)" % (nreg, ngrid, sum(np.hypot(*np.diff(r_, axis=0).T).sum() for r_ in runs[:ngrid]) * KM, len(runs) - ngrid, sum(np.hypot(*np.diff(r_, axis=0).T).sum() for r_ in runs[ngrid:]) * KM))
+    streets, _ = fill(roads, city, riv, slope, lab, d20, rng)
     f = os.path.join(DATA, "shinkeisei-roads.json")
     json.dump(dict(roads=roads, streets=streets), open(f + ".tmp", "w"), separators=(",", ":")); os.replace(f + ".tmp", f)
     km = lambda c: sum(sum(math.hypot(r["p"][i + 2] - r["p"][i], r["p"][i + 3] - r["p"][i + 1]) for i in range(0, len(r["p"]) - 2, 2)) for r in roads if r["c"] == c) * KM
     print("expressway %.0f km, national %.0f km | %d KB | %.0f s" % (km(0), km(1), os.path.getsize(f) // 1024, time.time() - t0))
 
 if __name__ == "__main__":
+    if sys.argv[1:2] == ["ward"]: ward_streets(*sys.argv[2:4]); sys.exit()      # ward NAME DENSITY_BEFORE.npy
     main()

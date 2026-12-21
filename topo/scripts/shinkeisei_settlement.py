@@ -14,6 +14,9 @@ CEN = os.path.join(HERE, "..", "..", "src", "data", "shinkeisei-centres.json")
 TSV = os.path.join(HERE, "..", "..", "..", "..", "workbench", "avium-atlas", "2026-12-19-shinkeisei", "ward-native-types.tsv")
 PREFS = ("Tokyo", "Kanagawa", "Saitama", "Chiba", "Ibaraki", "Tochigi", "Gunma", "Yamanashi", "Shizuoka")
 fold = lambda s: unicodedata.normalize("NFD", s).encode("ascii", "ignore").decode().lower().replace("-", "").replace(" ", "")
+# set by the user against the parallel (21 Dec 2026: "reclassify Josai Ward in Shinkeisei to outer semi-rural"): Inage's
+# 3,329 made it a dense town; the middle value of the other outer semi-rural wards instead
+SET = {"Jōsai": 388}
 ALIAS = {"sammu": "sanmu"}                                              # the parallel's spelling: GADM's
 
 def municipalities():
@@ -47,6 +50,7 @@ def main():
             h = max(hits, key=lambda h: h[0] in ("Tokyo", "Kanagawa", "Saitama", "Chiba"))  # in the four first
             pop += h[1]; area += h[2]; found.append(name)
         c["real"] = round(pop / area) if area else None
+        if c["name"] in SET: c["real"] = SET[c["name"]]
     s = json.dumps(cen, ensure_ascii=False, separators=(",", ":"))
     open(CEN + ".tmp", "w", encoding="utf-8").write(s); assert json.load(open(CEN + ".tmp", encoding="utf-8")) == cen; os.replace(CEN + ".tmp", CEN)
     for w, n in missing: print("no municipality called %s (ward %s)" % (n, w))
