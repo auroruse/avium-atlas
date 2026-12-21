@@ -74,6 +74,23 @@ const ROAD_LOOK: Partial<Record<CityMode, (RoadStyle | null)[]>> = {
     { fill: '#ffffff', a: 0.3, w: 0.45 },
   ],
 }
+// The railways (topo/scripts/shinkeisei_rails.py; the user, 21 Dec 2026: "Yeah, put the railways in the app"), drawn as
+// Japanese maps draw them: a state line striped, a private one, a funicular or a freight spur a thin line with cross
+// ticks, the subway dashed and only close in. No colour until a line is under the cursor or clicked: then it lights in
+// its own and names its stops. On the Satellite the tracks are black where every road is pale (the user: "satellite just
+// looks like roads right now") and the subway is left out.
+type RailKind = 'state' | 'private' | 'subway' | 'funicular' | 'freight'
+type RailStop = { n: string; x: number; y: number; placed: boolean }
+type Rail = { k: string; name: string; kind: RailKind; c: string; p: number[]; stops: RailStop[] }
+const RAILS_IN: Record<RailKind, [number, number]> = { state: [7.75, 8.25], private: [8.5, 9], funicular: [9, 9.5], freight: [9.5, 10], subway: [10, 10.5] }
+const STOPS_IN: [number, number] = [9.75, 10.25]
+type RailLook = { track: string; stripe: string; edge: string | null; subway: string | null; ring: string }
+const RAIL_LOOK: Partial<Record<CityMode, RailLook>> = {
+  hybrid: { track: '#0b0d0e', stripe: '#f4efe0', edge: 'rgba(233,228,212,0.6)', subway: null, ring: '#0b0d0e' },
+  terrain: { track: '#4a443e', stripe: '#ffffff', edge: null, subway: '#8c7f70', ring: '#4a443e' },
+  political: { track: '#2a1016', stripe: '#ffffff', edge: null, subway: 'rgba(255,233,238,0.8)', ring: '#2a1016' },
+}
+const RAIL_REACH = 6 // screen px off a line that still count as on it
 const MOVING_REDRAW = 120
 // the browser's idle moments (Safari has no requestIdleCallback: a short timer standing in)
 const idle = (cb: (dl: IdleDeadline) => void) =>
@@ -517,6 +534,182 @@ export function initCity(
         for (const t of inView) ctx.stroke(t.paths[c])
       }
     })
+  // --- the railways ---
+  let rails: { line: Rail; path: Path2D; box: [number, number, number, number] }[] | null = null
+  let railsAsked = false
+  let railHover: string | null = null
+  let railPinned: string | null = null
+  const litLine = () => railPinned ?? railHover
+  function wantRails() {
+    if (railsAsked) return
+    railsAsked = true
+    import('./data/shinkeisei-rails.json')
+      .then(m => {
+        rails = (m.default as { lines: Rail[] }).lines.map(line => {
+          const path = new Path2D(), p = line.p
+          trace(path, p)
+          const box: [number, number, number, number] = [Infinity, Infinity, -Infinity, -Infinity]
+          for (let i = 0; i < p.length; i += 2) {
+            box[0] = Math.min(box[0], p[i]); box[2] = Math.max(box[2], p[i])
+            box[1] = Math.min(box[1], p[i + 1]); box[3] = Math.max(box[3], p[i + 1])
+          }
+          return { line, path, box }
+        })
+        railSheet.draw()
+      })
+      .catch(err => console.error('Railways:', err))
+  }
+  const railLook = () => RAIL_LOOK[opts.mode()] ?? RAIL_LOOK.political!
+  const railShows = (k: RailKind, z: number) => (k === 'subway' && !railLook().subway ? 0 : ramp(z, RAILS_IN[k]))
+  // a branch lights with its line: "Sakitama Main (branch)" is Sakitama Main
+  const lineName = (l: Rail) => l.name.replace(/ \(.*/, '')
+  function stopDot(ctx: CanvasRenderingContext2D, q: RailStop, s: number, r: number, ring: string) {
+    ctx.beginPath()
+    ctx.arc(q.x, q.y, r / s, 0, Math.PI * 2)
+    ctx.fillStyle = '#ffffff'
+    ctx.fill()
+    ctx.strokeStyle = ring
+    ctx.lineWidth = Math.max(1, r * 0.42) / s
+    ctx.stroke()
+  }
+  const railSheet = new Sheet('citylines', '0', scaleAt,
+    z => {
+      if (!on()) return 0
+      if (z >= RAILS_IN.state[0] - 1.5) wantRails()
+      return rails ? ramp(z, RAILS_IN.state) : 0
+    },
+    (ctx, s, ox, oy, z) => {
+      if (!rails) return
+      mapSpace(ctx, s, ox, oy)
+      ctx.lineJoin = 'round'
+      const lk = railLook()
+      const g = 0.6 + 0.4 * ramp(z, [8, 11]) // finer far out
+      const go = (path: Path2D, color: string, w: number, dash: number[] = []) => {
+        ctx.lineCap = dash.length ? 'butt' : 'round'
+        ctx.setLineDash(dash.map(v => (v * g) / s))
+        ctx.strokeStyle = color
+        ctx.lineWidth = (w * g) / s
+        ctx.stroke(path)
+      }
+      for (const kind of ['subway', 'freight', 'funicular', 'private', 'state'] as RailKind[]) {
+        const a = railShows(kind, z)
+        if (a <= 0) continue
+        ctx.globalAlpha = a
+        const here = rails.filter(r => r.line.kind === kind)
+        if (kind === 'subway') for (const r of here) go(r.path, lk.subway!, 1.5, [5, 3.5])
+        else if (kind === 'state') {
+          if (lk.edge) for (const r of here) go(r.path, lk.edge, 4.4)
+          for (const r of here) go(r.path, lk.track, 3.3)
+          for (const r of here) go(r.path, lk.stripe, lk.edge ? 1.4 : 1.9, [7, 8])
+        } else {
+          // the ticks are the same line drawn wide in dashes a pixel long
+          if (lk.edge) for (const r of here) go(r.path, lk.edge, 2.6)
+          for (const r of here) go(r.path, lk.track, 1.4)
+          for (const r of here) go(r.path, lk.track, 6, [1.2, 7.8])
+        }
+      }
+      ctx.setLineDash([])
+      const dots = ramp(z, STOPS_IN)
+      if (dots > 0) {
+        ctx.globalAlpha = dots
+        const done = new Set<string>()
+        for (const r of rails) {
+          if (railShows(r.line.kind, z) < 0.5) continue
+          for (const q of r.line.stops) {
+            if (done.has(q.n)) continue
+            done.add(q.n)
+            stopDot(ctx, q, s, q.placed ? 3.4 : 2.3, lk.ring)
+          }
+        }
+      }
+      ctx.globalAlpha = 1
+    })
+  // The line under the cursor, or the one clicked, in its own colour over everything, its stops named where they fit
+  const railLit = new Sheet('citylines', '5', scaleAt, z => (on() && rails && litLine() ? ramp(z, RAILS_IN.state) : 0), (ctx, s, ox, oy) => {
+    const name = litLine()
+    if (!rails || !name) return
+    const lk = look()!
+    const lines = rails.filter(r => lineName(r.line) === name)
+    ctx.save()
+    mapSpace(ctx, s, ox, oy)
+    ctx.lineJoin = ctx.lineCap = 'round'
+    for (const [color, w, a] of [['#000000', 6.4, 0.4], [lines[0]?.line.c ?? '#ffffff', 3.8, 1]] as [string, number, number][]) {
+      ctx.globalAlpha = a
+      ctx.strokeStyle = color
+      ctx.lineWidth = w / s
+      for (const r of lines) ctx.stroke(r.path)
+    }
+    const stops = new Map<string, RailStop>()
+    for (const r of lines) for (const q of r.line.stops) stops.set(q.n, q)
+    for (const q of stops.values()) stopDot(ctx, q, s, q.placed ? 4.2 : 3.1, '#1b1b1b')
+    ctx.restore()
+    ctx.textBaseline = 'middle'
+    ctx.lineJoin = 'round'
+    const taken: number[][] = [...stops.values()].map(q => [q.x * s - ox - 5, q.y * s - oy - 5, q.x * s - ox + 5, q.y * s - oy + 5])
+    for (const q of [...stops.values()].sort((a, b) => Number(b.placed) - Number(a.placed))) {
+      const px = q.placed ? 12 : 11
+      ctx.font = `600 ${px}px -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', sans-serif`
+      const w = ctx.measureText(q.n).width, x = q.x * s - ox, y = q.y * s - oy
+      for (const [dx, dy] of [[9, 0], [-9 - w, 0], [-w / 2, -14], [-w / 2, 14]]) {
+        const b = [x + dx - 2, y + dy - px / 2 - 1, x + dx + w + 2, y + dy + px / 2 + 1]
+        if (taken.some(t => t[0] < b[2] && b[0] < t[2] && t[1] < b[3] && b[1] < t[3])) continue
+        taken.push(b)
+        ctx.strokeStyle = lk.halo
+        ctx.lineWidth = 3
+        ctx.strokeText(q.n, x + dx, y + dy)
+        ctx.fillStyle = lk.name
+        ctx.fillText(q.n, x + dx, y + dy)
+        break
+      }
+    }
+  })
+  // the line within RAIL_REACH screen px of a point, the nearest of those drawn at this zoom
+  function railUnder(ll: L.LatLng): Rail | null {
+    const z = z0()
+    if (!rails || !on() || !opts.idle() || z < RAILS_IN.state[1]) return null
+    const p = map.project(ll, base), x = p.x / scaleAt(base), y = p.y / scaleAt(base)
+    let best = RAIL_REACH / scaleAt(z), hit: Rail | null = null
+    for (const r of rails) {
+      if (r.line.kind === 'freight' || railShows(r.line.kind, z) < 0.5) continue
+      if (x < r.box[0] - best || y < r.box[1] - best || x > r.box[2] + best || y > r.box[3] + best) continue
+      const q = r.line.p
+      for (let i = 0; i + 3 < q.length; i += 2) {
+        const dx = q[i + 2] - q[i], dy = q[i + 3] - q[i + 1]
+        const t = Math.min(1, Math.max(0, ((x - q[i]) * dx + (y - q[i + 1]) * dy) / (dx * dx + dy * dy || 1)))
+        const d = Math.hypot(x - q[i] - t * dx, y - q[i + 1] - t * dy)
+        if (d < best) { best = d; hit = r.line }
+      }
+    }
+    return hit
+  }
+  // the line's name beside the cursor
+  const railTip = document.createElement('div')
+  railTip.id = 'rail-tip'
+  railTip.hidden = true
+  map.getContainer().appendChild(railTip)
+  function tip(l: Rail | null, at?: L.Point) {
+    railTip.hidden = !l
+    if (!l || !at) return
+    railTip.textContent = lineName(l) + (l.kind === 'state' || l.kind === 'private' ? ' Line' : l.kind === 'subway' ? ' Subway Line' : '')
+    railTip.style.setProperty('--c', l.c)
+    railTip.style.transform = `translate(${Math.round(at.x + 14)}px, ${Math.round(at.y + 14)}px)`
+  }
+  function relight() {
+    railLit.draw()
+    names.draw() // the ward names stand back while a line is lit
+  }
+  function setRailHover(l: Rail | null) {
+    const n = l && lineName(l)
+    if (n === railHover) return
+    const was = litLine()
+    railHover = n
+    if (litLine() !== was) relight()
+  }
+  function pinRail(n: string | null) {
+    const was = litLine()
+    railPinned = n
+    if (litLine() !== was) relight()
+  }
   // the wards are the city's own drawing, not the nations' borders: the Borders switch leaves them
   // One ward lit: the one under the cursor, and the one whose panel is open (main.ts, focus): a light wash of the
   // boundary colour and its outline whole
@@ -753,7 +946,7 @@ export function initCity(
   let zooming = false
   map.on('zoomstart', () => { zooming = true })
   map.on('zoomend viewreset', () => { zooming = false })
-  const names = new Sheet('citylines', '4', scaleAt, z => (on() && opts.names() ? ramp(z, NAMES_IN) * (1 - 0.45 * ramp(z, NAMES_STEP)) : 0), (ctx, s, ox, oy, z, moving) => {
+  const names = new Sheet('citylines', '4', scaleAt, z => (on() && opts.names() ? ramp(z, NAMES_IN) * (1 - 0.45 * ramp(z, NAMES_STEP)) * (litLine() ? 0.3 : 1) : 0), (ctx, s, ox, oy, z, moving) => {
     if (!city || !geom) return
     if (!measured()) return
     const lk = look()!
@@ -794,7 +987,7 @@ export function initCity(
     })
   }, true)
   let fadeFrame = 0
-  const sheets = [ground, roads, edge, lit, wards, names]
+  const sheets = [ground, roads, railSheet, edge, lit, wards, names, railLit]
 
   // The city's marker gives way without leaving: its dot fades as the edge comes
   // in while its name slides to the middle of the city (the user, 20 Dec 2026:
@@ -936,13 +1129,18 @@ export function initCity(
     lit.draw()
   }
   map.on('mousemove', e => {
-    const i = wardUnder(e.latlng)
-    container.classList.toggle('ward-hover', i >= 0 || !!wardAt(e.latlng))
+    const l = railUnder(e.latlng)
+    setRailHover(l)
+    tip(l, e.containerPoint)
+    const i = l ? -1 : wardUnder(e.latlng)
+    container.classList.toggle('ward-hover', !!l || i >= 0 || !!wardAt(e.latlng))
     setHover(i)
   })
   map.on('mouseout zoomstart', () => {
     container.classList.remove('ward-hover')
     setHover(-1)
+    setRailHover(null)
+    tip(null)
   })
 
   function redraw() {
@@ -984,6 +1182,18 @@ export function initCity(
     wardIn(ll: L.LatLng): Ward | null {
       const i = wardUnder(ll)
       return i >= 0 ? city!.wards[i] : null
+    },
+    // a click on a railway keeps its line lit; one anywhere else, or on it again, lets it go. -> whether a line took it
+    railClick(ll: L.LatLng): boolean {
+      const l = railUnder(ll), n = l && lineName(l)
+      pinRail(n === railPinned ? null : n)
+      tip(l, map.latLngToContainerPoint(ll))
+      return !!l
+    },
+    clearRail(): boolean {
+      if (!railPinned) return false
+      pinRail(null)
+      return true
     },
     // the landmarks' boxes the ward names give way to (map px)
     block(boxes: number[][]) {

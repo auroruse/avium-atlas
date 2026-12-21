@@ -3168,6 +3168,7 @@ function closeCityPanel() {
 
 map.on('click', e => {
   if (measuring) return
+  if (cityInside.railClick(e.latlng)) return
   const w = cityInside.wardAt(e.latlng) ?? cityInside.wardIn(e.latlng)
   if (w) openWardPanel(w)
   else closeCityPanel()
@@ -3180,6 +3181,7 @@ document.addEventListener('keydown', e => {
   else if (measuring) endMeasure()
   else if (!cityPanel.hidden) closeCityPanel()
   else if (geoOn) endGeo()
+  else if (cityInside.clearRail()) return
   else closeSheetList()
 })
 
