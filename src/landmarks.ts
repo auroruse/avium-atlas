@@ -61,7 +61,7 @@ export function initLandmarks(
   opts: {
     shown: () => boolean; dev: boolean; tabButton: HTMLButtonElement | null; onOpen: () => void
     // screen px per map px at a zoom; where the shown marks are, for the ward names to give way (city.ts)
-    scaleAt: (z: number) => number; block: (boxes: number[][]) => void
+    scaleAt: (z: number) => number; block: (boxes: number[][], shown: Map<string, number>) => void
   },
 ) {
   let list: Landmark[] = []
@@ -140,7 +140,7 @@ export function initLandmarks(
     // is not (so a mark, once up, is not knocked out by its own kind as the map comes in; the user, 20 Dec 2026: "if a
     // certain landmark shows early then why is it getting overridden again by landmarks of the same tier"), then by
     // name, so the order never shifts frame to frame
-    const s = opts.scaleAt(z), kept: number[][] = []
+    const s = opts.scaleAt(z), kept: number[][] = [], up = new Map<string, number>()
     const order = [...shownM.keys()].sort((a, b) =>
       rank(a) - rank(b) || Number(hidden.has(a)) - Number(hidden.has(b)) || a.name.localeCompare(b.name))
     const touch = (p: number[], q: number[]) => p[0] < q[2] && p[2] > q[0] && p[1] < q[3] && p[3] > q[1]
@@ -149,9 +149,9 @@ export function initLandmarks(
       const hit = !on && bs.some(b => kept.some(k => touch(b, k)))
       m.getElement()?.classList.toggle('lm-off', hit)
       if (hit) hidden.add(l)
-      else { hidden.delete(l); kept.push(...bs) }
+      else { hidden.delete(l); kept.push(...bs); up.set(l.name, m.options.opacity ?? 1) }
     }
-    opts.block(on ? [] : kept)
+    opts.block(on ? [] : kept, up)
   }
   const hidden = new Set<Landmark>()
   // all of them made again: a change of selection, of the placer, of the data

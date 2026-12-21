@@ -98,6 +98,20 @@ const idle = (cb: (dl: IdleDeadline) => void) =>
     ? window.requestIdleCallback(cb, { timeout: 2000 })
     : setTimeout(() => cb({ didTimeout: false, timeRemaining: () => 8 } as IdleDeadline), 40)
 const ROAD_TILE = 6 // map px
+// whether a line of points (x, y, x, y ...) passes through a box: each segment clipped to it
+function crosses(p: number[], x0: number, y0: number, x1: number, y1: number): boolean {
+  for (let i = 0; i + 3 < p.length; i += 2) {
+    const ax = p[i], ay = p[i + 1], dx = p[i + 2] - ax, dy = p[i + 3] - ay
+    let t0 = 0, t1 = 1
+    for (const [d, lo, hi] of [[dx, x0 - ax, x1 - ax], [dy, y0 - ay, y1 - ay]]) {
+      if (d === 0) { if (lo > 0 || hi < 0) t1 = -1; continue }
+      t0 = Math.max(t0, Math.min(lo / d, hi / d))
+      t1 = Math.min(t1, Math.max(lo / d, hi / d))
+    }
+    if (t0 <= t1) return true
+  }
+  return false
+}
 const ramp = (z: number, [a, b]: [number, number]) => Math.min(1, Math.max(0, (z - a) / (b - a)))
 
 // Ward names as Apple Maps sets a district: condensed capitals, tracked out (the
@@ -645,23 +659,34 @@ export function initCity(
     ctx.restore()
     ctx.textBaseline = 'middle'
     ctx.lineJoin = 'round'
+    // A stop's name keeps off the landmarks' icons and labels as well as the other stops, and a station whose landmark
+    // is up is named by that alone, the two names crossfading as the landmark comes in (the user, 22 Dec 2026:
+    // "Overlapping station labels when on a railway?")
     const taken: number[][] = [...stops.values()].map(q => [q.x * s - ox - 5, q.y * s - oy - 5, q.x * s - ox + 5, q.y * s - oy + 5])
+    const marks = blockers.map(b => [b[0] * s - ox, b[1] * s - oy, b[2] * s - ox, b[3] * s - oy])
+    const meets = (b: number[], t: number[]) => t[0] < b[2] && b[0] < t[2] && t[1] < b[3] && b[1] < t[3]
+    const onLine = (b: number[]) => lines.some(r => crosses(r.line.p, (b[0] + ox) / s, (b[1] + oy) / s, (b[2] + ox) / s, (b[3] + oy) / s))
     for (const q of [...stops.values()].sort((a, b) => Number(b.placed) - Number(a.placed))) {
+      const alpha = 1 - (marked.get(q.n) ?? 0)
+      if (alpha <= 0.02) continue
       const px = q.placed ? 12 : 11
       ctx.font = `600 ${px}px -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', sans-serif`
       const w = ctx.measureText(q.n).width, x = q.x * s - ox, y = q.y * s - oy
-      for (const [dx, dy] of [[9, 0], [-9 - w, 0], [-w / 2, -14], [-w / 2, 14]]) {
-        const b = [x + dx - 2, y + dy - px / 2 - 1, x + dx + w + 2, y + dy + px / 2 + 1]
-        if (taken.some(t => t[0] < b[2] && b[0] < t[2] && t[1] < b[3] && b[1] < t[3])) continue
-        taken.push(b)
-        ctx.strokeStyle = lk.halo
-        ctx.lineWidth = 3
-        ctx.strokeText(q.n, x + dx, y + dy)
-        ctx.fillStyle = lk.name
-        ctx.fillText(q.n, x + dx, y + dy)
-        break
-      }
+      const free = [[9, 0], [-9 - w, 0], [-w / 2, -14], [-w / 2, 14], [7, 11], [7, -11], [-7 - w, 11], [-7 - w, -11]]
+        .map(([dx, dy]) => ({ dx, dy, b: [x + dx - 2, y + dy - px / 2 - 1, x + dx + w + 2, y + dy + px / 2 + 1] }))
+        .filter(({ b }) => !taken.some(t => meets(b, t)) && (alpha < 1 || !marks.some(t => meets(b, t))))
+      // to the right where that is free; pushed off it, a place clear of the line itself first
+      const at = free[0]?.dx === 9 ? free[0] : free.find(f => !onLine(f.b)) ?? free[0]
+      if (!at) continue
+      taken.push(at.b)
+      ctx.globalAlpha = alpha
+      ctx.strokeStyle = lk.halo
+      ctx.lineWidth = 3
+      ctx.strokeText(q.n, x + at.dx, y + at.dy)
+      ctx.fillStyle = lk.name
+      ctx.fillText(q.n, x + at.dx, y + at.dy)
     }
+    ctx.globalAlpha = 1
   })
   // the line within RAIL_REACH screen px of a point, the nearest of those drawn at this zoom
   function railUnder(ll: L.LatLng): Rail | null {
@@ -943,6 +968,8 @@ export function initCity(
   // them every frame). A ward name one of them touches is not drawn (the user, 20 Dec 2026, of TSUNOHAZU printed
   // through Tsukumo Tower: "This is not good")
   let blockers: number[][] = []
+  // the landmarks showing, by name, and how far each has faded in (0 to 1): a lit line leaves those stations' names to them
+  let marked = new Map<string, number>()
   let zooming = false
   map.on('zoomstart', () => { zooming = true })
   map.on('zoomend viewreset', () => { zooming = false })
@@ -1195,15 +1222,18 @@ export function initCity(
       pinRail(null)
       return true
     },
-    // the landmarks' boxes the ward names give way to (map px)
-    block(boxes: number[][]) {
-      const same = boxes.length === blockers.length && boxes.every((b, i) => b.every((v, k) => v === blockers[i][k]))
+    // the landmarks' boxes the ward names and a lit line's stop names give way to (map px), and which landmarks show
+    block(boxes: number[][], shown: Map<string, number>) {
+      const same = boxes.length === blockers.length && boxes.every((b, i) => b.every((v, k) => v === blockers[i][k])) &&
+        shown.size === marked.size && [...shown].every(([n, a]) => marked.get(n) === a)
       if (same) return
       blockers = boxes
+      marked = shown
       // during a zoom the boxes change every frame and the names are drawn every frame anyway: drawing them here as well
       // drew them twice a frame (measured 20 Dec 2026)
       if (zooming) return
       names.draw(true)                                                    // a name now covered starts its fade
+      if (litLine()) railLit.draw(true)
     },
     // the ward whose panel is open, lit (null: none)
     focus(name: string | null) {

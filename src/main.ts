@@ -758,7 +758,7 @@ const cityInside = initCity(map, scaleAt, {
 const landmarks = initLandmarks(map, px, ll => [(ll.lng * TILE_GRID) / U, (-ll.lat * TILE_GRID) / U], {
   shown: () => shows('landmarks'),
   scaleAt,
-  block: boxes => cityInside.block(boxes),
+  block: (boxes, shown) => cityInside.block(boxes, shown),
   dev: DEV,
   tabButton: document.querySelector<HTMLButtonElement>('#landmarks-tab'),
   onOpen: () => { setTab(null); wards?.close() },
