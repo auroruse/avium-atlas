@@ -415,8 +415,9 @@ bool stretch(vec3 ro, vec3 rd, float T, float base, inout vec3 col, inout float 
   float td=-ro.y/rd.y; vec4 A=(td>0.&&td<hit)?disc(ro+rd*td,rd,base+td):vec4(0.); vec3 ax=vec3(uR[5][0].y,uR[5][1].y,uR[5][2].y); float tg=dot(uP[5].xyz-ro,ax)/dot(rd,ax); vec4 G=(tg>0.&&tg<hit)?rings(ro+rd*tg,rd):vec4(0.);
   if(tg<td){ vec4 s=A; A=G; G=s; }
   float end=id>=0?hit:-1.;
-  col+=tr*(glowOf(ro,rd,min(hit,80.))*STAR+halo(ro,rd,end)+moonAir(off,rd,end)+aurora(ro,rd,end));
-  col+=tr*A.rgb*A.a; tr*=1.-A.a; col+=tr*G.rgb*G.a; tr*=1.-G.a;
+  float far=min(hit,80.), sheet=min(far,A.a>0.||G.a>0.?max(min(td>0.?td:far,tg>0.?tg:far),0.):far);
+  col+=tr*(glowOf(ro,rd,sheet)*STAR+halo(ro,rd,end)+moonAir(off,rd,end)+aurora(ro,rd,end));
+  col+=tr*A.rgb*A.a; tr*=1.-A.a; col+=tr*G.rgb*G.a; tr*=1.-G.a; if(sheet<far) col+=tr*glowOf(ro+rd*sheet,rd,far-sheet)*STAR;
   if(id<0) return false; vec3 p=ro+rd*hit; if(gDepth>1e8) gDepth=base+hit;
   col+=tr*(id==20?starSkin(p,rd):id>=100?moonSkin(id-100,p,(off+rd*hit-uMe[id-100].xyz)/uMe[id-100].w,rd,base+hit):planet(id,p,(off+rd*hit-uPe[id].xyz)/uPe[id].w,rd,base+hit)); tr=0.; return true; }
 
@@ -450,7 +451,10 @@ export const ROCK_VERT = `#version 300 es
 precision highp float;
 layout(location=0) in vec3 aP; layout(location=1) in vec4 aO; layout(location=2) in vec4 aS; // radius, angle, height, size; stretch, seed
 uniform vec3 uEye; uniform mat3 uCam; uniform float uFoc, uAsp, uTime, uNear, uFar; uniform vec2 uShift; uniform vec4 uS, uB, uP[6]; out vec3 vW; out vec3 vO; out vec3 vN; out float vL; flat out float vK;
-void main(){ float a=aO.y+2.2*pow(aO.x,-1.5)*uTime*.10, R=6.4*pow(aO.x/2.55,1.1494); vec3 c=vec3(cos(a)*R,aO.z*2.4,-sin(a)*R); float sz=min(aO.w*2.,length(c-uEye)*.0020*(.35+aO.w*26.)); float k=aS.w;
+void main(){ float a=aO.y+2.2*pow(aO.x,-1.5)*uTime*.10, R=6.4*pow(aO.x/2.55,1.1494); vec3 c=vec3(cos(a)*R,aO.z*2.4,-sin(a)*R); float sz=min(aO.w*2.,length(c-uEye)*.0020*(.35+aO.w*26.));
+  // one all but straight behind Umbra Magna would be drawn out into a ring, which a
+  // rock's few corners cannot make: they fly apart into sheets. It shrinks away instead
+  { vec3 e=c-uEye, bd=uB.xyz-uEye; float dl=length(bd), zb=dot(e,bd)/dl; if(zb>dl) sz*=smoothstep(.28,.75,length(e/zb*dl-bd)/sqrt(2.*uB.w*dl*(zb-dl)/zb)); } float k=aS.w;
   float s=uTime*(.10+.25*fract(k*7.3))+k*40.; vec3 ax=normalize(vec3(sin(k*91.),cos(k*37.),sin(k*53.)+.1)); vec3 nn=normalize(aP/aS.xyz); vO=aP*2.+k*9.; vec3 p=aP*aS.xyz*sz; p=p*cos(s)+cross(ax,p)*sin(s)+ax*dot(ax,p)*(1.-cos(s)); nn=nn*cos(s)+cross(ax,nn)*sin(s)+ax*dot(ax,nn)*(1.-cos(s)); vN=nn; vec3 w=c+p;
   vec3 L=uS.xyz-c; float D=length(L); L/=D; float sh=1.; for(int i=0;i<6;i++){ vec3 q=uP[i].xyz-c; float t=dot(q,L); if(t<=0.||t>D) continue; float d=length(q-L*t), wd=t/D*uS.w*.05+uP[i].w*.04; sh*=1.-smoothstep(uP[i].w+wd,max(uP[i].w-wd,-wd*.4),d)*min(1.,uP[i].w/wd*1.25); }
   // behind Umbra Magna a rock is seen shifted outward, as its light is bent
