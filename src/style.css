@@ -435,6 +435,37 @@ body.placer-off #place-panel { display: none; }
   color: #fff;
 }
 
+/* The way back from a panel opened from a TOES sheet or a Geography list, facing
+   the close button. It was a pill floating over the map (user, 22 Dec 2026:
+   "change this to a back button to TOES on relevant sidebars"). */
+.cp-back {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  height: 28px;
+  padding: 0 12px 0 8px;
+  border: none;
+  border-radius: 14px;
+  background: #343638;
+  color: #fff;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.cp-back:hover { background: #46494a; }
+/* with no picture under it, the name starts below the button */
+.cp-back ~ .cp-name,
+.cp-back ~ .cp-wash .cp-name { margin-top: 32px; }
+.cp-back ~ .cp-banner-show ~ .cp-name,
+.cp-back ~ .cp-banner-show ~ .cp-wash .cp-name { margin-top: 0; }
+/* in Edit Mode a jump from a sheet opens no panel, so it stands at the head of the sidebar */
+.cp-back.in-rail { position: static; flex: none; align-self: flex-start; margin: 0 0 10px 12px; }
+
 .cp-name {
   font-size: 26px;
   font-weight: 700;
@@ -3699,8 +3730,7 @@ body.placer-labels .city-icon { opacity: 0.45; }
 #place-rail button:focus-visible,
 #place-panel button:focus-visible,
 .pp-menu button:focus-visible,
-.tz-root button:focus-visible,
-.tz-back:focus-visible { outline: 2px solid #0a84ff; outline-offset: 1px; }
+.tz-root button:focus-visible { outline: 2px solid #0a84ff; outline-offset: 1px; }
 .tz-wrap:focus-visible { outline: none; }
 
 /* Time's own page: the clock large and centred in the upper part of the
@@ -4038,8 +4068,6 @@ html:not(.intro) .intro-ui { display: none; }
 
 /* The way back to a sheet centres on the map beside the sidebar, like the bars */
 @media (min-width: 900px) {
-  .tz-back { left: calc(50% + var(--rail) / 2); transition: left 0.24s cubic-bezier(0.32, 0.72, 0, 1); }
-  body.panel-open .tz-back { left: calc(50% + (var(--rail) + var(--panel)) / 2); }
 }
 
 /* Edit Mode switch, at the foot of the sidebar on a local server only */
@@ -4158,6 +4186,8 @@ body.rail-collapsed .edit-switch { justify-content: center; padding: 9px 0; }
 }
 /* A great river is set heavier as well as larger (rivercourses.ts, RIVER_FONT) */
 .feat-river.rv-2 { font-weight: 600; }
+/* quieter over the Satellite ground, where the river itself is faint (22 Dec 2026) */
+body.hybridmap .feat-river { color: #93b6dc; -webkit-text-stroke-width: 2px; }
 
 /* A peak: the mark on the summit, name over height beside it. The element
    stands at the summit with no size of its own; the mark is centred on it. */

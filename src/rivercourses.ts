@@ -69,7 +69,13 @@ export const RIVER_FONT = [
 // 0.9 of what it was, with the lines' 0.8 (user, 18 Dec 2026: "Scale names accordingly")
 const BASE_SIZE = (z: number) => Math.min(10.8, 9 + Math.max(0, z - 5) * 0.45)
 // Screen px, by tier and zoom
-export const riverSize = (tier: number, z: number) => BASE_SIZE(z) + [0, 0.65, 1.5][tier]
+// Over the Satellite ground the rivers are drawn near their real width, so their names are set smaller while the
+// lines are hairlines, back to full by zoom 8 (user, 22 Dec 2026: "Don't river names appear too large relative to river
+// size in satellite mode?"). main.ts says which map is up.
+let satellite = false
+export const setRiverNamesSatellite = (on: boolean) => { satellite = on }
+const fit = (z: number) => (satellite ? 0.82 + 0.18 * Math.max(0, Math.min(1, (z - 6) / 2)) : 1)
+export const riverSize = (tier: number, z: number) => (BASE_SIZE(z) + [0, 0.65, 1.5][tier]) * fit(z)
 // Spacing between letters, in em
 export const RIVER_TRACK = 0.06
 // Most two neighbouring letters may turn from each other, in radians

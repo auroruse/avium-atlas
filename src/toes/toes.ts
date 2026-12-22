@@ -18,8 +18,8 @@ export interface ToesHost {
   goCity(name: string, nation: string): void
   goNation(name: string): void
   toMap(): void
-  // TOES brought back from the map, by its own back button; the host updates its sidebar too
-  reopen(): void
+  // the sheet a jump to the map is leaving: the host names its way back after it
+  leaving(sheet: string): void
   changed(): void
 }
 
@@ -137,11 +137,6 @@ export function initToes(host: ToesHost) {
   const list = $<HTMLUListElement>('.tz-list')
   const menu = $<HTMLDivElement>('.tz-menu')
   const search = $<HTMLInputElement>('.tz-search')
-  const back = document.createElement('button')
-  back.className = 'tz-back'
-  back.hidden = true
-  document.body.appendChild(back)
-
   let toastT = 0
   function toast(msg: string) {
     const t = $('.tz-toast'); t.textContent = msg; t.classList.add('on')
@@ -945,7 +940,7 @@ export function initToes(host: ToesHost) {
   // ---------- going to the map ----------
   function go(kind: string, r: Row, c: Col) {
     commitEdit(); closeMenu()
-    back.innerHTML = `${I.caretDown.replace('tz-car', 'tz-car tz-left')}${esc(cur.title)}`
+    host.leaving(cur.title)
     if (kind === 'city') host.goCity(r.name, linkName(cur.def.columns.find(x => x.key === 'nation')!, r.nation))
     else if (kind === 'nation') host.goNation(r.name)
     else if (kind === 'capital') host.goCity(r.capital, r.name)
@@ -953,13 +948,11 @@ export function initToes(host: ToesHost) {
     else if (kind === 'link' && c.sheet === 'cities') goCityOf(r[c.key])
     // a university goes to the city it stands in
     else if (kind === 'university') goCityOf(r.city)
-    back.hidden = false
   }
   function goCityOf(cityId: string | undefined) {
     const city = cityId ? sheet('cities').byId(cityId) : undefined
     if (city) host.goCity(city.name, sheet('nations').byId(city.nation)?.name ?? '')
   }
-  back.addEventListener('click', () => transition('half', () => { back.hidden = true; host.reopen() }))
 
   // ---------- pointer ----------
   const cellAt = (el: Element | null) => {
@@ -1255,7 +1248,6 @@ export function initToes(host: ToesHost) {
     if (q !== undefined) view().q = q
     open = true
     root.hidden = false
-    back.hidden = true
     document.body.classList.add('toes-open')
     if (rowId && !rowsInView().some(r => r.id === rowId)) { view().q = ''; view().f = []; search.value = '' }
     search.value = view().q
@@ -1342,7 +1334,6 @@ export function initToes(host: ToesHost) {
     wantedAtLoad: wanted ?? null,
     // a hand-edited link with a stray % would throw; the box is then just empty
     queryAtLoad: wantedQ ? (() => { try { return decodeURIComponent(wantedQ) } catch { return null } })() : null,
-    hideBack: () => { back.hidden = true },
   }
 }
 

@@ -33,7 +33,7 @@ import riverNamesData from './data/river-names.json'
 import rangeNamesData from './data/range-names.json'
 import peakNamesData from './data/peak-names.json'
 import { PathGeom, spline, fitCurve, letters, textWidth, layOnPath, letterBoxes, type Pt, type Laid } from './pathlabels'
-import { buildCourses, placeRiverNames, layCourse, lineAt, type River, type RiverLine, type Course } from './rivercourses'
+import { buildCourses, placeRiverNames, layCourse, lineAt, type River, type RiverLine, type Course, setRiverNamesSatellite } from './rivercourses'
 
 // The entrance starts at once, before the map is built under it
 const intro = startIntro()
@@ -2167,6 +2167,10 @@ let focusedCity: City | null = null
 // the map while it is, up here because updateCities reads it on the first render
 // (the user, 19 Dec 2026: "you need to hide cities when we're in geography or
 // something it's so fucking laggy")
+// The way back to a TOES sheet (addPanelBack), up here since a deep link opens a
+// panel before that section is read
+let toesLeft = '' // the sheet the last jump left, from TOES
+let toesFrom: string | null = null // and while the way back to it is offered
 let geoOn = false
 // The range or peak whose panel is open, for the address (syncHash, #range= and
 // #peak=), up here because syncHash runs before the Geography section is read
@@ -2679,6 +2683,7 @@ function openCityPanel(c: City) {
   document.body.classList.add('panel-open')
   closeSheetList()
   markNavOpen(null)
+  addPanelBack()
   cityPanel.querySelector('.cp-close')!.addEventListener('click', closeCityPanel)
   cityPanel.querySelector('.cp-wards')?.addEventListener('click', openWardList)
   wireAboutToggle()
@@ -2848,6 +2853,7 @@ function openWardPanel(w: Ward) {
     bsHome.hidden = false
   }
   markNavOpen(null)
+  addPanelBack()
   cityPanel.querySelector('.cp-close')!.addEventListener('click', closeCityPanel)
   for (const row of cityPanel.querySelectorAll<HTMLElement>('.cp-nat[data-nation]')) {
     const n = nationByName.get(norm(row.dataset.nation!))
@@ -3084,6 +3090,7 @@ function openNationPanel(n: Nation) {
   document.body.classList.add('panel-open')
   closeSheetList()
   markNavOpen(null)
+  addPanelBack()
   cityPanel.querySelector('.cp-close')!.addEventListener('click', closeCityPanel)
   // The capital is the only link in a nation panel, so this cannot pick up another
   if (cap) cityPanel.querySelector('.cp-link')!.addEventListener('click', () => goCity(cap))
@@ -3133,6 +3140,7 @@ function dismissPanel() {
   // Geography's open range keeps its solid line only while its panel is open
   // ("the obnoxious white line doesn't disappear after you leave a range's menu")
   panelFeature = null
+  toesFrom = null
   if (geoOn && geoIdx >= 0) {
     geoIdx = -1
     drawGeoLines()
@@ -4136,6 +4144,7 @@ function applySettings() {
   document.body.classList.toggle('clockmap', m === 'zones')
   document.body.classList.toggle('zones-on', m === 'zones')
   document.body.classList.toggle('hybridmap', m === 'hybrid')
+  setRiverNamesSatellite(m === 'hybrid')
   const put = (l: L.Layer, on: boolean) => (on ? map.hasLayer(l) || l.addTo(map) : l.remove())
   // The zone layer paints every pixel, sea and unclaimed land included, so
   // Time Zones needs no ground under it
@@ -4144,13 +4153,13 @@ function applySettings() {
   put(terrainLayer, m === 'terrain' && relief)
   put(tintLayer, m === 'terrain' && !relief)
   put(hybridLayer, m === 'hybrid')
-  // Hybrid draws its borders as lines over the ground and leaves the fills off
-  put(bordersLayer, shows('borders') && m !== 'hybrid')
-  showBorderLines(shows('borders') && m === 'hybrid')
+  // Satellite and Terrain draw their borders as lines over the ground and leave the fills off
+  const lined = m === 'hybrid' || m === 'terrain'
+  put(bordersLayer, shows('borders') && !lined)
+  showBorderLines(shows('borders') && lined)
   // The fills are opaque, so over the shaded ground they are let down far
-  // enough for the hills to read through: a little on the political map, most
-  // of the way on the terrain, where they are only a tint
-  bordersLayer.setOpacity(m === 'terrain' ? 0.22 : relief ? 0.75 : 1)
+  // enough for the hills to read through
+  bordersLayer.setOpacity(relief ? 0.75 : 1)
   put(contoursLayer, shows('contours'))
   put(riversLayer, shows('rivers') && m !== 'hybrid')
   put(riversFineLayer, shows('rivers') && m === 'hybrid')
@@ -7300,6 +7309,7 @@ function openFeaturePanel(f: Feature) {
     bsHome.hidden = false
   }
   markNavOpen(null)
+  addPanelBack()
   cityPanel.querySelector('.cp-close')!.addEventListener('click', closeCityPanel)
   if (host) cityPanel.querySelector('.cp-range')?.addEventListener('click', () => goGeo(geoItems().indexOf(host)))
   for (const el of cityPanel.querySelectorAll<HTMLElement>('[data-peak]')) {
@@ -8004,7 +8014,7 @@ const hybridLayer = tiledLayer('hybrid', 'tilePane', { ext: 'webp', maxNative: 7
 // them several kilometres wide, which over this ground outweighs the borders
 const riversFineLayer = tiledLayer('rivers-fine', 'overlayPane', { maxNative: 6, zIndex: 3 })
 
-// The Hybrid map's borders: every border as a line of one weight at every zoom,
+// The Satellite and Terrain maps' borders: every border as a line of one weight at every zoom,
 // traced off the fills by scripts/borderlines.mjs. A tiled line would be eight
 // times as thick at the deepest zoom as at the level it was cut for. In a pane
 // of its own over the rivers, because a border that follows a river was moved
@@ -8181,7 +8191,7 @@ function showBorderLines(on: boolean) {
     on ? map.hasLayer(borderLines) || borderLines.addTo(map) : borderLines.remove()
     return
   }
-  // Fetched the first time Hybrid is opened, so no other map pays for it
+  // Fetched the first time a map with lines is opened, so no other map pays for it
   if (!on || borderLinesLoading) return
   borderLinesLoading = true
   import('./data/borderlines.json').then(m => {
@@ -8683,6 +8693,7 @@ toesApi = initToes({
     const c = cities.find(x => x.name === name && x.nation === nation) ?? cities.find(x => norm(x.name) === norm(name))
     transition('half', () => {
       showHalf('map')
+      cameFromToes()
       if (!c) return
       if (DEV) devPickCity(c)
       else {
@@ -8695,6 +8706,7 @@ toesApi = initToes({
     const n = nationByName.get(norm(name))
     transition('half', () => {
       showHalf('map')
+      cameFromToes()
       if (!n) return
       if (!DEV) return flyToNation(n)
       const pts = mapAggFor(n).pts
@@ -8704,8 +8716,8 @@ toesApi = initToes({
   toMap() {
     switchHalf('map')
   },
-  reopen() {
-    showHalf('toes')
+  leaving(sheet) {
+    toesLeft = sheet
   },
   changed() {
     if (DEV) syncSaveCount()
@@ -8713,6 +8725,41 @@ toesApi = initToes({
 })
 // after a Reset, its Undo (resetUndo) for the day the cleared drafts are kept
 resetUndo()
+
+// The way back from what a sheet or a Geography list opened. A jump from TOES
+// keeps its button on every place panel until the panel is closed; in Edit Mode,
+// where a jump opens no panel, the button is in the sidebar.
+let railBack: HTMLButtonElement | null = null
+
+function backButton(label: string, go: () => void): HTMLButtonElement {
+  const b = document.createElement('button')
+  b.type = 'button'
+  b.className = 'cp-back'
+  b.innerHTML = '<svg width="9" height="9" viewBox="0 0 10 10" style="transform:rotate(90deg)"><path d="M5 8L1 2h8z" fill="currentColor"/></svg>'
+  b.append(label)
+  b.addEventListener('click', go)
+  return b
+}
+
+const backToToes = () => transition('half', () => showHalf('toes'))
+
+function cameFromToes() {
+  if (!DEV) {
+    toesFrom = toesLeft
+    return
+  }
+  railBack?.remove()
+  railBack = backButton(toesLeft, backToToes)
+  railBack.classList.add('in-rail')
+  halfSwitch.before(railBack)
+}
+
+// Called by every place panel once it is written
+function addPanelBack() {
+  if (geoOn && cityPanel.querySelector('.cp-geo'))
+    cityPanel.prepend(backButton(geoView === 'menu' ? 'Geography' : GEO_TITLE[geoView], openGeoList))
+  else if (toesFrom) cityPanel.prepend(backButton(toesFrom, backToToes))
+}
 
 // Leaving the map closes what was open on it (a place panel, a list, Measure,
 // Export, Geography), so coming back to it from a sheet opens the place fresh
@@ -8800,6 +8847,7 @@ function markHalf(h: Half) {
 // Ignis System; `from` has the Map curl into Avium on the way there.
 function showHalf(h: Half, key?: string, rowId?: string, q?: string, from?: () => MapView) {
   half = h
+  if (h !== 'map') railBack?.remove()
   if (h !== 'map') closeMapTools()
   if (h !== 'time') closeTimePage()
   if (h !== 'ignis') closeIgnis()
