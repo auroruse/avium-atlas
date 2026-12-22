@@ -20,6 +20,7 @@ import { icAt as icAtReal, icNow, rateNow, realAt } from './ictime'
 import { TALOPEDIA, talopedia, talopediaSlug, talopediaUrl, type TalopediaEntry } from './data/talopedia'
 import { initToes, type Toes } from './toes/toes'
 import { transition } from './vt'
+import type { Ignis, MapView } from './ignis/ignis'
 import { startIntro } from './intro'
 import { initWards } from './wards'
 import { initLandmarks } from './landmarks'
@@ -2620,6 +2621,7 @@ function statStrip(stats: Stat[]): string {
 
 function openCityPanel(c: City) {
   if (measuring) return
+  if (ignisOn) showHalf('map') // a place picked in the search from the Ignis System
   const displayName = c.name.replace(/,\s*[A-Z]{2,4}$/, '')
   const popRank = cityRank(c, 'population')
   const gdpRank = cityRank(c, 'gdp')
@@ -2794,6 +2796,7 @@ function filterWardList() {
 }
 function openWardPanel(w: Ward) {
   if (measuring) return
+  if (ignisOn) showHalf('map') // a place picked in the search from the Ignis System
   const city = cities.find(c => cityInside.is(c.name, c.nation))
   const km2 = wardKm2(w)
   const pop = w.pop ?? 0
@@ -2963,6 +2966,7 @@ function nationAbout(n: Nation): string {
 
 function openNationPanel(n: Nation) {
   if (measuring) return
+  if (ignisOn) showHalf('map') // a place picked in the search from the Ignis System
   const agg = mapAggFor(n)
   const urban = agg.pop
   const rural = Math.max(0, n.population - urban)
@@ -4099,7 +4103,7 @@ function navTab(view: string, open: () => void) {
 // The sidebar's three sections: Time is a page of its own; Map and TOES each
 // open out to their own rows, and whichever is not in use folds into its button
 for (const b of document.querySelectorAll<HTMLElement>('.bs-sect[data-half]'))
-  b.addEventListener('click', () => switchHalf(b.dataset.half as 'map' | 'toes'))
+  b.addEventListener('click', () => switchHalf(b.dataset.half as Half))
 // Measure and Export work from a bar floating over the map, so the whole of it
 // stays in view; nothing opens in the sidebar
 document.querySelector('.bs-btn[data-view="measure"]')!.addEventListener('click', () => (measuring ? endMeasure() : startMeasure(measureMode)))
@@ -4180,10 +4184,22 @@ document.getElementById('bs-back')!.addEventListener('click', () => {
 let openCityName: string | null = null
 let openNationName: string | null = null
 
+// The Ignis System section (src/ignis, fetched once the page is idle): whether it
+// is open, on which body, and the address the page came in on (#ignis, or
+// #ignis=baunerth), read before anything writes over it
+let ignis: Ignis | null = null
+let ignisOn = false
+let ignisBody: string | null = null
+const ignisAtLoad = /^#ignis(?:=([\w-]+))?/.exec(location.hash)
+
 function syncHash() {
   // the ward whose panel is open is lit on the map (city.ts)
   cityInside.focus(!cityPanel.hidden && cityPanel.querySelector('.cp-ward') ? openWardName : null)
   if (toesApi?.isOpen()) return
+  if (ignisOn) {
+    history.replaceState(null, '', '#ignis' + (ignisBody ? '=' + ignisBody : ''))
+    return
+  }
   let h: string
   if (openCityName) {
     h = 'city=' + encodeURIComponent(openCityName)
@@ -7252,6 +7268,7 @@ function geoAbout(slug: string, lede: string): string {
 // article where there is one under its name
 function openFeaturePanel(f: Feature) {
   if (measuring) return
+  if (ignisOn) showHalf('map') // a place picked in the search from the Ignis System
   const range = f.kind === 'region'
   const peaks = range ? rangePeaks(f) : []
   const top = peaks[0] ?? null
@@ -8709,36 +8726,130 @@ function closeMapTools() {
   dismissPanel()
 }
 
-// Time, Map or TOES. The section in use shows its rows; the others fold into
-// their buttons.
-function showHalf(h: 'time' | 'map' | 'toes', key?: string, rowId?: string, q?: string) {
-  if (h !== 'map') closeMapTools()
-  if (h !== 'time') closeTimePage()
-  if (h === 'toes') toesApi!.open(key, rowId, q)
-  else if (toesApi!.isOpen()) {
-    toesApi!.close()
-    syncHash()
+type Half = 'time' | 'map' | 'ignis' | 'toes'
+let half: Half = 'map'
+
+// --- The Ignis System ---
+
+const ignisRoot = document.createElement('div')
+ignisRoot.hidden = true
+document.body.appendChild(ignisRoot)
+let ignisLoad: Promise<Ignis> | null = null
+function loadIgnis(): Promise<Ignis> {
+  return (ignisLoad ??= import('./ignis/ignis').then(({ mountIgnis }) => {
+    ignis = mountIgnis({
+      root: ignisRoot,
+      lights: () => cities.filter(c => c.x != null && c.y != null).map(c => ({ ...toGeo(c.x!, c.y!), pop: c.population })),
+      icNow,
+      rate: () => rateNow().mult,
+      openPanel(html) {
+        cityPanel.removeEventListener('animationend', onCloseEnd)
+        cityPanel.classList.remove('cp-closing')
+        cityPanel.innerHTML = html
+        cityPanel.scrollTop = 0
+        cityPanel.hidden = false
+        document.body.classList.add('panel-open')
+        cityPanel.querySelector('.cp-close')!.addEventListener('click', () => ignis!.panelClosed())
+        wireAboutToggle()
+        hideSheet()
+        return cityPanel
+      },
+      closePanel: closeCityPanel,
+      panelCover: () => (onDesktop() && !cityPanel.hidden ? parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--panel')) || 0 : 0),
+      changed(id) {
+        ignisBody = id
+        if (ignisOn) syncHash()
+      },
+    })
+    return ignis
+  }))
+}
+
+// Where the map stands on the page, for its square to be picked up from there
+function mapView(): MapView {
+  const c = map.getCenter(), z = map.getZoom(), r = mapEl.getBoundingClientRect()
+  return {
+    x: (c.lng * TILE_GRID) / U,
+    y: (-c.lat * TILE_GRID) / U,
+    cx: r.left + r.width / 2,
+    cy: r.top + r.height / 2,
+    scale: (map.project(px(1000, 0), z).x - map.project(px(0, 0), z).x) / 1000,
+    turn: bearing,
   }
-  if (h === 'time') openTimePage()
+}
+
+function closeIgnis() {
+  if (!ignisOn) return
+  ignisOn = false
+  ignisBody = null
+  ignis?.close()
+  document.body.classList.remove('ignis-open')
+  dismissPanel()
+  syncHash()
+}
+
+// The section named in the sidebar: its rows show, the others fold into their buttons
+function markHalf(h: Half) {
   for (const b of document.querySelectorAll<HTMLElement>('[data-half]')) b.classList.toggle('is-sect-on', b.dataset.half === h)
   for (const sub of document.querySelectorAll<HTMLElement>('.bs-sub[data-sub]')) sub.hidden = sub.dataset.sub !== h
   document.getElementById('map-nav')!.hidden = h !== 'map'
   toesNav.hidden = h !== 'toes'
 }
 
+// Time, Map, the Ignis System or TOES. `key` is a sheet of TOES, or a body of the
+// Ignis System; `from` has the Map curl into Avium on the way there.
+function showHalf(h: Half, key?: string, rowId?: string, q?: string, from?: () => MapView) {
+  half = h
+  if (h !== 'map') closeMapTools()
+  if (h !== 'time') closeTimePage()
+  if (h !== 'ignis') closeIgnis()
+  if (h === 'toes') toesApi!.open(key, rowId, q)
+  else if (toesApi!.isOpen()) {
+    toesApi!.close()
+    syncHash()
+  }
+  if (h === 'time') openTimePage()
+  if (h === 'ignis') {
+    ignisOn = true
+    document.body.classList.add('ignis-open')
+    syncHash()
+    loadIgnis().then(i => { if (ignisOn) i.open(key ?? null, from) })
+  }
+  markHalf(h)
+}
+
 // A switch the reader makes is animated; one the page makes for itself (the
-// link it was opened at) is not
-function switchHalf(h: 'time' | 'map' | 'toes', key?: string, rowId?: string, q?: string) {
+// link it was opened at) is not. Between the Map and the Ignis System the map
+// becomes the globe and the globe the map (the user, 22 Dec 2026); TOES and Time
+// keep the plain change from either.
+function switchHalf(h: Half, key?: string, rowId?: string, q?: string) {
+  if (h === half && (h === 'ignis' || h === 'map')) {
+    // pressed again on the way out: turn round
+    if (h === 'ignis') { markHalf(h); ignis?.open() }
+    return
+  }
+  if (h === 'ignis' && half === 'map') return showHalf(h, key, undefined, undefined, mapView)
+  if (h === 'map' && half === 'ignis' && ignis?.isOpen()) {
+    markHalf('map')
+    ignis.leave(mapView).then(() => { if (half === 'ignis') showHalf('map') })
+    return
+  }
   transition('half', () => showHalf(h, key, rowId, q))
 }
 
+for (const b of document.querySelectorAll<HTMLElement>('[data-half="ignis"]'))
+  for (const e of ['pointerenter', 'focus']) b.addEventListener(e, () => loadIgnis().then(i => i.warm()), { once: true })
+
 halfSwitch.addEventListener('click', e => {
   const b = (e.target as HTMLElement).closest('.pp-sect[data-half]') as HTMLElement | null
-  if (b) switchHalf(b.dataset.half as 'map' | 'toes')
+  if (b) switchHalf(b.dataset.half as Half)
 })
 
 if (DEV) syncSaveCount()
 if (toesApi.wantedAtLoad) showHalf('toes', toesApi.wantedAtLoad, undefined, toesApi.queryAtLoad ?? undefined)
+else if (ignisAtLoad) showHalf('ignis', ignisAtLoad[1])
+// its code is small, so it is at hand; the scene itself waits until it is wanted
+;(window.requestIdleCallback ?? ((f: () => void) => setTimeout(f, 1500)))(() => void loadIgnis())
 
 // --- Edit Mode switch (localhost only) ---
 // On a local server the sidebar carries a switch between the reader's Atlas and

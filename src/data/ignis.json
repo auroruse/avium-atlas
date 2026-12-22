@@ -1,0 +1,18 @@
+{
+  "epoch": "1936-08-15T00:00:00Z",
+  "bodies": [
+    {"id": "ignis-prime", "name": "Ignis Prime", "kind": "star", "type": "Main-Sequence Star", "period": 44, "angle": 205, "show": {"a": 3.8, "r": 1.0}},
+    {"id": "umbra-magna", "name": "Umbra Magna", "kind": "hole", "type": "Stellar Black Hole", "period": 44, "angle": 25, "show": {"a": 0.927, "r": 0.096}},
+    {"id": "hephae", "name": "Hephae", "kind": "planet", "type": "Terrestrial Planet", "au": 0.6, "period": 169.75, "km": 2869, "tilt": 0.03, "day": 1406.4, "moons": 0, "angle": 118, "show": {"a": 8.19, "r": 0.003238}},
+    {"id": "surtara", "name": "Surtara", "kind": "planet", "type": "Terrestrial Planet", "au": 0.8254, "period": 274, "km": 6052, "tilt": 15, "day": 72, "moons": 0, "angle": 322, "show": {"a": 9.917, "r": 0.006831}},
+    {"id": "avium", "name": "Avium", "kind": "planet", "type": "Terrestrial Planet", "au": 1, "period": 365.25, "km": 6371, "tilt": 45, "day": 23.9345, "moons": 1, "angle": 350, "show": {"a": 11.127, "r": 0.007191}},
+    {"id": "baunerth", "name": "Baunerth", "kind": "planet", "type": "Gas Giant", "au": 2.55, "period": 1487.31, "km": 74250, "tilt": 12.4, "day": 26.84, "moons": 17, "angle": 12, "show": {"a": 19.512, "r": 0.083804}},
+    {"id": "argentis", "name": "Argentis", "kind": "planet", "type": "Terrestrial Planet", "au": 4.2, "period": 3143.87, "km": 5800, "tilt": 23, "day": 20, "moons": 2, "angle": 52, "show": {"a": 26.323, "r": 0.006546}},
+    {"id": "celithea", "name": "Celithea", "kind": "planet", "type": "Ice Giant", "au": 9, "period": 9861.75, "km": 40000, "tilt": 30, "day": 18.25, "moons": 12, "angle": 30, "show": {"a": 41.584, "r": 0.045147}},
+    {"id": "selene", "name": "Selene", "kind": "moon", "type": "Natural Satellite", "of": "avium"},
+    {"id": "virella", "name": "Virella", "kind": "moon", "type": "Natural Satellite", "of": "baunerth"},
+    {"id": "corvessia", "name": "Corvessia", "kind": "moon", "type": "Natural Satellite", "of": "baunerth"},
+    {"id": "taurelia", "name": "Taurelia", "kind": "moon", "type": "Natural Satellite", "of": "baunerth"},
+    {"id": "nuova-efricia", "name": "Nuova Efricia", "kind": "moon", "type": "Natural Satellite", "of": "baunerth"}
+  ]
+}

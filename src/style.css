@@ -1113,6 +1113,7 @@ body.placer-off #place-panel { display: none; }
 
 .bs-blue   { background: #0a84ff; }
 .bs-orange { background: #ff9f0a; }
+.bs-indigo { background: #5b7cfa; }
 .bs-green  { background: #30d158; }
 .bs-grey   { background: #8e8e93; }
 .bs-purple { background: #bf5af2; }
@@ -4431,3 +4432,26 @@ body.placer-wards #wards-status { left: calc(50% + (var(--rail, 220px) + var(--p
 #city-header .ch-leave:hover { background: rgba(44, 48, 51, 0.9); }
 #city-header .ch-leave:active { transform: scale(0.92); }
 #city-header .ch-leave:focus-visible { outline: 2px solid #0a84ff; outline-offset: 2px; }
+
+/* ============ The Ignis System: its place in the app ============
+   The section itself (scene, rings, dock) is src/ignis/ignis.css, loaded with
+   it; these are the parts the sidebar and the map need before that. */
+/* the app round it: the map's own floating parts make way */
+body.ignis-open #city-header, body.ignis-open #map-sheet, body.ignis-open #place-panel, body.ignis-open #wards-panel, body.ignis-open #lm-panel, body.ignis-open #wards-status, body.ignis-open #lm-status { display: none !important; }
+body.ignis-full #map, body.ignis-full .leaflet-control-container { visibility: hidden; }
+body.dev.ignis-open #city-panel { margin-left: var(--rail, 220px); }
+@media (max-width: 899px) { body.ignis-open .bs-sect[data-half="map"] { display: flex !important; } }
+
+@media (max-width: 899px) {
+  /* half the screen, so the body stays in view above its panel */
+  body.ignis-open #city-panel { max-height: 50vh; }
+}
+
+/* its row in the sidebar (no rows of its own under it: the dock has the planets),
+   and the dot of a body's own colour before a link to it in a panel */
+.bs-sect[data-half="ignis"], .pp-sect[data-half="ignis"] { --acc: #5b7cfa; }
+.bs-sect[data-half="ignis"] .bs-btn-label { white-space: nowrap; }
+/* the sidebar at its narrowest has room for the first word */
+@media (min-width: 900px) and (max-width: 1599px) { .ig-long { display: none; } }
+.ig-dot { flex: none; width: 10px; height: 10px; margin: 0 2px; border-radius: 50%; background: radial-gradient(circle at 34% 30%, color-mix(in srgb, var(--c), #fff 28%), var(--c) 48%, color-mix(in srgb, var(--c), #000 48%)); }
+.ig-link[data-body="umbra-magna"] .ig-dot { background: #000; box-shadow: 0 0 0 1px rgba(207,226,255,0.8), 0 0 5px rgba(160,195,255,0.6); }

@@ -1,0 +1,262 @@
+{
+ "hephae": {
+  "about": "Hephae is the innermost and smallest planet in the Ignis system. Due to its proximity to its star, it experiences extreme temperatures and high orbital speeds, averaging about 79 kilometers per second. Despite its small size and lack of moons, Hephae has a barren and fascinating landscape, dominated by a huge, ancient impact basin that covers almost a tenth of the planet's surface. Hephae is about 45% the size of Avium and exhibits many characteristics of a geologically dead terrestrial body. The planet has no significant atmosphere, leaving an exposed, crater-strewn surface subject to intense space weathering and extreme temperatures.",
+  "facts": {
+   "Central Body": "Ignian Barycenter",
+   "Semi-Major Axis": "0.60 AU",
+   "Orbital Period": [
+    "169.75 days (sidereal)",
+    "317.15 days (synodic)"
+   ],
+   "Average Orbital Speed": "79.01 km/s",
+   "Axial Tilt": "0.03°",
+   "Rotational Period": [
+    "58.60 days (sidereal)",
+    "89.49 days (synodic)"
+   ],
+   "Mass": "5.5000 × 10²³ kg",
+   "Surface Area": "1.0344 × 10⁸ km²",
+   "Volume": "9.8919 × 10¹⁰ km³",
+   "Mean Radius": "2,869 km",
+   "Mean Density": "5.56 g/cm³",
+   "Surface Gravity": "4.46 m/s²",
+   "Albedo": "0.12",
+   "Magnitude": [
+    "+0.15 (apparent)",
+    "+0.51 (absolute)"
+   ],
+   "Effective Temperature": "362 K (89 °C)",
+   "Surface Temperature": [
+    "Average: 358 K (85 °C)",
+    "Minimum: 100 K (-173 °C)",
+    "Maximum: 514 K (241 °C)"
+   ],
+   "Surface Pressure": "4.41 x 10-8 psi",
+   "Atmospheric Composition": [
+    "35% sodium",
+    "25% potassium",
+    "15% atomic oxygen",
+    "10% molecular oxygen",
+    "7% hydrogen",
+    "5% helium",
+    "2% calcium",
+    "1% magnesium"
+   ]
+  }
+ },
+ "surtara": {
+  "about": "Surtara is the second planet in the Ignis system. The planet's surface is characterized by vast seas of dunes, rocky table mountains, and eroded highlands. It is about 95% the size of Avium and is a dense terrestrial planet with a thick atmosphere, a warm climate, and a harsh, arid landscape. Its orange-gold color and high reflectivity make it one of the brightest objects in the night sky of the Ignis system when viewed from Avium, reaching an apparent magnitude of -3.13.",
+  "facts": {
+   "Central Body": "Ignian Barycenter",
+   "Semi-Major Axis": "0.8254 AU",
+   "Orbital Period": [
+    "274 days (sidereal)",
+    "1,096.8 days (synodic)"
+   ],
+   "Average Orbital Speed": "67.3 km/s",
+   "Axial Tilt": "15°",
+   "Rotational Period": [
+    "72 hours (sidereal)",
+    "73 hours (synodic)"
+   ],
+   "Mass": "4.8700 × 10²⁴ kg",
+   "Surface Area": "4.6026 × 10⁸ km²",
+   "Volume": "9.2851 × 10¹¹ km³",
+   "Mean Radius": "6,052 km",
+   "Mean Density": "5.24 g/cm³",
+   "Surface Gravity": "8.87 m/s²",
+   "Albedo": "0.38",
+   "Magnitude": [
+    "-3.13 (apparent)",
+    "-2.37 (absolute)"
+   ],
+   "Effective Temperature": "283.5 K (~10.3 °C)",
+   "Surface Temperature": [
+    "Average: 316.5 K (43.3 °C)",
+    "Minimum: 286.5 K (13.3 °C)",
+    "Maximum: 346.5 K (73.3 °C)"
+   ],
+   "Surface Pressure": "11.6 psi",
+   "Atmospheric Composition": [
+    "78% nitrogen",
+    "15% carbon dioxide",
+    "3% argon",
+    "2% oxygen",
+    "1% water vapor",
+    "1% trace gases"
+   ]
+  }
+ },
+ "avium": {
+  "about": "Avium is the third planet in the Ignis system. Avium is the only known world in the system to support intelligent life and stable liquid surface water. Avium's climate and ecosystems are strongly influenced by its 45° axial tilt, resulting in pronounced seasonal variations and dramatic shifts in temperature and daylight throughout the year. This high obliquity also causes the poles to experience extended periods of continuous sunlight or darkness.",
+  "facts": {
+   "Central Body": "Ignian Barycenter",
+   "Semi-Major Axis": "1 AU",
+   "Orbital Period": "365.25 days (sidereal)",
+   "Average Orbital Speed": "61.2 km/s",
+   "Satellites": "1 (Selene)",
+   "Axial Tilt": "45°",
+   "Rotational Period": [
+    "23.9345 hours (sidereal)",
+    "24 hours (synodic)"
+   ],
+   "Mass": "5.97217 × 10²⁴ kg",
+   "Surface Area": "5.10072 × 10⁸ km²",
+   "Volume": "1.08321 × 10¹² km³",
+   "Mean Radius": "6,371 km",
+   "Mean Density": "5.513 g/cm³",
+   "Surface Gravity": "9.80665 m/s²",
+   "Albedo": "0.3",
+   "Magnitude": "-2.22 (absolute)",
+   "Effective Temperature": "265.6 K (−7.6 °C)",
+   "Surface Temperature": [
+    "Average: 288.15 K (15 °C)",
+    "Minimum: 178.15 K (-95 °C)",
+    "Maximum: 336.15 K (63 °C)"
+   ],
+   "Surface Pressure": "14.7 psi",
+   "Atmospheric Composition": [
+    "76.065% nitrogen",
+    "21% oxygen",
+    "1% argon",
+    "0.6% trace gases",
+    "0.4% water vapor",
+    "0.035% carbon dioxide"
+   ]
+  }
+ },
+ "baunerth": {
+  "about": "Baunerth, formerly Jovia or Cangyuan, is the fourth and largest planet in the Ignis system. Baunerth has a cloud-top gravity more than twice that of Avium's surface gravity and is characterized by its immense size, extreme atmospheric pressure, and complex weather systems. Its hydrogen-helium atmosphere is dominated by methane and ammonia, forming dense reflective clouds and producing a low average surface temperature of 165 K (-108 °C). Baunerth is orbited by 17 satellites ranging from small captured asteroids to large geologically active moons, and exhibits spiral storm systems caused by tidal interactions with the binary systems.",
+  "facts": {
+   "Central Body": "Ignian Barycenter",
+   "Semi-Major Axis": "2.55 AU",
+   "Orbital Period": [
+    "1,487.31 days (sidereal)",
+    "484.15 days (synodic)"
+   ],
+   "Average Orbital Speed": "38.33 km/s",
+   "Satellites": "17",
+   "Axial Tilt": "12.4°",
+   "Rotational Period": [
+    "26.84 hours (sidereal)",
+    "26.8602 hours (synodic)"
+   ],
+   "Mass": "2.0890 × 10²⁷ kg",
+   "Surface Area": "6.9279 × 10¹⁰ km²",
+   "Volume": "1.7147 × 10¹⁵ km³",
+   "Mean Radius": "74,250 km",
+   "Mean Density": "1.220 g/cm³",
+   "Surface Gravity": "25.29 m/s²",
+   "Albedo": "0.52",
+   "Magnitude": [
+    "-5.17 (apparent)",
+    "-8.15 (absolute)"
+   ],
+   "Effective Temperature": "151.34 K (-122.81 °C)",
+   "Surface Temperature": [
+    "Average: 165 K (-108 °C)",
+    "Minimum: 140 K (-133 °C)",
+    "Maximum: 180 K (-93 °C)"
+   ],
+   "Surface Pressure": "326.3 psi",
+   "Atmospheric Composition": [
+    "89.2% hydrogen",
+    "10.1% helium",
+    "0.3% methane",
+    "0.2% ammonia",
+    "0.1% water vapor",
+    "0.1% hydrogen sulfide",
+    "0.1% trace gases"
+   ]
+  }
+ },
+ "argentis": {
+  "about": "Argentis is the fifth planet in the Ignis system. Argentis is an icy, mid-sized world whose surface is dominated by a thick, reflective shell of water ice mixed with ammonia and methane. Its surface shows extensive fracture networks, ridges, and chaotic terrain, interpreted as indicators of a subsurface ocean and past or intermittent cryovolcanic activity.",
+  "facts": {
+   "Central Body": "Ignian Barycenter",
+   "Semi-Major Axis": "4.2 AU",
+   "Orbital Period": [
+    "3,143.87 days (sidereal)",
+    "413.43 days (synodic)"
+   ],
+   "Average Orbital Speed": "29.86 km/s",
+   "Satellites": "2",
+   "Axial Tilt": "23°",
+   "Rotational Period": [
+    "20 hours (sidereal)",
+    "20.005 hours (synodic)"
+   ],
+   "Mass": "2.860 × 10²⁴ kg",
+   "Surface Area": "4.227 × 10⁸ km²",
+   "Volume": "8.173 × 10¹¹ km³",
+   "Mean Radius": "5,800 km",
+   "Mean Density": "3.50 g/cm³",
+   "Surface Gravity": "5.68 m/s²",
+   "Albedo": "0.65",
+   "Magnitude": [
+    "+2.79 (apparent)",
+    "-2.86 (absolute)"
+   ],
+   "Effective Temperature": "108.97 K (-164.18 °C)",
+   "Surface Temperature": [
+    "Average: ~109 K (-164 °C)",
+    "Minimum: ~70 K (-203 °C)",
+    "Maximum: ~140 K (-133 °C)"
+   ],
+   "Surface Pressure": "4.41 x 10-8 psi",
+   "Atmospheric Composition": [
+    "85.1% nitrogen",
+    "9.2% methane",
+    "4.8% carbon dioxide",
+    "0.8% argon",
+    "0.1% trace gases"
+   ]
+  }
+ },
+ "celithea": {
+  "about": "Celithea is the sixth, second-largest, and outermost confirmed planet in the Ignis system. It is classified as an ice giant and bears similarities to Baunerth in both atmospheric structure and overall composition. Celithea's hydrogen-helium atmosphere is dominated by methane and ammonia, giving it a blue-green appearance when combined with photochemical tholins and traces of hydrocarbons produced by the ultraviolet radiation from Ignis Prime. Celithea has a large system of at least 12 natural satellites and a faint ring complex of dust and ice particles, which can occasionally be observed during stellar occultations.",
+  "facts": {
+   "Central Body": "Ignian Barycenter",
+   "Semi-Major Axis": "9 AU",
+   "Orbital Period": [
+    "~9,861.75 days (sidereal)",
+    "~379.30 days (synodic)"
+   ],
+   "Average Orbital Speed": "20.4 km/s",
+   "Satellites": "12",
+   "Axial Tilt": "30°",
+   "Rotational Period": [
+    "18.25 hours (sidereal)",
+    "18.2514 hours (synodic)"
+   ],
+   "Mass": "3.0720 × 10²⁶ kg",
+   "Surface Area": "2.0106 × 10¹⁰ km²",
+   "Volume": "2.6808 × 10¹⁴ km³",
+   "Mean Radius": "40,000 km",
+   "Mean Density": "1.15 g/cm³",
+   "Surface Gravity": "12.81 m/s²",
+   "Albedo": "0.7",
+   "Magnitude": [
+    "+2.16 (apparent)",
+    "-7.13 (absolute)"
+   ],
+   "Effective Temperature": "71.63 K (-201.52 °C)",
+   "Surface Temperature": [
+    "Average: 80 K (-193 °C)",
+    "Minimum: 65 K (−208 °C)",
+    "Maximum: 95 K (-178 °C)"
+   ],
+   "Surface Pressure": "18.2 psi",
+   "Atmospheric Composition": [
+    "85% hydrogen",
+    "13.5% helium",
+    "0.8% methane",
+    "0.3% ammonia",
+    "0.1% phosphine",
+    "0.1% water vapor",
+    "0.1% carbon monoxide",
+    "0.1% trace gases"
+   ]
+  }
+ }
+}
