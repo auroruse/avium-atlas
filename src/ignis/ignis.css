@@ -28,17 +28,12 @@
 .is-ready .ig-load { opacity: 0; }
 .is-ready.is-moving .ig-load { display: none; }
 
-/* the bodies' marks (ignis.ts, layNames). The canvas does the pointing and the
+/* the bodies' names (ignis.ts, layNames). The canvas does the pointing and the
    clicking; these only show it, and give the keyboard something to reach */
 .ig-names { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 0.8s ease 0.6s; }
 .is-ready .ig-names { opacity: 1; }
 .ig-mark { position: absolute; left: 0; top: 0; width: 0; height: 0; padding: 0; border: 0; background: none; outline: none; opacity: 0; visibility: hidden; transition: opacity 0.25s, visibility 0s 0.25s; }
 .ig-mark.is-on { opacity: 1; visibility: visible; transition: opacity 0.25s; }
-.ig-ring { position: absolute; left: -12px; top: -12px; width: 24px; height: 24px; box-sizing: border-box; border: 1px solid var(--c); border-radius: 50%; transform: scaleY(var(--flat, 0.4)); opacity: 0; transition: opacity 0.18s, transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.18s; }
-.is-point .ig-ring { opacity: 0.72; box-shadow: 0 0 3px rgba(0,0,0,0.9), inset 0 0 3px rgba(0,0,0,0.7); }
-.is-moon .ig-ring { left: -8px; top: -8px; width: 16px; height: 16px; }
-.is-moon.is-point .ig-ring { opacity: 0.35; }
-.is-lit.is-point .ig-ring, .ig-mark:focus-visible .ig-ring { opacity: 1; transform: scale(1.3, calc(1.3 * var(--flat, 0.4))); box-shadow: 0 0 10px var(--c), inset 0 0 8px var(--c); }
 /* the same tag a railway line gets under the cursor (#rail-tip in style.css) */
 .ig-tag { position: absolute; left: 0; bottom: var(--foot, 14px); transform: translate(-50%, 3px); padding: 5px 9px; border: 1px solid rgba(255,255,255,0.09); border-radius: 8px; background: rgba(24,27,29,0.88); box-shadow: 0 4px 14px rgba(0,0,0,0.4); font: 600 12px/1.2 -apple-system, 'SF Pro Text', 'Inter', system-ui, sans-serif; white-space: nowrap; color: #fff; opacity: 0; transition: opacity 0.14s, transform 0.14s; }
 .is-lit .ig-tag, .ig-mark:focus-visible .ig-tag { opacity: 1; transform: translate(-50%, 0); }

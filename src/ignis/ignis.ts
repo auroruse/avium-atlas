@@ -1,9 +1,9 @@
-// The Ignis System section: the 3D scene, the rings that mark what can be pressed
-// in it, and the dock under it. The page lends it a panel (the same
+// The Ignis System section: the 3D scene, the names that show in it under
+// the cursor, and the dock under it. The page lends it a panel (the same
 // one a city opens in) and the IC clock; everything else is here.
 import './ignis.css'
 import { BODIES, HOME, IgnisScene, bodyOf, type Light, type View } from './scene'
-import { DOT, panelHtml } from './panel'
+import { panelHtml } from './panel'
 import aviumUrl from '../assets/ignis/avium.webp'
 import globesUrl from '../assets/ignis/globes.webp'
 
@@ -52,12 +52,10 @@ export function mountIgnis(host: Host): Ignis {
   const $ = <T extends HTMLElement>(q: string) => root.querySelector(q) as T
   const canvas = $<HTMLCanvasElement>('canvas'), names = $('.ig-names'), dock = $('.ig-dock'), load = $('.ig-load')
 
-  // each body's mark: a ring lying in the planets' plane round one too small to look
-  // like something to press, and its name while it is pointed at (or reached by Tab)
+  // each body's name, shown while it is pointed at (or reached by Tab)
   const label = new Map(BODIES.map(b => {
-    const el = document.createElement('button'); el.type = 'button'; el.className = 'ig-mark' + (b.kind === 'moon' ? ' is-moon' : ''); el.setAttribute('aria-label', b.name)
-    el.style.setProperty('--c', b.id === 'hephae' ? '#d8cfc4' : DOT[b.id] && b.kind !== 'hole' ? DOT[b.id] : '#cfe2ff')
-    el.innerHTML = `<i class="ig-ring"></i><span class="ig-tag">${b.name}</span>`
+    const el = document.createElement('button'); el.type = 'button'; el.className = 'ig-mark'; el.setAttribute('aria-label', b.name)
+    el.innerHTML = `<span class="ig-tag">${b.name}</span>`
     el.addEventListener('click', () => select(b.id)); names.append(el); return [b.id, el] as const
   }))
 
@@ -148,15 +146,15 @@ export function mountIgnis(host: Host): Ignis {
 
   const wrote = new Map<string, string>()
   function layNames() {
-    const s = scene!, f = s.focus ? bodyOf(s.focus) : null, home = f && (f.kind === 'moon' ? f.of : f.id), W = canvas.clientWidth, H = canvas.clientHeight, flat = Math.max(0.12, Math.abs(Math.sin((s.view.pitch * Math.PI) / 180))).toFixed(3)
+    const s = scene!, f = s.focus ? bodyOf(s.focus) : null, home = f && (f.kind === 'moon' ? f.of : f.id), W = canvas.clientWidth, H = canvas.clientHeight
     for (const b of BODIES) {
       const el = label.get(b.id)!, p = s.spot(b.id), on = !p.hidden && p.x > host.panelCover() && p.x < W && p.y > 0 && p.y < H && (b.kind !== 'moon' || (home === b.of && s.apart(b, p))) && !(b.id === s.focus && p.r > 60)
-      const now = on ? `${p.x.toFixed(1)} ${p.y.toFixed(1)} ${flat} ${p.r.toFixed(1)} ${b.id === s.hover}` : ''
+      const now = on ? `${p.x.toFixed(1)} ${p.y.toFixed(1)} ${p.r.toFixed(1)} ${b.id === s.hover}` : ''
       if (now === wrote.get(b.id)) continue // written only when it has changed
       wrote.set(b.id, now)
-      el.classList.toggle('is-on', on); el.classList.toggle('is-lit', on && b.id === s.hover); el.classList.toggle('is-point', p.r < 7); el.tabIndex = on ? 0 : -1
+      el.classList.toggle('is-on', on); el.classList.toggle('is-lit', on && b.id === s.hover); el.tabIndex = on ? 0 : -1
       if (!on) continue
-      el.style.transform = `translate(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px)`; el.style.setProperty('--flat', flat); el.style.setProperty('--foot', (p.r < 7 ? 14 : p.r + 9).toFixed(1) + 'px')
+      el.style.transform = `translate(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px)`; el.style.setProperty('--foot', (p.r < 7 ? 14 : p.r + 9).toFixed(1) + 'px')
     }
   }
   // Reset View is lit only when there is something to put back
