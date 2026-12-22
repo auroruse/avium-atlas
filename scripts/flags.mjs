@@ -35,7 +35,6 @@ const ALIAS = {
   'e-s-u': 'esu',
   barbary: 'barbarie',
   'baudelaire-islands': 'bonparterre-islands',
-  cuohpnjalla: 'cuohpajalla',
 }
 
 // The flag without see-through margins: a file with empty space down its sides

@@ -129,7 +129,8 @@ export function mountIgnis(host: Host): Ignis {
     if (trip && !last) last = now // the first frame of a journey starts its clock
     const gap = last ? now - last : 16, dt = Math.min(0.1, gap / 1000); last = now; clock += dt
     // hold a steady rate: fewer pixels when frames run late, more when there is room
-    if (gap < 200) { slow = gap > 24 ? slow + 1 : Math.max(0, slow - 0.5); fast = gap < 18 ? fast + 1 : 0; if (slow > 24 && quality > 0.45) { quality *= 0.85; slow = 0; fit() } else if (fast > 900 && quality < 1) { quality = Math.min(1, quality * 1.08); fast = 0; fit() } }
+    // (a very late frame counts for more, but one alone, as after a hidden tab, is not enough)
+    { slow = gap > 24 ? slow + Math.min(12, gap / 24) : Math.max(0, slow - 0.5); fast = gap < 18 ? fast + 1 : 0; if (slow > 24 && quality > 0.35) { quality = Math.max(0.35, quality * (gap > 80 ? 0.65 : 0.85)); slow = 0; fit() } else if (fast > 900 && quality < 1) { quality = Math.min(1, quality * 1.08); fast = 0; fit() } }
     ic = host.icNow()
     scene.place(ic, dt, host.rate() / 86400)
     if (trip) {
@@ -219,7 +220,9 @@ export function mountIgnis(host: Host): Ignis {
   canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up)
   canvas.addEventListener('pointerleave', () => { hoverMap = null })
   canvas.addEventListener('wheel', e => { e.preventDefault(); const r = canvas.getBoundingClientRect(); if (scene?.ready) scene.zoom(Math.exp(Math.max(-90, Math.min(90, e.deltaY * (e.deltaMode ? 16 : 1))) * (e.ctrlKey ? 0.014 : 0.0034)), e.clientX - r.left, e.clientY - r.top) }, { passive: false })
-  canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); cancelAnimationFrame(raf); scene = null; root.classList.remove('is-ready') })
+  // the graphics card may give up once; a second time it is not asked again
+  let lost = 0
+  canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); cancelAnimationFrame(raf); scene = null; root.classList.remove('is-ready'); if (++lost > 1) { failed = true; load.textContent = 'Not Loaded'; load.classList.add('is-off') } })
   canvas.addEventListener('webglcontextrestored', () => { if (opened) start() })
   addEventListener('keydown', e => { if (opened && e.key === 'Escape' && picked) select(null) })
   new ResizeObserver(fit).observe(canvas)

@@ -129,10 +129,21 @@ export class IgnisScene {
     for (const [t, s] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]] as const) { const h = gl.createShader(t)!; gl.shaderSource(h, s); gl.compileShader(h); gl.attachShader(p, h); (p as any)['s' + t] = h }
     gl.linkProgram(p); this.prog[name] = { p, u: {} }
   }
-  // wait for them all without holding the page up, then see that they are sound
+  // Wait until the graphics card has done all it was given, the page free meanwhile
+  private async settled() {
+    const gl = this.gl, s = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0)
+    gl.flush()
+    if (s) while (!gl.isContextLost() && gl.getSyncParameter(s, gl.SYNC_STATUS) !== gl.SIGNALED) await new Promise<void>(r => setTimeout(r, 4))
+    gl.deleteSync(s)
+  }
+  // Wait for them all without holding the page up, then see that they are sound.
+  // Firefox cannot say whether a program is ready (no KHR_parallel_shader_compile),
+  // and asking for its link status there locks the page until it is: a fence behind
+  // them says it instead
   private async built() {
     const gl = this.gl, side = gl.getExtension('KHR_parallel_shader_compile')
     if (side) while (Object.values(this.prog).some(q => !gl.getProgramParameter(q.p, side.COMPLETION_STATUS_KHR))) await new Promise<void>(r => setTimeout(r, 8))
+    else await this.settled()
     for (const [name, { p }] of Object.entries(this.prog)) if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(name + ': ' + gl.getProgramInfoLog(p) + '\n' + gl.getShaderInfoLog((p as any)['s' + gl.VERTEX_SHADER]) + '\n' + gl.getShaderInfoLog((p as any)['s' + gl.FRAGMENT_SHADER]))
   }
   private use(name: string) { const q = this.prog[name], gl = this.gl; gl.useProgram(q.p); return (n: string) => (n in q.u ? q.u[n] : (q.u[n] = gl.getUniformLocation(q.p, n))) }
@@ -154,7 +165,7 @@ export class IgnisScene {
   // Everything painted once. In steps, a breath between them, so the page never
   // stalls while the section opens.
   async load(assets: Promise<Assets>, progress: (v: number) => void = () => {}) {
-    const gl = this.gl, rest = () => new Promise<void>(r => setTimeout(r, 0))
+    const gl = this.gl, rest = () => this.settled(), strip = (s: number) => (s % 4 === 3 ? rest() : new Promise<void>(r => { gl.flush(); setTimeout(r, 0) })) // four strips at a time, so a slow card is never far behind
     this.build('noise', VERT, NOISE3); this.build('galaxy', VERT, GALAXY); this.build('dust', VERT, DUST); this.build('bake', VERT, BAKE); this.build('clouds', VERT, CLOUDS)
     this.build('scene', VERT, SCENE); this.build('rock', ROCK_VERT, ROCK_FRAG); this.build('sheet', SHEET_VERT, SHEET_FRAG); this.build('down', VERT, DOWN); this.build('up', VERT, UP); this.build('tone', VERT, TONE); this.build('finish', VERT, FINISH)
     await this.built(); progress(0.15); await rest()
@@ -180,7 +191,7 @@ export class IgnisScene {
         gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, c, 0); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT1, gl.TEXTURE_2D, n, 0)
         gl.drawBuffers(n ? [gl.COLOR_ATTACHMENT0, gl.COLOR_ATTACHMENT1] : [gl.COLOR_ATTACHMENT0]); gl.viewport(0, 0, w, h); gl.disable(gl.DEPTH_TEST)
         const u = this.use(prog); gl.uniform2f(u('uSize'), w, h); gl.uniform1i(u('uKind'), kind)
-        gl.enable(gl.SCISSOR_TEST); gl.scissor(0, (h / strips) * s, w, h / strips); this.tri(); gl.disable(gl.SCISSOR_TEST); gl.flush(); await rest()
+        gl.enable(gl.SCISSOR_TEST); gl.scissor(0, (h / strips) * s, w, h / strips); this.tri(); gl.disable(gl.SCISSOR_TEST); await strip(s)
       }
       gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT1, gl.TEXTURE_2D, null, 0); gl.drawBuffers([gl.COLOR_ATTACHMENT0])
       for (const [i, t] of [c, n].entries()) if (t) { gl.bindTexture(gl.TEXTURE_2D, t); gl.generateMipmap(gl.TEXTURE_2D); this.tex[names[i]] = t }
@@ -198,7 +209,7 @@ export class IgnisScene {
       for (let s = 0; s < 16; s++) {
         gl.bindFramebuffer(gl.FRAMEBUFFER, mf); gl.framebufferTextureLayer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, this.tex.moo, 0, layer); gl.framebufferTextureLayer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT1, this.tex.mooN, 0, layer); gl.drawBuffers([gl.COLOR_ATTACHMENT0, gl.COLOR_ATTACHMENT1])
         gl.viewport(0, 0, Mo, Mo / 2); gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND); const u = this.use('bake'); gl.uniform2f(u('uSize'), Mo, Mo / 2); gl.uniform1i(u('uKind'), kind)
-        gl.enable(gl.SCISSOR_TEST); gl.scissor(0, (Mo / 32) * s, Mo, Mo / 32); this.tri(); gl.disable(gl.SCISSOR_TEST); gl.flush(); await new Promise<void>(r => setTimeout(r, pause))
+        gl.enable(gl.SCISSOR_TEST); gl.scissor(0, (Mo / 32) * s, Mo, Mo / 32); this.tri(); gl.disable(gl.SCISSOR_TEST); await strip(s); if (pause) await new Promise<void>(r => setTimeout(r, pause))
       }
       gl.deleteFramebuffer(mf)
     }

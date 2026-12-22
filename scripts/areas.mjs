@@ -126,7 +126,7 @@ export async function territories(root = resolve(import.meta.dirname, '..')) {
   // arctic islands and 578px from Skjarnland's own mainland, so a 738px colony
   // was handed a landmass forty times its size and came out with 453,000 km²
   // against its metropole's 664,000. Karjania lost its Elysian territory to
-  // Cuohpnjalla the same way.
+  // Cuohpajálla the same way.
   //
   // So size gates the candidates before distance picks between them: a territory
   // is adopted by the nearest neighbour that is at least as big as it is, and

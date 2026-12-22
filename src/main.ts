@@ -2926,9 +2926,16 @@ function loadTalopediaIndex(): Promise<void> {
 // address: E.S.U. is the article elysian-state-of-unity. The article is the
 // overview filed under that nation id when the index says so (articles.json does
 // not carry `nation` yet), else one at the address itself, else one at the
-// official name's address.
+// official name's address. A colony has no SLUG: its article is the one at its own
+// name's address, if that is a page about a place.
 function nationArticle(n: Nation): { slug: string; lede: string } | null {
-  if (!n.slug) return null
+  if (!n.slug) {
+    for (const slug of [talopediaSlug(n.name), talopediaSlug(n.official)]) {
+      const a = talopediaIndex.get(slug)
+      if (a?.lede && (a.type === 'overview' || a.type === 'subdivision')) return { slug, lede: a.lede }
+    }
+    return null
+  }
   for (const [slug, a] of talopediaIndex) if (a.type === 'overview' && a.nation === n.slug && a.lede) return { slug, lede: a.lede }
   for (const slug of [n.slug, talopediaSlug(n.official)]) {
     const a = talopediaIndex.get(slug)
@@ -3105,30 +3112,28 @@ function openNationPanel(n: Nation) {
   syncHash()
   loadBanner(n.name)
   wireAboutToggle()
-  if (n.slug) {
-    loadTalopediaIndex().then(async () => {
-      const a = nationArticle(n)
-      const open = () => !cityPanel.hidden && openNationName === n.name
-      if (!a || !open()) return
-      if (!cityPanel.querySelector('.cp-about')) {
-        cityPanel.querySelector('.cp-strip')?.insertAdjacentHTML('afterend', nationAbout(n))
-        wireAboutToggle()
-      }
-      if (talopediaLead.has(a.slug)) return
-      const lead = await loadLead(a.slug)
-      const text = cityPanel.querySelector('.cp-about-text')
-      if (!lead || !open() || !text) return
-      // the whole paragraph replaces the lede: a fresh More button, its old listener dropped
-      text.textContent = lead
-      text.classList.remove('cp-about-open')
-      const btn = cityPanel.querySelector('.cp-more') as HTMLButtonElement
-      const fresh = btn.cloneNode(true) as HTMLButtonElement
-      fresh.hidden = true
-      fresh.textContent = 'More'
-      btn.replaceWith(fresh)
+  loadTalopediaIndex().then(async () => {
+    const a = nationArticle(n)
+    const open = () => !cityPanel.hidden && openNationName === n.name
+    if (!a || !open()) return
+    if (!cityPanel.querySelector('.cp-about')) {
+      cityPanel.querySelector('.cp-strip')?.insertAdjacentHTML('afterend', nationAbout(n))
       wireAboutToggle()
-    })
-  }
+    }
+    if (talopediaLead.has(a.slug)) return
+    const lead = await loadLead(a.slug)
+    const text = cityPanel.querySelector('.cp-about-text')
+    if (!lead || !open() || !text) return
+    // the whole paragraph replaces the lede: a fresh More button, its old listener dropped
+    text.textContent = lead
+    text.classList.remove('cp-about-open')
+    const btn = cityPanel.querySelector('.cp-more') as HTMLButtonElement
+    const fresh = btn.cloneNode(true) as HTMLButtonElement
+    fresh.hidden = true
+    fresh.textContent = 'More'
+    btn.replaceWith(fresh)
+    wireAboutToggle()
+  })
 }
 
 // The state reset, without the animation that normally precedes it. Opening a
@@ -8735,8 +8740,9 @@ function backButton(label: string, go: () => void): HTMLButtonElement {
   const b = document.createElement('button')
   b.type = 'button'
   b.className = 'cp-back'
-  b.innerHTML = '<svg width="9" height="9" viewBox="0 0 10 10" style="transform:rotate(90deg)"><path d="M5 8L1 2h8z" fill="currentColor"/></svg>'
-  b.append(label)
+  b.textContent = '‹'
+  b.title = `Back to ${label}`
+  b.setAttribute('aria-label', b.title)
   b.addEventListener('click', go)
   return b
 }
@@ -8885,8 +8891,13 @@ function switchHalf(h: Half, key?: string, rowId?: string, q?: string) {
   transition('half', () => showHalf(h, key, rowId, q))
 }
 
-for (const b of document.querySelectorAll<HTMLElement>('[data-half="ignis"]'))
-  for (const e of ['pointerenter', 'focus']) b.addEventListener(e, () => loadIgnis().then(i => i.warm()), { once: true })
+// Rested on, not merely crossed on the way to TOES: getting the scene ready is heavy
+// work for the graphics card, and can hold up the whole page on a slow one
+for (const b of document.querySelectorAll<HTMLElement>('[data-half="ignis"]')) {
+  let t = 0
+  b.addEventListener('pointerenter', () => { t = window.setTimeout(() => loadIgnis().then(i => i.warm()), 250) })
+  b.addEventListener('pointerleave', () => clearTimeout(t))
+}
 
 halfSwitch.addEventListener('click', e => {
   const b = (e.target as HTMLElement).closest('.pp-sect[data-half]') as HTMLElement | null

@@ -436,7 +436,9 @@ body.placer-off #place-panel { display: none; }
 }
 
 /* The way back from a panel opened from a TOES sheet or a Geography list, facing
-   the close button. It was a pill floating over the map (user, 22 Dec 2026:
+   the close button and made like it, with the list column's arrow (#bs-back); a
+   pill with the list's name on it was not a normal back button (user, 22 Dec
+   2026). It was a pill floating over the map (user, 22 Dec 2026:
    "change this to a back button to TOES on relevant sidebars"). */
 .cp-back {
   position: absolute;
@@ -445,19 +447,19 @@ body.placer-off #place-panel { display: none; }
   z-index: 2;
   display: flex;
   align-items: center;
-  gap: 3px;
+  justify-content: center;
+  width: 28px;
   height: 28px;
-  padding: 0 12px 0 8px;
+  padding: 0 0 3px;
   border: none;
-  border-radius: 14px;
+  border-radius: 50%;
   background: #343638;
-  color: #fff;
-  font: inherit;
-  font-size: 13px;
-  font-weight: 600;
+  color: #c6cacd;
+  font-size: 18px;
+  line-height: 1;
   cursor: pointer;
 }
-.cp-back:hover { background: #46494a; }
+.cp-back:hover { background: #46494a; color: #fff; }
 /* with no picture under it, the name starts below the button */
 .cp-back ~ .cp-name,
 .cp-back ~ .cp-wash .cp-name { margin-top: 32px; }
@@ -1771,8 +1773,8 @@ body.placer-off #place-panel { display: none; }
 .pp-toolbar button, .pp-tool-btn { transition: background 0.15s, transform 0.15s; }
 #measure-bar button { transition: background 0.15s, transform 0.15s; }
 
-.cp-close, #bs-back { transition: background 0.15s, color 0.15s, transform 0.15s; }
-.cp-close:active, #bs-back:active { transform: scale(0.88); }
+.cp-close, .cp-back, #bs-back { transition: background 0.15s, color 0.15s, transform 0.15s; }
+.cp-close:active, .cp-back:active, #bs-back:active { transform: scale(0.88); }
 
 .leaflet-control-zoom a { transition: background 0.15s; }
 
