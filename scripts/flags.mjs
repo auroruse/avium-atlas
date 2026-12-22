@@ -34,7 +34,7 @@ const slug = name =>
 const ALIAS = {
   'e-s-u': 'esu',
   barbary: 'barbarie',
-  'napolyon-bonparterre-islands': 'bonparterre-islands',
+  'baudelaire-islands': 'bonparterre-islands',
   cuohpnjalla: 'cuohpajalla',
 }
 
