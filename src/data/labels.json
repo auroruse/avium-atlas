@@ -617,7 +617,7 @@
     "size": 9
   },
   {
-    "text": "NAPOLYON BONPARTERRE ISLANDS",
+    "text": "BAUDELAIRE ISLANDS",
     "type": "colony",
     "x": 4407,
     "y": 546,
@@ -1163,7 +1163,7 @@
     "span": 38.71469223616252
   },
   {
-    "text": "GULF OF MARTABAN",
+    "text": "LAKE MARTABAN",
     "type": "sea",
     "x": 4424,
     "y": 1250,
@@ -1171,7 +1171,7 @@
     "span": 45.99998407264599
   },
   {
-    "text": "LAKE VLADIS",
+    "text": "LAKE BASULTA",
     "type": "sea",
     "x": 4525,
     "y": 1059,
@@ -1306,7 +1306,7 @@
     "size": 13
   },
   {
-    "text": "LAKE LUCCON",
+    "text": "LAKE SAKET",
     "type": "sea",
     "x": 4443,
     "y": 1091,

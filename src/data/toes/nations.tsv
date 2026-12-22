@@ -16,7 +16,7 @@ id	name	official	capital	continent	alpha3	population	gdp	life_expectancy	literac
 15	West Bangala	Territoire du Bangala-Ouest	Kolkutta	Pelagonia	ARV	112153000	1088048000000	40.4	23.4	Colony	0			
 16	Côte de Saumon	Territoire de la Côte de Saumon	Aubourg	Pelagonia	ARV	141130000	730000000000	33.5	4.3	Colony	0			
 17	South Pelagonia	Territoire de la Pélagonie du Sud	Cap de Bonne-Espérance	Pelagonia	ARV	15050000	253000000000	48.1	46.8	Colony	0			
-18	Napolyon Bonparterre Islands	Région d'Outre-Mer des Îles Napoléon Bonparterre	Ifira	Valtheria	ARV	530000	11087000000	35.6	9.1	Colony	0			
+18	Baudelaire Islands	Région d'Outre-Mer des Îles Jean-Claude Baudelaire	Ifira	Valtheria	ARV	530000	11087000000	35.6	9.1	Colony	0			
 19	Askurias	Kingdom of Askurias	Ciudad de Aurora	Evria	ASK	49660000	2843000000000	47.3	60.6	NPC	6	askurias	Askurian	/assets/flags/askurias.png
 20	Tierra Arcadia	Territorio Tierra Arcadia	Federico	Elysia	ASK	2260000	128165000000	40.0	55.7	Colony	0			
 21	East Astriya	Kingdom of East Astriya	Melcarta	Evria	AST	23868000	1309531000000	42.4	31.8	NPC	0	east-astriya	Astriyan	/assets/flags/east-astriya.png
