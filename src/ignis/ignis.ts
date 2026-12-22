@@ -143,6 +143,7 @@ export function mountIgnis(host: Host): Ignis {
     const H = canvas.clientHeight || 1, wx = host.panelCover() / H, wy = phone() ? (picked ? 0.46 : rest()) : rest(), k = 1 - Math.exp(-dt * 6)
     scene.shift[0] += (wx - scene.shift[0]) * k; scene.shift[1] += (wy - scene.shift[1]) * k
     scene.move(dt); scene.draw(clock); layNames(); showDock()
+    scene.paintOn() // never during a journey, which has no frame to spare
   }
 
   const wrote = new Map<string, string>()

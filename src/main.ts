@@ -3206,9 +3206,11 @@ document.addEventListener('keydown', e => {
 
 // --- Zoom handler ---
 
+// Leaflet fires 'moveend' straight after every 'zoomend'. What listens to both is drawn twice at each pause of a zoom,
+// so the cities, the feature names and the border lines wait for 'moveend' (22 Dec 2026)
 map.on('zoomend', () => {
   updateLabels()
-  updateCities()
+  if (coverPanning) updateCities()
 })
 
 
@@ -5897,14 +5899,11 @@ import('./data/rivers.json').then(m => {
   if (DEV && tab === 'rivers') renderResults()
 })
 
-map.on('zoom viewreset zoomend moveend', updateFeatures)
+map.on('zoom viewreset moveend', updateFeatures)
 // Leaflet's own animated zoom (the buttons, a double-click) moves each marker
 // itself; these are not markers, so they step aside for it and come back at the end
 map.on('zoomanim', () => featPane.classList.add('feat-anim'))
-map.on('zoomend', () => {
-  featPane.classList.remove('feat-anim')
-  updateFeatures()
-})
+map.on('zoomend', () => featPane.classList.remove('feat-anim')) // laid out by the 'moveend' that follows
 
 // --- Label and station editing (dev) ---
 //
@@ -7404,14 +7403,14 @@ class RidgeLayer extends L.Layer {
     // at the end of this file), and the names are laid afresh at each, so the
     // marks have to be as well ("the range lines literally don't move smoothly
     // with the name during zooming", 19 Dec 2026)
-    m.on('zoom moveend zoomend resize', this.draw, this)
+    m.on('zoom moveend resize', this.draw, this)
     m.on('zoomanim', this.animate, this)
     this.draw()
     return this
   }
   onRemove(m: L.Map) {
     this.c.remove()
-    m.off('zoom moveend zoomend resize', this.draw, this)
+    m.off('zoom moveend resize', this.draw, this)
     m.off('zoomanim', this.animate, this)
     return this
   }
@@ -8114,7 +8113,7 @@ class BorderCanvas extends L.Layer {
     this.c.style.transformOrigin = '0 0'
     this.c.style.position = 'absolute'
     m.getPane('borderlines')!.appendChild(this.c)
-    m.on('moveend zoomend resize', this.draw, this)
+    m.on('moveend resize', this.draw, this)
     m.on('zoom', this.follow, this)
     m.on('zoomanim', this.animate, this)
     this.draw()
@@ -8122,7 +8121,7 @@ class BorderCanvas extends L.Layer {
   }
   onRemove(m: L.Map) {
     this.c.remove()
-    m.off('moveend zoomend resize', this.draw, this)
+    m.off('moveend resize', this.draw, this)
     m.off('zoom', this.follow, this)
     m.off('zoomanim', this.animate, this)
     return this
@@ -8189,7 +8188,6 @@ let borderLinesLoading = false
 function syncBorderLines() {
   borderLines?.draw()
 }
-map.on('zoomend', syncBorderLines)
 function showBorderLines(on: boolean) {
   borderLinesOn = on
   if (borderLines) {

@@ -54,7 +54,7 @@ void main(){
 // --- Surfaces, painted once ---
 const BAKE_LIB = HEAD + `
 in vec2 v; layout(location=0) out vec4 oC; layout(location=1) out vec4 oN;
-uniform vec2 uSize; uniform int uKind;
+uniform vec2 uSize;
 float gn(vec3 p){ vec3 i=floor(p), f=p-i, u=f*f*f*(f*(f*6.-15.)+10.); float r=0.;
   for(int k=0;k<8;k++){ vec3 c=vec3(k&1,(k>>1)&1,(k>>2)&1); vec3 g=h33(i+c)*2.-1.; vec3 w=mix(1.-u,u,c); r+=w.x*w.y*w.z*dot(normalize(g+1e-4),f-c); } return r*1.4; }
 float fb(vec3 p,int n){ float a=.5,r=0.; for(int i=0;i<n;i++){ r+=a*gn(p); p=p*2.03+17.3; a*=.5; } return r; }
@@ -78,7 +78,10 @@ vec3 ll(float la,float lo){ la*=PI/180.; lo*=PI/180.; return vec3(cos(la)*cos(lo
 float seg(vec3 p, vec3 a, vec3 b){ vec3 d=b-a; return length(p-a-d*sat(dot(p-a,d)/dot(d,d))); }
 `
 
-export const BAKE = BAKE_LIB + `
+// One small program for each ground: all eight in one took the graphics card 2.5 s to
+// get ready, with the whole browser held up meanwhile
+export const GROUNDS = ['hephae', 'surtara', 'argentis', 'moon', 'virella', 'corvessia', 'taurelia', 'efricia']
+export const bake = (ground: string) => BAKE_LIB + `
 // Hephae. The Hadean Basin is a tenth of the ground, so 35 degrees in radius;
 // Aethyra Mons stands on its rim.
 const vec3 HAD = vec3(.72,.52,-.46);
@@ -203,11 +206,11 @@ float efricia(vec3 d, out vec3 col){
   vec2 c=crater(d,2.7,.26,4.)+crater(d,6.,.34,13.)+crater(d,14.,.42,29.)+crater(d,34.,.45,6.); col=mix(col,vec3(1.,.985,.97),sat(c.y*8.)*.75); col*=1.+clamp(c.x*2.2,-.25,.12);
   return a*.022+b*.006+smoothstep(.09,.0,pan)*.0022*flats+c.x*.25; }
 
-float ground(vec3 d, out vec3 c){ return uKind==0?hephae(d,c):uKind==1?surtara(d,c):uKind==2?argentis(d,c):uKind==4?virella(d,c):uKind==5?corvessia(d,c):uKind==6?taurelia(d,c):uKind==7?efricia(d,c):moon(d,c); }
 void main(){
   vec2 uv = gl_FragCoord.xy/uSize; vec3 d=dirOf(uv), c, x; float e=PI*1.3/uSize.y;
   vec3 E=normalize(vec3(-sin((uv.x-.5)*2.*PI),0.,-cos((uv.x-.5)*2.*PI))), N=cross(d,E);
-  float h=ground(d,c), al=gA, hx=ground(normalize(d+E*e),x), hy=ground(normalize(d+N*e),x);
+  // the height here and a step east and north, in a loop: written out three times it is twice as long to get ready
+  float al=1., H[3]; for(int i=0;i<3;i++){ H[i]=${ground}(i==0?d:normalize(d+(i==1?E:N)*e),x); if(i==0){ c=x; al=gA; } } float h=H[0], hx=H[1], hy=H[2];
   oC=vec4(sqrt(clamp3(c)),al); oN=vec4(clamp3(vec3((h-hx)/e,(h-hy)/e,0.)*.25+.5).xy,sat(h*4.+.5),1.);
 }`
 

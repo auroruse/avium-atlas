@@ -10,7 +10,7 @@
 // Celithea would be out of sight of everything else. Periods, tilts and the
 // pair's 4.1 to 1 balance are the Talopedia's.
 import data from '../data/ignis.json'
-import { VERT, NOISE3, GALAXY, DUST, BAKE, CLOUDS, SCENE, ROCK_VERT, ROCK_FRAG, SHEET_VERT, SHEET_FRAG, DOWN, UP, TONE, FINISH } from './shaders'
+import { VERT, NOISE3, GALAXY, DUST, GROUNDS, bake, CLOUDS, SCENE, ROCK_VERT, ROCK_FRAG, SHEET_VERT, SHEET_FRAG, DOWN, UP, TONE, FINISH } from './shaders'
 
 export interface Body {
   id: string; name: string; kind: string; type: string; of?: string
@@ -89,6 +89,7 @@ export const HOME: View = { target: [13.5, 0, -2.2], dist: 45, yaw: -8, pitch: 2
 // the ground each planet is opened on: the Hadean Basin, the gorge, the supercontinent, the big storms
 const SHOWN: Record<string, [number, number]> = { hephae: [31, 32], surtara: [-5, -20], avium: [12, 25], baunerth: [-8, -5] }
 const FOV = 36
+const MOON_STRIPS = 256
 // the pictures the scene needs: Avium's ground, and its cities' lights by place
 export interface Light { lat: number; lon: number; pop: number }
 export interface Assets { avium: TexImageSource; lights: Light[] }
@@ -166,7 +167,7 @@ export class IgnisScene {
   // stalls while the section opens.
   async load(assets: Promise<Assets>, progress: (v: number) => void = () => {}) {
     const gl = this.gl, rest = () => this.settled(), strip = (s: number) => (s % 4 === 3 ? rest() : new Promise<void>(r => { gl.flush(); setTimeout(r, 0) })) // four strips at a time, so a slow card is never far behind
-    this.build('noise', VERT, NOISE3); this.build('galaxy', VERT, GALAXY); this.build('dust', VERT, DUST); this.build('bake', VERT, BAKE); this.build('clouds', VERT, CLOUDS)
+    this.build('noise', VERT, NOISE3); this.build('galaxy', VERT, GALAXY); this.build('dust', VERT, DUST); for (const g of GROUNDS) this.build(g, VERT, bake(g)); this.build('clouds', VERT, CLOUDS)
     this.build('scene', VERT, SCENE); this.build('rock', ROCK_VERT, ROCK_FRAG); this.build('sheet', SHEET_VERT, SHEET_FRAG); this.build('down', VERT, DOWN); this.build('up', VERT, UP); this.build('tone', VERT, TONE); this.build('finish', VERT, FINISH)
     await this.built(); progress(0.15); await rest()
     const f = gl.createFramebuffer()!, N = this.small ? 64 : 128
@@ -184,44 +185,51 @@ export class IgnisScene {
     gl.viewport(0, 0, 640, 640); u = this.use('galaxy'); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_3D, n3); gl.uniform1i(u('tN'), 0)
     ;[[0, 0, -1, 0, -1, 0, 1, 0, 0], [0, 0, 1, 0, -1, 0, -1, 0, 0], [1, 0, 0, 0, 0, 1, 0, 1, 0], [1, 0, 0, 0, 0, -1, 0, -1, 0], [1, 0, 0, 0, -1, 0, 0, 0, 1], [-1, 0, 0, 0, -1, 0, 0, 0, -1]].forEach((m, i) => { gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_CUBE_MAP_POSITIVE_X + i, cube, 0); gl.uniformMatrix3fv(u('uFace'), false, m); this.tri() })
     progress(0.3); await rest()
-    const paint = async (prog: string, kind: number, w: number, names: string[]) => {
+    const paint = async (prog: string, w: number, names: string[]) => {
       const h = w / 2, c = this.texture(gl.RGBA8, w, h, true), n = names[1] ? this.texture(gl.RGBA8, w, h, true) : null
       const strips = 16
       for (let s = 0; s < strips; s++) {
         gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, c, 0); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT1, gl.TEXTURE_2D, n, 0)
         gl.drawBuffers(n ? [gl.COLOR_ATTACHMENT0, gl.COLOR_ATTACHMENT1] : [gl.COLOR_ATTACHMENT0]); gl.viewport(0, 0, w, h); gl.disable(gl.DEPTH_TEST)
-        const u = this.use(prog); gl.uniform2f(u('uSize'), w, h); gl.uniform1i(u('uKind'), kind)
+        const u = this.use(prog); gl.uniform2f(u('uSize'), w, h)
         gl.enable(gl.SCISSOR_TEST); gl.scissor(0, (h / strips) * s, w, h / strips); this.tri(); gl.disable(gl.SCISSOR_TEST); await strip(s)
       }
       gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT1, gl.TEXTURE_2D, null, 0); gl.drawBuffers([gl.COLOR_ATTACHMENT0])
       for (const [i, t] of [c, n].entries()) if (t) { gl.bindTexture(gl.TEXTURE_2D, t); gl.generateMipmap(gl.TEXTURE_2D); this.tex[names[i]] = t }
     }
     const S = this.small ? 1536 : 3072
-    await paint('bake', 0, S, ['hep', 'hepN']); progress(0.45)
-    await paint('bake', 1, S, ['sur', 'surN']); progress(0.6)
-    await paint('bake', 2, S, ['arg', 'argN']); progress(0.72)
+    await paint('hephae', S, ['hep', 'hepN']); progress(0.45)
+    await paint('surtara', S, ['sur', 'surN']); progress(0.6)
+    await paint('argentis', S, ['arg', 'argN']); progress(0.72)
     // the moons, in layers of one picture; the four with ground of their own are
-    // painted once the section is up, so they do not hold it back
+    // painted once the section is up (paintOn), so they do not hold it back
     const Mo = this.small ? 1024 : 2048, layers = () => { const t = gl.createTexture()!; gl.bindTexture(gl.TEXTURE_2D_ARRAY, t); gl.texStorage3D(gl.TEXTURE_2D_ARRAY, Math.log2(Mo) + 1, gl.RGBA8, Mo, Mo / 2, 5); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.REPEAT], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]] as const) gl.texParameteri(gl.TEXTURE_2D_ARRAY, k, v); return t }
     this.tex.moo = layers(); this.tex.mooN = layers()
-    const moonGround = async (kind: number, layer: number, pause: number) => {
-      const mf = gl.createFramebuffer()!
-      for (let s = 0; s < 16; s++) {
+    const mf = gl.createFramebuffer()!, moonStrip = (layer: number, s: number, of: number) => {
         gl.bindFramebuffer(gl.FRAMEBUFFER, mf); gl.framebufferTextureLayer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, this.tex.moo, 0, layer); gl.framebufferTextureLayer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT1, this.tex.mooN, 0, layer); gl.drawBuffers([gl.COLOR_ATTACHMENT0, gl.COLOR_ATTACHMENT1])
-        gl.viewport(0, 0, Mo, Mo / 2); gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND); const u = this.use('bake'); gl.uniform2f(u('uSize'), Mo, Mo / 2); gl.uniform1i(u('uKind'), kind)
-        gl.enable(gl.SCISSOR_TEST); gl.scissor(0, (Mo / 32) * s, Mo, Mo / 32); this.tri(); gl.disable(gl.SCISSOR_TEST); await strip(s); if (pause) await new Promise<void>(r => setTimeout(r, pause))
-      }
-      gl.deleteFramebuffer(mf)
+        gl.viewport(0, 0, Mo, Mo / 2); gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND); const u = this.use(GROUNDS[3 + layer]); gl.uniform2f(u('uSize'), Mo, Mo / 2)
+        gl.enable(gl.SCISSOR_TEST); gl.scissor(0, (Mo / 2 / of) * s, Mo, Mo / 2 / of); this.tri(); gl.disable(gl.SCISSOR_TEST)
     }
-    const moonMips = () => { for (const t of [this.tex.moo, this.tex.mooN]) { gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D_ARRAY, t); gl.generateMipmap(gl.TEXTURE_2D_ARRAY) } }
-    this.moonsLater = async () => { for (let k = 1; k < 5; k++) await moonGround(3 + k, k, 24); moonMips(); this.moonsUp = true }
-    await moonGround(3, 0, 0); moonMips(); await paint('clouds', 0, this.small ? 1024 : 2048, ['cld']); progress(0.85)
+    const moonMips = (all = [this.tex.moo, this.tex.mooN]) => { for (const t of all) { gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D_ARRAY, t); gl.generateMipmap(gl.TEXTURE_2D_ARRAY) } }
+    for (let s = 0; s < 16; s++) { moonStrip(0, s, 16); await strip(s) }
+    // a program's first use holds the whole browser up while the card gets it ready,
+    // so each is used once here, with a breath between, and not first on a journey
+    for (let k = 1; k < 5; k++) { moonStrip(k, 0, MOON_STRIPS); await rest() }
+    moonMips()
+    for (let k = 1; k < 5; k++) for (let s = 1; s < MOON_STRIPS; s++) this.toPaint.push(() => moonStrip(k, s, MOON_STRIPS))
+    this.toPaint.push(() => moonMips([this.tex.moo]), () => moonMips([this.tex.mooN]), () => { gl.deleteFramebuffer(mf); this.moonsUp = true })
+    await paint('clouds', this.small ? 1024 : 2048, ['cld']); progress(0.85)
     gl.deleteFramebuffer(f)
     const a = await assets
     const put = (img: TexImageSource, w: number, h: number) => { const t = this.texture(gl.RGBA8, w, h, true); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, img); gl.generateMipmap(gl.TEXTURE_2D); return t }
     this.tex.avi = put(a.avium, (a.avium as any).width, (a.avium as any).height)
     this.tex.city = put(this.cityLights(a.lights), 2048, 1024)
-    this.makeRocks(); this.ready = true; progress(1); this.painting = this.moonsLater()
+    this.makeRocks(); await rest()
+    // and the whole picture once, unseen, for the same reason
+    if (!this.w) this.resize(64, 64)
+    this.place(EPOCH); this.move(0); this.draw(0); await rest()
+    this.sheet({ mx: 0.5, my: 0.5, sx: 0, sy: 0, size: 1, turn: 0 }, 0, 0, 0); await rest()
+    this.ready = true; progress(1)
   }
 
   // Avium by night: every city on the Atlas, as bright as it is large
@@ -376,9 +384,10 @@ export class IgnisScene {
   }
 
   // --- between the Map and here ---
-  painting: Promise<void> = Promise.resolve() // done when every moon has its ground
-  private moonsUp = false
-  private moonsLater: () => Promise<void> = () => Promise.resolve()
+  private moonsUp = false // every moon has its ground
+  private toPaint: (() => void)[] = [] // what is left of that, in pieces small enough to share a frame with the picture
+  // one a frame, or a few when Baunerth or a moon of its is open and they are wanted
+  paintOn() { const f = this.focus && bodyOf(this.focus); for (let n = f && (f.id === 'baunerth' || f.of === 'baunerth') ? 4 : 1; n > 0; n--) this.toPaint.shift()?.() }
   whole = 1 // how much of Avium's own globe is drawn: none while the Map's square is still curling round it
   private near = false // close to Avium on the way, so the dust before it thins
   private sheetMesh: { vao: WebGLVertexArrayObject; n: number } | null = null

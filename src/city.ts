@@ -92,6 +92,7 @@ const RAIL_LOOK: Partial<Record<CityMode, RailLook>> = {
 }
 const RAIL_REACH = 6 // screen px off a line that still count as on it
 const MOVING_REDRAW = 120
+const SETTLE = 350
 // the browser's idle moments (Safari has no requestIdleCallback: a short timer standing in)
 const idle = (cb: (dl: IdleDeadline) => void) =>
   'requestIdleCallback' in window
@@ -111,6 +112,29 @@ function crosses(p: number[], x0: number, y0: number, x1: number, y1: number): b
     if (t0 <= t1) return true
   }
   return false
+}
+// The stretches of a line that a box holds, each with how far along the line it starts, so that a dash laid on it falls
+// where it would on the whole line. A line dashed whole at the deepest zoom was some 20,000 dashes for the railways and
+// 87,000 for the wards at every redraw, nearly all of them off the screen (counted 22 Dec 2026).
+type View = [number, number, number, number]
+function stretches(p: number[], v: View): { from: number; p: number[] }[] {
+  const out: { from: number; p: number[] }[] = []
+  let run: number[] | null = null, d = 0
+  for (let i = 0; i + 3 < p.length; i += 2) {
+    const ax = p[i], ay = p[i + 1], bx = p[i + 2], by = p[i + 3]
+    if (Math.max(ax, bx) < v[0] || Math.min(ax, bx) > v[2] || Math.max(ay, by) < v[1] || Math.min(ay, by) > v[3]) run = null
+    else {
+      if (!run) out.push({ from: d, p: (run = [ax, ay]) })
+      run.push(bx, by)
+    }
+    d += Math.hypot(bx - ax, by - ay)
+  }
+  return out
+}
+// the canvas as a box in map px, `pad` screen px let out on every side
+const viewOf = (ctx: CanvasRenderingContext2D, s: number, ox: number, oy: number, pad: number): View => {
+  const dpr = window.devicePixelRatio || 1
+  return [(ox - pad) / s, (oy - pad) / s, (ox + ctx.canvas.width / dpr + pad) / s, (oy + ctx.canvas.height / dpr + pad) / s]
 }
 const ramp = (z: number, [a, b]: [number, number]) => Math.min(1, Math.max(0, (z - a) / (b - a)))
 
@@ -157,6 +181,7 @@ class Sheet extends L.Layer {
   private drawnAt = 0
   private empty = true // nothing on the canvas: no need to clear it again
   private shown = ''
+  private settling = 0
   // `fade` is the picture's opacity at a zoom: written every frame of a zoom, so a
   // fade runs with the zoom and not in steps at each redraw (the user, 20 Dec 2026:
   // the transition "isn't really smooth enough")
@@ -170,6 +195,9 @@ class Sheet extends L.Layer {
     // picture between redraws at most every MOVING_REDRAW ms (the user, 20 Dec 2026: "optimize city viewing
     // experience and reduce lag": six canvases of a third more than the view, redrawn whole every frame, were it)
     private live = false,
+    // too dear to draw at its best at every pause of a quick zoom: drawn as when moving, and at its best once the map
+    // has been still for SETTLE ms
+    private slow = false,
   ) {
     super()
   }
@@ -184,7 +212,9 @@ class Sheet extends L.Layer {
     this.c.style.position = 'absolute'
     this.c.style.zIndex = this.z
     m.getPane(this.paneName)!.appendChild(this.c)
-    m.on('moveend zoomend resize', this.rest, this)
+    // not 'zoomend' as well: Leaflet fires 'moveend' straight after it, and every sheet was drawn twice at each pause
+    m.on('moveend resize', this.rest, this)
+    m.on('movestart', this.unsettle, this)
     m.on('zoom', this.follow, this)
     m.on('zoomanim', this.animate, this)
     this.draw()
@@ -192,7 +222,9 @@ class Sheet extends L.Layer {
   }
   onRemove(m: L.Map) {
     this.c.remove()
-    m.off('moveend zoomend resize', this.rest, this)
+    m.off('moveend resize', this.rest, this)
+    m.off('movestart', this.unsettle, this)
+    this.unsettle()
     m.off('zoom', this.follow, this)
     m.off('zoomanim', this.animate, this)
     return this
@@ -227,7 +259,17 @@ class Sheet extends L.Layer {
   }
   rest() {
     this.c.style.transition = ''
-    this.draw()
+    this.unsettle()
+    if (!this.slow) return this.draw()
+    this.draw(true)
+    if (!this.empty) this.settling = window.setTimeout(() => this.draw(), SETTLE)
+  }
+  private unsettle() {
+    clearTimeout(this.settling)
+  }
+  // the fade alone, where only that has changed
+  refade() {
+    if (this._map) this.dim(this._map.getZoom())
   }
   draw(moving = false) {
     const m = this._map
@@ -237,31 +279,35 @@ class Sheet extends L.Layer {
     const w = view.x + 2 * padX, h = view.y + 2 * padY
     const dpr = window.devicePixelRatio || 1
     const c = this.c
-    if (c.width !== w * dpr || c.height !== h * dpr) {
-      this.empty = true // a resized canvas is blank
-      c.width = w * dpr
-      c.height = h * dpr
-      c.style.width = w + 'px'
-      c.style.height = h + 'px'
-    }
     const tl = m.containerPointToLayerPoint([-padX, -padY])
     this.corner = m.containerPointToLatLng([-padX, -padY])
     const z = m.getZoom()
     this.drawnZoom = z
     L.DomUtil.setTransform(c, tl, 1)
     this.drawnAt = performance.now()
-    const ctx = c.getContext('2d')!
+    const s = this.scaleAt(z)
+    const o = m.getPixelOrigin()
+    // nothing of the city within the canvas: at zooms 6.5 to 8 every one of these was painted wherever in the world the
+    // map was
+    const x0 = (o.x + tl.x) / s, y0 = (o.y + tl.y) / s
+    const away = x0 > BUILT_UP[2] || y0 > BUILT_UP[3] || x0 + w / s < BUILT_UP[0] || y0 + h / s < BUILT_UP[1]
     // clear only well away from where it shows: a zoom that starts here may fade it in. Not during a wheel zoom, which
     // draws the sheet again the frame it comes in: the names drawn unseen every frame from zoom 8.25 to 9.75 cost about
     // 30 ms a frame (measured 20 Dec 2026)
-    const none = this.dim(z) <= 0 && (moving || (this.fade(z + 1.5) <= 0 && this.fade(z - 1.5) <= 0))
+    const none = (this.dim(z) <= 0 || away) && (away || moving || (this.fade(z + 1.5) <= 0 && this.fade(z - 1.5) <= 0))
     if (none && this.empty) return
+    // sized only once there is something to draw: each is some 50 MB on a large screen
+    if (c.width !== w * dpr || c.height !== h * dpr) {
+      c.width = w * dpr
+      c.height = h * dpr
+      c.style.width = w + 'px'
+      c.style.height = h + 'px'
+    }
+    const ctx = c.getContext('2d')!
     ctx.setTransform(1, 0, 0, 1, 0, 0)
     ctx.clearRect(0, 0, c.width, c.height)
     this.empty = none
     if (none) return
-    const s = this.scaleAt(z)
-    const o = m.getPixelOrigin()
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
     this.paint(ctx, s, o.x + tl.x, o.y + tl.y, z, moving)
   }
@@ -309,20 +355,25 @@ const trace = (path: Path2D, p: number[]) => {
   for (let k = 2; k < p.length; k += 2) path.lineTo(p[k], p[k + 1])
 }
 
-type Geom = { inner: Path2D; edge: Path2D; waters: Path2D; ground: Path2D; shades: Path2D[]; wardRings: number[][][]; byArea: number[]; middle: [number, number] }
+type Geom = { inner: { box: View; p: number[] }[]; edge: number[][]; ground: Path2D; shades: Path2D[]; wardRings: number[][][]; byArea: number[]; middle: [number, number] }
 function build(city: City): Geom {
-  const inner = new Path2D(), edge = new Path2D(), ground = new Path2D()
+  const inner: Geom['inner'] = [], edge: number[][] = [], ground = new Path2D()
   const own: number[][][] = city.wards.map(() => [])
   const near: Set<number>[] = city.wards.map(() => new Set())
   const outline: number[][] = []
   for (const b of city.borders) {
     if (b.a > 0) {
-      trace(inner, b.p)
+      const box: View = [Infinity, Infinity, -Infinity, -Infinity]
+      for (let k = 0; k < b.p.length; k += 2) {
+        box[0] = Math.min(box[0], b.p[k]); box[2] = Math.max(box[2], b.p[k])
+        box[1] = Math.min(box[1], b.p[k + 1]); box[3] = Math.max(box[3], b.p[k + 1])
+      }
+      inner.push({ box, p: b.p })
       own[b.a - 1].push(b.p)
       near[b.a - 1].add(b.b - 1)
       near[b.b - 1].add(b.a - 1)
     } else {
-      if (b.a === 0) trace(edge, b.p)
+      if (b.a === 0) edge.push(b.p)
       outline.push(b.p)
     }
     if (b.b > 0) own[b.b - 1]?.push(b.p)
@@ -356,12 +407,7 @@ function build(city: City): Geom {
     for (const r of rs) { trace(path, r); path.closePath() }
   })
   const byArea = city.wards.map((_, i) => i).sort((a, b) => city.wards[b].km2 - city.wards[a].km2)
-  const waters = new Path2D()
-  for (const p of city.waters ?? []) {
-    waters.moveTo(p[0], p[1])
-    for (let k = 2; k < p.length; k += 2) waters.lineTo(p[k], p[k + 1])
-  }
-  return { inner, edge, waters, ground, shades, wardRings, byArea, middle }
+  return { inner, edge, ground, shades, wardRings, byArea, middle }
 }
 
 export type CityLayer = ReturnType<typeof initCity>
@@ -431,7 +477,11 @@ export function initCity(
         // every MOVING_REDRAW ms (the user, 20 Dec 2026: the map "gets extremely [laggy] in Shinkeisei at higher zoom
         // levels while zooming"): low while the map moves, high once it rests
         ctx.imageSmoothingQuality = moving ? 'low' : 'high'
-        ctx.drawImage(sharp!, BUILT_UP[0], BUILT_UP[1], BUILT_UP[2] - BUILT_UP[0], BUILT_UP[3] - BUILT_UP[1])
+        // only the part of it in view, on whole pixels of the picture and a few over
+        const W = sharp!.width, H = sharp!.height, k = W / (BUILT_UP[2] - BUILT_UP[0]), v = viewOf(ctx, s, ox, oy, 0)
+        const a0 = Math.max(0, Math.floor((v[0] - BUILT_UP[0]) * k) - 4), b0 = Math.max(0, Math.floor((v[1] - BUILT_UP[1]) * k) - 4)
+        const a1 = Math.min(W, Math.ceil((v[2] - BUILT_UP[0]) * k) + 4), b1 = Math.min(H, Math.ceil((v[3] - BUILT_UP[1]) * k) + 4)
+        if (a1 > a0 && b1 > b0) ctx.drawImage(sharp!, a0, b0, a1 - a0, b1 - b0, BUILT_UP[0] + a0 / k, BUILT_UP[1] + b0 / k, (a1 - a0) / k, (b1 - b0) / k)
         return
       }
       if (opts.mode() === 'terrain') {
@@ -443,35 +493,47 @@ export function initCity(
       }
       ctx.fillStyle = opts.flat() ? '#bc002d' : look()!.ground!
       ctx.fill(geom!.ground, 'evenodd')
-    })
+    }, false, true)
   const edge = new Sheet('citylines', '1', scaleAt, z => (on() ? ramp(z, EDGE_IN) : 0), (ctx, s, ox, oy, z) => {
     const lk = look()!
     mapSpace(ctx, s, ox, oy)
+    const v = viewOf(ctx, s, ox, oy, 20), near = new Path2D()
+    let any = false
+    for (const p of geom!.edge) for (const r of stretches(p, v)) { trace(near, r.p); any = true }
     // a soft band of the boundary colour just inside the edge, then the edge itself fine on it
-    ctx.save()
-    ctx.clip(geom!.ground, 'evenodd')
-    ctx.lineJoin = 'round'
-    ctx.strokeStyle = lk.bound
-    ctx.globalAlpha = 0.22
-    ctx.lineWidth = (9 + 5 * ramp(z, [8, 11])) / s
-    ctx.stroke(geom!.edge)
-    ctx.globalAlpha = 0.18
-    ctx.lineWidth = 4 / s
-    ctx.stroke(geom!.edge)
-    ctx.restore()
-    ctx.setLineDash([])
-    ctx.strokeStyle = lk.bound
-    ctx.globalAlpha = lk.edgeA
-    ctx.lineWidth = (1.3 + 0.4 * ramp(z, [8, 10])) / s
-    ctx.stroke(geom!.edge)
+    if (any) {
+      ctx.save()
+      ctx.clip(geom!.ground, 'evenodd')
+      ctx.lineJoin = 'round'
+      ctx.strokeStyle = lk.bound
+      ctx.globalAlpha = 0.22
+      ctx.lineWidth = (9 + 5 * ramp(z, [8, 11])) / s
+      ctx.stroke(near)
+      ctx.globalAlpha = 0.18
+      ctx.lineWidth = 4 / s
+      ctx.stroke(near)
+      ctx.restore()
+      ctx.setLineDash([])
+      ctx.strokeStyle = lk.bound
+      ctx.globalAlpha = lk.edgeA
+      ctx.lineWidth = (1.3 + 0.4 * ramp(z, [8, 10])) / s
+      ctx.stroke(near)
+    }
     // and out over the water, the city's waters: a long dash, lighter, unlike the wards' short one (the user, 20 Dec
     // 2026: "Have Shinkeisei's outline extend into the ocean albeit dashed ... just not the same as ward borders")
     ctx.lineCap = 'butt'
+    ctx.strokeStyle = lk.bound
     ctx.globalAlpha = lk.edgeA * 0.7
     ctx.lineWidth = 1.1 / s
     ctx.setLineDash([11 / s, 6 / s])
-    ctx.stroke(geom!.waters)
+    for (const p of city!.waters ?? []) for (const r of stretches(p, v)) {
+      ctx.lineDashOffset = r.from
+      const path = new Path2D()
+      trace(path, r.p)
+      ctx.stroke(path)
+    }
     ctx.setLineDash([])
+    ctx.lineDashOffset = 0
   })
   // The roads (topo/scripts/shinkeisei_roads.py): expressways, national routes, prefectural roads, local streets
   // and lanes, each class in from its own zoom. Fetched the first time the city comes near.
@@ -598,31 +660,37 @@ export function initCity(
       ctx.lineJoin = 'round'
       const lk = railLook()
       const g = 0.6 + 0.4 * ramp(z, [8, 11]) // finer far out
-      const go = (path: Path2D, color: string, w: number, dash: number[] = []) => {
+      const v = viewOf(ctx, s, ox, oy, 12)
+      const seen = new Map(rails.map(r => [r, stretches(r.line.p, v).map(q => { const path = new Path2D(); trace(path, q.p); return { from: q.from, path } })]))
+      const go = (r: NonNullable<typeof rails>[number], color: string, w: number, dash: number[] = []) => {
         ctx.lineCap = dash.length ? 'butt' : 'round'
         ctx.setLineDash(dash.map(v => (v * g) / s))
         ctx.strokeStyle = color
         ctx.lineWidth = (w * g) / s
-        ctx.stroke(path)
+        for (const q of seen.get(r)!) {
+          ctx.lineDashOffset = q.from
+          ctx.stroke(q.path)
+        }
       }
       for (const kind of ['subway', 'freight', 'funicular', 'private', 'state'] as RailKind[]) {
         const a = railShows(kind, z)
         if (a <= 0) continue
         ctx.globalAlpha = a
-        const here = rails.filter(r => r.line.kind === kind)
-        if (kind === 'subway') for (const r of here) go(r.path, lk.subway!, 1.5, [5, 3.5])
+        const here = rails.filter(r => r.line.kind === kind && seen.get(r)!.length)
+        if (kind === 'subway') for (const r of here) go(r, lk.subway!, 1.5, [5, 3.5])
         else if (kind === 'state') {
-          if (lk.edge) for (const r of here) go(r.path, lk.edge, 4.4)
-          for (const r of here) go(r.path, lk.track, 3.3)
-          for (const r of here) go(r.path, lk.stripe, lk.edge ? 1.4 : 1.9, [7, 8])
+          if (lk.edge) for (const r of here) go(r, lk.edge, 4.4)
+          for (const r of here) go(r, lk.track, 3.3)
+          for (const r of here) go(r, lk.stripe, lk.edge ? 1.4 : 1.9, [7, 8])
         } else {
           // the ticks are the same line drawn wide in dashes a pixel long
-          if (lk.edge) for (const r of here) go(r.path, lk.edge, 2.6)
-          for (const r of here) go(r.path, lk.track, 1.4)
-          for (const r of here) go(r.path, lk.track, 6, [1.2, 7.8])
+          if (lk.edge) for (const r of here) go(r, lk.edge, 2.6)
+          for (const r of here) go(r, lk.track, 1.4)
+          for (const r of here) go(r, lk.track, 6, [1.2, 7.8])
         }
       }
       ctx.setLineDash([])
+      ctx.lineDashOffset = 0
       const dots = ramp(z, STOPS_IN)
       if (dots > 0) {
         ctx.globalAlpha = dots
@@ -632,6 +700,7 @@ export function initCity(
           for (const q of r.line.stops) {
             if (done.has(q.n)) continue
             done.add(q.n)
+            if (q.x < v[0] || q.x > v[2] || q.y < v[1] || q.y > v[3]) continue
             stopDot(ctx, q, s, q.placed ? 3.4 : 2.3, lk.ring)
           }
         }
@@ -721,7 +790,7 @@ export function initCity(
   }
   function relight() {
     railLit.draw()
-    names.draw() // the ward names stand back while a line is lit
+    names.refade() // the ward names stand back while a line is lit: only their opacity, not every letter again
   }
   function setRailHover(l: Rail | null) {
     const n = l && lineName(l)
@@ -792,7 +861,9 @@ export function initCity(
     ctx.globalAlpha = lk.lineA
     ctx.lineWidth = (0.8 + 0.25 * ramp(z, [10, 12])) / s
     ctx.setLineDash([4.5 / s, 3.5 / s])
-    ctx.stroke(geom!.inner)
+    const v = viewOf(ctx, s, ox, oy, 4), seen = new Path2D()
+    for (const { box, p } of geom!.inner) if (box[2] >= v[0] && box[0] <= v[2] && box[3] >= v[1] && box[1] <= v[3]) trace(seen, p)
+    ctx.stroke(seen)
     ctx.setLineDash([])
   })
 
