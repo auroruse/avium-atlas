@@ -4030,6 +4030,9 @@ html[data-vt^="sheet"]::view-transition-new(root) { animation: none; }
 
 /* The entrance (src/intro.ts): a black veil, the wordmark and its loading bar */
 html.intro { overflow: hidden; }
+/* Black from the first paint. The veil itself is made by main.ts, and until that has
+   loaded, seconds on a phone, the bare page showed: the editor's rail and all. */
+html.intro:not(.intro-up)::before { content: ''; position: fixed; inset: 0; z-index: 5000; background: #000; }
 .intro-ui { display: grid; place-items: center; position: fixed; inset: 0; z-index: 5000; }
 html:not(.intro) .intro-ui { display: none; }
 .intro-ui .veil { position: absolute; inset: 0; background: #000; }

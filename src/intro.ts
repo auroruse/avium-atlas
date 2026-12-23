@@ -19,6 +19,7 @@ export function startIntro(): { ready: () => void; progress: (v: number) => void
   ui.className = 'intro-ui'
   ui.innerHTML = `<div class="veil"></div><div class="logo"><img alt="Avium Atlas" src="${markUrl}"><div class="bar"><i></i></div></div>`
   document.body.appendChild(ui)
+  html.classList.add('intro-up') // the stylesheet's own black, there since the first paint, gives way to this
   const mark = ui.querySelector('.logo img') as HTMLImageElement
   const fill = ui.querySelector('.bar i') as HTMLElement
   // the bar only moves forward: a layer switched on mid-load adds tiles, it does not take the bar back
@@ -30,7 +31,7 @@ export function startIntro(): { ready: () => void; progress: (v: number) => void
     if (over) return
     over = true
     ui.remove()
-    html.classList.remove('intro')
+    html.classList.remove('intro', 'intro-up')
   }
 
   let readyNow: () => void = () => {}
