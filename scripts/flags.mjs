@@ -12,7 +12,7 @@
 // instead (flagFor in src/main.ts), so a colony follows whatever its overlord
 // flies without a copy to fall out of step.
 import sharp from 'sharp'
-import { mkdirSync, readFileSync, readdirSync, rmSync } from 'fs'
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync } from 'fs'
 import { dirname, join, resolve } from 'path'
 import { fileURLToPath } from 'url'
 
@@ -33,7 +33,6 @@ const slug = name =>
 // Where the Talopedia's file is not the map's name for the nation
 const ALIAS = {
   'e-s-u': 'esu',
-  barbary: 'barbarie',
   'baudelaire-islands': 'bonparterre-islands',
 }
 
@@ -72,7 +71,9 @@ for (const name of names) {
   const s = slug(name)
   if (only && s !== only) continue
   const tal = have.get(ALIAS[s] ?? s)
-  const src = tal ? join(TALOPEDIA, tal) : null
+  // a flag the Talopedia has not got yet is kept here in scripts/flags/
+  const own = join(root, 'scripts/flags', s + '.png')
+  const src = tal ? join(TALOPEDIA, tal) : existsSync(own) ? own : null
   if (!src) {
     none.push(name)
     continue

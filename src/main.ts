@@ -3930,7 +3930,7 @@ function goCity(c: City) {
 // On a desktop the results go in the second column rather than under the field.
 // The rail is clamp(190px, 12.5vw, 320px) and only reaches its full width on a
 // 2560px screen, so on an ordinary laptop it is 190px and a result had about
-// 150px to say "Montlionne · Barbary · 1.19M" in. The column has 380px and the
+// 150px to say "Rosaria · Rexia · 1.19M" in. The column has 380px and the
 // height for more than ten of them.
 //
 // The field stays in the rail. Apple Maps moves it into the column, but the rail
