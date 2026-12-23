@@ -24,7 +24,7 @@ id	name	official	capital	continent	alpha3	population	gdp	life_expectancy	literac
 23	Axerfreditenshin	Axerfreditenshin Kehanate	Kulun	Valtheria	AXE	24046000	851563000000	27.4	10.5	Admin Control	12	axerfreditenshin		/assets/flags/axerfreditenshin.png
 24	Cahaya	Sabinic People's Republic of Cahaya	Rajawali	Valtheria	CAH	501175000	10537393577000	33.1	33.4	Active	4	cahaya	Cahayan	/assets/flags/cahaya.png
 25	Cortesia	Federated States of Cortesia	Corslawa	Evria	COR	51523000	2925980000000	42.4	51.9	Active	6	cortesia	Cortesian	/assets/flags/cortesia.jpg
-27	Rexia	Triumvirate of Rexia	Florence	Evria	REX	47115000	929046000000	37.3	11.2	Pending	12	rexia	Rexian	
+27	Rexia	Triumvirate of Rexia	Florence	Evria	REX	47115000	929046000000	37.3	11.2	Pending	12	rexia	Rexian	/assets/flags/rexia.png
 29	Dias	Astral Republic of Dias	Astralis	Pelagonia	DIA	3443000	256733000000	60.0	99.0	Pending	15	dias	Diasian	/assets/flags/dias.png
 30	Eivorie	Protectorate of Eivorie	Mundcaester	Pelagonia	EIV	62000000	4030000000000	46.5	78.0	Active	9	eivorie	Eivorian	/assets/flags/eivorie.png
 31	Elvester	Empire of Elvester	Dunmaris	Evria	ELV	75896000	5655556000000	56.1	94.8	NPC	3	elvester	Elvesterian	/assets/flags/elvester.png
