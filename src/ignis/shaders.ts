@@ -81,9 +81,15 @@ float seg(vec3 p, vec3 a, vec3 b){ vec3 d=b-a; return length(p-a-d*sat(dot(p-a,d
 // Baunerth's storms, as they stand in its picture: latitude, longitude, size in radians
 const STORMS = [[17, -14, 0.36], [27, 36, 0.31], [52, -46, 0.29], [4, -59, 0.3], [-19, 14, 0.31], [-24, -34, 0.29], [-6, 58, 0.3], [-52, -6, 0.29], [30, -92, 0.29], [24, 104, 0.33], [-20, -150, 0.33], [-38, 112, 0.31]]
 
+// Chione's nine jets, three along each of its three rifts (RIFT, rift), each leaning a little its own way
+export const JETS = Array.from({ length: 9 }, (_, i) => {
+  const unit = (v: number[]) => { const l = Math.hypot(...v); return v.map(n => n / l) }, row = Math.floor(i / 3), x = ((i % 3) - 1) * 0.27 + 0.05 * Math.sin(i * 4), y = (row - 1) * 0.17 + 0.035 * Math.sin(x * 9 + row * 2), lean = (n: number) => 0.22 * Math.sin(i * 12.9 + n * 7.7) * 0.5
+  const u = unit([0.788 + 0.6157 * y, -0.6157 + 0.788 * y, x]); return [u, unit(u.map((v, n) => v + lean(n)))]
+}).flat()
+
 // One small program for each ground: all eight in one took the graphics card 2.5 s to
 // get ready, with the whole browser held up meanwhile
-export const GROUNDS = ['hephae', 'surtara', 'kifune', 'moon', 'virella', 'corvessia', 'taurelia', 'efricia']
+export const GROUNDS = ['hephae', 'surtara', 'kifune', 'moon', 'virella', 'corvessia', 'taurelia', 'efricia', 'chione']
 // Surtara's ground is a picture (src/assets/ignis/surtara.webp), since its gorges were
 // cut by rivers really run over it, which is too slow to do here; its slopes, east
 // over north, are the gray one beside it. Laid out here as the others are
@@ -213,6 +219,21 @@ float efricia(vec3 d, out vec3 col){
   vec2 c=crater(d,2.7,.26,4.)+crater(d,6.,.34,13.)+crater(d,14.,.42,29.)+crater(d,34.,.45,6.); col=mix(col,vec3(1.,.985,.97),sat(c.y*8.)*.75); col*=1.+clamp(c.x*2.2,-.25,.12);
   return a*.022+b*.006+smoothstep(.09,.0,pan)*.0022*flats+c.x*.25; }
 
+// Chione: young snow over ice that has split and healed many times. The north keeps some
+// old, slumped craters; the south has none, only folds and the three rifts, each a deep
+// blue trench between raised banks, with finer cracks running off it
+float chione(vec3 d, out vec3 col){
+  vec3 w=d+v3(d*2.1)*.10; float a=fb(w*2.2+7.,7), b=fb(w*8.+3.,6), fine=fb(d*42.,5), south=smoothstep(-.02,-.34,d.y+a*.25), h=a*.022+b*.0045+fine*.0007;
+  float belt=smoothstep(.02,.14,fb(d*1.7+44.,5)+.02), fold=rg(vec3(dot(w,vec3(.6157,.788,0.))*15.,w.z*3.2,dot(w,vec3(.788,-.6157,0.))*3.2),6); h+=south*fold*.0125+belt*(1.-south)*rg(w*7.5+20.,6)*.0085;
+  float old=(1.-south)*(1.-belt*.8); vec2 k=crater(d,3.4,.34,21.)+crater(d,8.,.42,6.)+crater(d,19.,.46,33.)+crater(d,43.,.42,12.); h+=k.x*.17*old;
+  float g1=0., up=0., g3=smoothstep(.05,.0,crack(w*17.))*south; // long faults, some old and filled, some open
+  for(int i=0;i<26;i++){ vec3 h1=h33(vec3(i,6,2)), h2=h33(vec3(i,1,8)), n=normalize(h1*2.-1.); vec3 u=d+v3(d*1.3+float(i)*3.1)*.13; float x=abs(dot(u,n)-(h2.x-.5)*1.1), wd=mix(.0022,.0075,h2.y*h2.y), live=smoothstep(.0,.14,fb(d*1.5+float(i)*5.3,4)+.02)*mix(.3,1.,h2.z); g1=max(g1,smoothstep(wd,wd*.3,x)*live); up=max(up,smoothstep(wd*3.6,wd*1.2,x)*live); }
+  h+=.0042*up*(1.-g1)-.0062*g1-.0008*g3;
+  float rift=0., bank=0., halo=0.; if(dot(d,vec3(.788,-.6157,0.))>.5){ vec2 z=vec2(d.z,dot(d,vec3(.6157,.788,0.))); for(int i=0;i<3;i++){ float e=abs(z.y-(float(i)-1.)*.17-.035*sin(z.x*9.+float(i)*2.)-.016*gn(d*20.)-.006*gn(d*55.)), on=smoothstep(.52,.34,abs(z.x)+.05*gn(d*13.+float(i)*4.)); rift=max(rift,smoothstep(.0125,.0035,e)*on); bank=max(bank,smoothstep(.040,.014,e)*on); halo=max(halo,exp(-e/.045)*on); } }
+  h+=.0075*bank*(1.-rift)-.0130*rift;
+  col=mix(vec3(.58,.62,.66),vec3(.80,.82,.835),sat(.52+a*1.3+b*.8)); col=mix(col,vec3(.50,.575,.64),belt*(1.-south)*.35); col*=.93+.16*sat(.5+fine*1.7);
+  col=mix(col,vec3(.30,.49,.62),max(g1*.70,g3*.30)); col=mix(col,vec3(.42,.63,.75),halo*.55); col=mix(col,vec3(.045,.20,.33),rift*.92); col+=vec3(.05)*sat(k.y*6.)*old; return h; }
+
 void main(){
   vec2 uv = gl_FragCoord.xy/uSize; vec3 d=dirOf(uv), c, x; float e=PI*1.3/uSize.y;
   vec3 E=normalize(vec3(-sin((uv.x-.5)*2.*PI),0.,-cos((uv.x-.5)*2.*PI))), N=cross(d,E);
@@ -252,7 +273,7 @@ uniform vec4 uM[32]; uniform vec4 uMt[32];
 uniform vec4 uPe[6], uMe[32]; // planets and moons again, measured from the eye
 uniform vec4 uG[13]; uniform vec3 uGc[13]; // glints: what is too small to see as a disc, where on the picture and how bright
 uniform vec4 uPath[6], uNearest[6]; // each orbit: its axis and how far off round; the way to its nearest point and its size
-uniform vec3 uAir; // whether the moons' air, Celithea's aurora and Kifune's ice are near enough to show
+uniform vec3 uAir; // whether the moons' air, Celithea's aurora (1) and Chione's jets (2), and Kifune's ice are near enough to show
 uniform float uFocus, uDust;
 uniform sampler3D tN, tIce; uniform samplerCube tGal; uniform sampler2D tD, tHep, tHepN, tSur, tSurN, tAvi, tCld, tCity, tBau;
 uniform sampler2DArray tMoo, tMooN, tKif; // the moons' ground, a layer each: gray, then the Avellinian four. Kifune's two
@@ -387,14 +408,15 @@ float line_(float r, float at, float s, float w){ float k=sqrt(s*s+w*w); return 
 float tauRing(float r, float w){ if(r<1.40||r>2.20) return 0.; float n=w<.02?fb3(vec3(r*60.,3.,1.),4):0., e=.012+w;
   float a=smoothstep(1.803-e,1.803+e,r)*smoothstep(2.014+e,2.014-e,r)*(.80+.5*n)*(1.-.92*line_(r,1.937,.0085,w)); a=max(a,.80*line_(r,1.700,.0100,w)); a=max(a,.65*line_(r,1.655,.0045,w)); a=max(a,.70*line_(r,2.085,.0055,w));
   return sat(max(a,.075*smoothstep(1.42,1.70,r)*smoothstep(2.18,2.09,r))); }
-const float MB[6]=float[6](1.3,.95,.9,.55,1.15,0.);
-vec3 moonSkin(int k, vec3 p, vec3 n, vec3 rd, float t){ vec4 P=uM[k]; vec3 L=normalize(uS.xyz-p), Y=vec3(0.,1.,0.); float a=uMt[k].w, m=max(uMk[k],0.); vec3 at_=normalize(n); if(m>4.5) n=ovalUp(n); if(uMk[k]<0.){ vec3 w=uLong[k]; n=normalize(squared(squared(n,w),w)); }
-  vec3 n0=n; if(m>2.5&&m<3.5){ vec3 A=tauAxis(), x=cross(A,Y); n0=n+cross(x,n)+cross(x,cross(x,n))/(1.+dot(A,Y)); } vec3 q=spin(m>4.5?at_:n0,Y,a); float nv=max(.08,-dot(n,rd)), foot=t*uPix/(P.w*nv), nl=dot(n,L); vec4 s=texA(tMoo,m,q,foot); vec3 c=s.rgb*s.rgb; vec2 g=(texA(tMooN,m,q,foot).xy-.5)*4.*MB[int(m)]; vec3 E=normalize(vec3(q.z,0.,-q.x)+1e-5), N=cross(q,E); N=normalize(n+spin(E*g.x+N*g.y,Y,-a));
+const vec3 RIFT=vec3(.7880,-.6157,0.); // the middle of Chione's rifts, in its own turn
+const float MB[7]=float[7](1.3,.95,.9,.55,1.15,1.15,0.);
+vec3 moonSkin(int k, vec3 p, vec3 n, vec3 rd, float t){ vec4 P=uM[k]; vec3 L=normalize(uS.xyz-p), Y=vec3(0.,1.,0.); float a=uMt[k].w, m=max(uMk[k],0.); vec3 at_=normalize(n); if(m>5.5) n=ovalUp(n); if(uMk[k]<0.){ vec3 w=uLong[k]; n=normalize(squared(squared(n,w),w)); }
+  vec3 n0=n; if(m>2.5&&m<3.5){ vec3 A=tauAxis(), x=cross(A,Y); n0=n+cross(x,n)+cross(x,cross(x,n))/(1.+dot(A,Y)); } vec3 q=spin(m>5.5?at_:n0,Y,a); float nv=max(.08,-dot(n,rd)), foot=t*uPix/(P.w*nv), nl=dot(n,L); vec4 s=texA(tMoo,m,q,foot); vec3 c=s.rgb*s.rgb; vec2 g=(texA(tMooN,m,q,foot).xy-.5)*4.*MB[int(m)]; vec3 E=normalize(vec3(q.z,0.,-q.x)+1e-5), N=cross(q,E); N=normalize(n+spin(E*g.x+N*g.y,Y,-a));
   vec3 lit=STAR*power(p)*shade(p,-1,-1), H=normalize(L-rd), r;
-  if(m>4.5){ vec3 sl; c=kifune(1.,q,foot,sl); N=normalize(n+spin(sl,Y,-a)); float l=sat(dot(N,L)); return c*lit*(mix(l/(l+nv)*1.1,l,.80)*.95*smoothstep(-.02,.03,nl)+.0035); }
-  if(m<.5&&uMt[k].r>1.4){ c=mix(c,vec3(.50),.62); N=normalize(mix(n,N,.42)); } // Chione, whose snow buries its craters
+  if(m>5.5){ vec3 sl; c=kifune(1.,q,foot,sl); N=normalize(n+spin(sl,Y,-a)); float l=sat(dot(N,L)); return c*lit*(mix(l/(l+nv)*1.1,l,.80)*.95*smoothstep(-.02,.03,nl)+.0035); }
   if(m<.5) return c*uMt[k].rgb*lit*(sat(dot(N,L))*1.15+.005);
   if(foot<.005) c*=1.+fb3(q*230.,4)*.38*(1.-foot/.005);
+  if(m>4.5) return c*lit*(sat(dot(N,L))*.92*smoothstep(-.03,.05,nl)+.004)+lit*vec3(.30,.55,.75)*pow(1.-nv,3.5)*.05*sat(nl+.1);
   if(m<1.5){ r=c*lit*sat(dot(N,L))*1.08; float beat=.72+.28*sin(uTime*.9+fb3(q*5.,2)*11.); r+=(vec3(3.6,.80,.10)*s.a*s.a+vec3(1.1,.14,.01)*s.a*.45)*beat*(1.15-.95*sat(nl*2.6)); }
   else if(m<2.5){ r=c*lit*sat(dot(N,L))*1.20; float h=sat(dot(N,H)); r+=lit*s.a*(pow(h,70.)*.62+pow(h,11.)*.050)*smoothstep(-.02,.12,nl)+lit*vec3(.45,.60,.90)*pow(1.-nv,4.)*.13*sat(nl+.15)*s.a; }
   else if(m<3.5){ // the black ocean: the star on it, the ring's shadow, and by night the lights in the water and the ring's dust burning up
@@ -428,6 +450,17 @@ vec3 iceStream(vec3 rd, float hit){ mat3 R=uR[4]; vec3 a=R*(-uPe[4].xyz)/MM, o=v
   for(int i=0;i<30;i++){ vec3 p=o+d*(t0+st*(float(i)+jit)), u=(p-ICE0)/ICE; vec2 g=texture(tIce,u).rg; float s=g.r; if(s<.02) continue; s*=s; s*=s; float age=(g.g*8000.-uTime*480.)/520.; s*=.22+1.9*pow(sat(.5+1.15*fb3(vec3(p.y*1.5,age,p.z*1.5),3)),1.6); vec3 e=smoothstep(0.,.12,u)*smoothstep(0.,.12,1.-u); s*=e.x*e.y*e.z;
     vec3 h=vec3(-4.122,0.,0.)-p; float k=dot(h,l); if(k>0.) s*=smoothstep(2.70,2.88,length(h-l*k)); h=vec3(4.478,0.,0.)-p; k=dot(h,l); if(k>0.) s*=smoothstep(2.50,2.68,length(h-l*k)); sum+=s*st; }
   return vec3(.90,.98,1.08)*STAR*power(uP[4].xyz)*pow(sum,.80)*.42; }
+
+const vec3 JET[18]=vec3[18](${JETS.map(v => `vec3(${v.map(n => n.toFixed(5))})`)}); // where each of Chione's jets leaves the ground, and which way
+// Chione's eruptions: jets of vapor and ice along its rifts, most of it thrown clear of
+// the moon and into the ring. Each is a narrow cone, summed where the ray passes nearest
+// its middle, and flickers as gusts go up it
+vec3 jets(vec3 rd, float hit){ int k=int(uBound[5].x); vec4 P=uMe[k]; if(P.w<uPix*length(P.xyz)*6.) return vec3(0.); float tc=dot(P.xyz,rd); vec3 m=P.xyz-rd*tc; if(tc<0.||dot(m,m)>P.w*P.w*45.) return vec3(0.);
+  vec3 Y=vec3(0.,1.,0.), w=uM[k].xyz, L=spin(normalize(uS.xyz-w),Y,uMt[k].w), o=spin(-P.xyz,Y,uMt[k].w)/P.w, d=spin(rd,Y,uMt[k].w); vec3 b=o-RIFT*1.7; float bd=dot(b,d); if(dot(b,b)-bd*bd>1.5) return vec3(0.); float end=hit>0.?hit/P.w:1e9, s=0.;
+  for(int i=0;i<9;i++){ float f=float(i); vec3 u=JET[i*2], V=JET[i*2+1], q=o-u; float c=dot(d,V), n=max(1.-c*c,.02), t=(c*dot(q,V)-dot(q,d))/n; if(t>end||t<0.) continue; vec3 p=q+d*t; float h=dot(p,V); if(h<0.||h>2.2) continue; float r=length(p-V*h), wide=.012+.12*h; if(r>wide*2.6) continue; float beat=.45+.55*sin(uTime*(.5+.13*f)+f*2.3)*.5+.35;
+    float g=exp(-r*r/(wide*wide)), core=exp(-r*r/(wide*wide*.12)); vec3 a=o+d*t; float sb=dot(a,L), sun=sb>0.?1.:smoothstep(.96,1.04,length(a-L*sb));
+    s+=(g*.55+core*.9)*wide/sqrt(n)*beat*(.55+.9*sat(.5+fb3(vec3(f*7.+r*6.,h*5.-uTime*.9,f),3)))/(wide*wide*17.+.05)*pow(sat(1.-h/2.2),1.5)*smoothstep(0.,.02,h)*sun; }
+  return s<=0.?vec3(0.):vec3(.84,.94,1.06)*STAR*power(w)*shade(w,-1,-1)*s*.34; }
 
 // Taurelia's ring, before or behind the moon: its light, and how much it hides
 vec4 moonRing(vec3 rd, float hit){ vec4 P=uMe[3]; vec3 A=tauAxis(); float k=dot(rd,A), t=dot(P.xyz,A)/k; if(t<=0.||(hit>0.&&t>hit)) return vec4(0.); vec3 v=rd*t-P.xyz; float r=length(v)/P.w; if(r<1.40||r>2.20) return vec4(0.); float w=t*uPix/P.w*mix(1.,1./max(abs(k),.05),abs(dot(v/(r*P.w),normalize(rd-A*k)))), a=tauRing(r,w*.7); a=1.-pow(1.-min(a,.98),min(4.,.5/max(abs(k),.05)));
@@ -466,7 +499,7 @@ vec4 disc(vec3 p, vec3 rd, float t){ float r=length(p.xz), R=nr(r); if(R<1.9||R>
 float ringLight(vec3 p, vec3 rd, out float fw){ vec4 P=uP[5]; vec3 L=normalize(uS.xyz-p), q=P.xyz-p; float t=dot(q,L); fw=.75+1.1*pow(sat(dot(rd,L)),4.); return t>0.?smoothstep(P.w*.93,P.w*1.07,length(q-L*t)):1.; }
 vec4 ringIn(vec3 p, vec3 rd, float mu){ vec4 P=uP[5]; float r=length(p-P.xyz)/P.w; if(r<1.48||r>2.68) return vec4(0.); float px=length(p-uEye)*uPix/P.w, n=fb3(vec3(r*9.,3.,1.),3), m=px<.02?fb3(vec3(r*70.,8.,2.),3):0.;
   float d=smoothstep(1.48,1.56,r)*smoothstep(2.67,2.62,r)*(1.+.8*n+.35*m); vec3 g=(r-vec3(1.83,2.21,2.52))/vec3(.014,.024,.011); d*=1.-.85*max(exp(-g.x*g.x),max(exp(-g.y*g.y),exp(-g.z*g.z)));
-  float fw, k=ringLight(p,rd,fw); return vec4(vec3(.62,.86,1.02)*STAR*power(p)*k*fw*.62,1.-exp(-.017*max(d,0.)/max(mu,.06))); }
+  float fw, k=ringLight(p,rd,fw); return vec4(vec3(.62,.86,1.02)*STAR*power(p)*k*fw*.62,1.-exp(-.017*max(d,0.)/max(mu,.13))); }
 vec4 ringOut(vec3 p, vec3 rd, float mu){ vec4 P=uP[5]; float r=length(p-P.xyz)/P.w; if(r<3.2||r>6.3) return vec4(0.); float d=smoothstep(3.22,3.62,r)*exp(-max(0.,r-3.45)/.85)*smoothstep(6.2,4.6,r); d*=max(.4,1.+.7*fb3((p-P.xyz)/P.w*vec3(.9)+3.,3));
   float fw, k=ringLight(p,rd,fw); return vec4(vec3(.17,.38,.92)*STAR*power(p)*k*fw*.95,1.-exp(-.017*d/max(mu,.11))); }
 // where a ray meets each, and the two laid one over the other; tg, the nearer
@@ -517,7 +550,7 @@ void main(){
   float rs=uB.w, RL=rs*15.; vec3 q=ro-uB.xyz; float b=dot(q,rd), k2=dot(q-rd*b,q-rd*b), h=RL*RL-k2; float base=0.;
   bool by=h>0.&&-b+sqrt(max(h,0.))>0.; float t0=by?max(0.,-b-sqrt(h)):1e4; bool stop=stretch(ro,rd,t0,0.,col,tr);
   // air and auroras, on the straight way only: too small to matter seen round the hole, and dear to work out twice
-  if(!by||stop){ col+=halo(ro,rd,gEnd); if(uAir.x>0.){ col+=moonAir(vec3(0.),rd,gEnd); vec4 g=moonRing(rd,gEnd); col=mix(col,g.rgb,g.a); tr*=1.-g.a; } if(uAir.y>0.) col+=aurora(ro,rd,gEnd); if(uAir.z>0.) col+=iceStream(rd,gEnd); }
+  if(!by||stop){ col+=halo(ro,rd,gEnd); if(uAir.x>0.){ col+=moonAir(vec3(0.),rd,gEnd); vec4 g=moonRing(rd,gEnd); col=mix(col,g.rgb,g.a); tr*=1.-g.a; } if(uAir.y>0.&&uAir.y!=2.) col+=aurora(ro,rd,gEnd); if(uAir.y>1.5) col+=jets(rd,gEnd); if(uAir.z>0.) col+=iceStream(rd,gEnd); }
   if(by&&!stop){ // near Umbra Magna: from the edge of its reach, follow the light round it.
     // Nothing else stands within that reach (scene.ts sees to it), so the light is only
     // turned here: the star, the dust and the sky are met again beyond
@@ -571,6 +604,36 @@ void main(){ int i=gl_InstanceID; float a=float(gl_VertexID>>1)/N*2.*PI, side=fl
   e+=normalize(cross(t,e))*side*2.6*wide*uPix*D; vec3 v=transpose(uCam)*e; float z=-v.z; gl_Position=vec4((v.x*uFoc+uShift.x*z)/uAsp,v.y*uFoc+uShift.y*z,(uFar/(uFar-uNear))*(z-uNear)*2.-z,z); }`
 export const ORBIT_FRAG = `#version 300 es
 precision highp float; in float vX, vL; layout(location=0) out vec4 o; void main(){ o=vec4(vec3(.55,.72,1.)*vL*exp(-vX*vX),0.); }`
+
+// --- what Chione throws out, on its way into Celithea's outer ring ---
+// Strands, each the path of ice from one of the jets. It leaves straight; the magnetic
+// field, which turns with the planet and so faster than Chione goes round, takes hold of
+// it and carries it off ahead of the moon; along the field it swings to and fro across
+// the ring's own plane and settles there, drifting outward. No two leave alike, so they
+// part as they go. Measured from the planet, and the planet from the eye (uOff): out
+// here, places in the whole system are too coarse to take a direction from
+export const STRANDS = 153, STREAM_STEPS = 130
+export const STREAM_VERT = `#version 300 es
+precision highp float; const float N=${STREAM_STEPS}.;
+uniform vec3 uAxis, uTip, uOff, uJet[18]; uniform mat3 uCam; uniform float uFoc, uAsp, uNear, uFar, uPix; uniform vec2 uShift; uniform vec4 uS, uP[6], uChione; out vec3 vX; out vec3 vC;
+float rnd(float n){ return fract(sin(n*12.9898+4.1)*43758.5453); }
+// where on its way a strand is after a time; one is how long the field takes to gain a radian on the moon
+vec3 way(float t, vec3 u, vec3 V, float speed, float hold, float out_){ float R=uP[5].w, r0=length(uChione.xyz), f=t-hold*(1.-exp(-t/hold)); vec3 a=uChione.xyz/r0, b=cross(uAxis,a), d=a*cos(f)+b*sin(f);
+  float kz=2.7, fade=(1.+1.25*t)*exp(-1.25*t), tilt=-dot(d,uTip)/dot(uAxis,uTip), tilt0=-dot(a,uTip)/dot(uAxis,uTip), r=r0+R*out_*(1.-exp(-t/1.2))+dot(V,a)*speed*R*t*exp(-t*5.); // tilt: how far the ring's plane stands over the equator there
+  float z=r*tilt-r0*tilt0*cos(kz*t)*fade+dot(V,uAxis)*speed*R*sin(kz*t)/kz*fade; return d*r+uAxis*z+b*dot(V,b)*speed*R*t*exp(-t*5.)+u*uChione.w*exp(-t*1.5); }
+void main(){ float i=float(gl_InstanceID), j=mod(i,9.), s=float(gl_VertexID>>1)/N, side=float(gl_VertexID&1)*2.-1., t=pow(s,2.3)*2.7; int J=int(j)*2; vec3 u=uJet[J], V=uJet[J+1];
+  // most keep close to the jet's middle, a few stray wide
+  float g=rnd(i+.3)*6.2832, st=.34*pow(rnd(i+7.7),1.7); vec3 e1=normalize(cross(V,vec3(.3,.9,.2))), e2=cross(V,e1); V=normalize(V+(e1*cos(g)+e2*sin(g))*st);
+  float speed=.62*(.70+.62*rnd(i+31.1)), hold=.24*(.6+1.0*rnd(i+53.9)), out_=.35+1.45*rnd(i+71.3)*rnd(i+17.9), R=uP[5].w; vec3 q=way(t,u,V,speed,hold,out_), T=way(t+.0006+t*.004,u,V,speed,hold,out_)-q, e=q+uOff, p=q+uP[5].xyz; float far=length(e), gone=speed*t+3.5*(t-hold*(1.-exp(-t/hold)));
+  float w0=uChione.w*(.02+.07*min(gone/.05,1.))+R*(.018+.075*rnd(i+3.1)*rnd(i+3.1))*(1.-exp(-gone*.7)), w=max(w0,far*uPix*1.1), pace=speed+3.5*(1.-exp(-t/hold));
+  vec3 L=uS.xyz-p; float D=length(L); L/=D; float al=dot(q,L), sun=al>0.?1.:smoothstep(.95,1.05,length(q-L*al)/R), r=2.55*pow(D/6.4,.87);
+  vC=mix(vec3(.84,.94,1.05),vec3(.18,.40,.98),1.-exp(-gone/1.5))*vec3(.70,.83,1.)*1.45*pow(r/3.,-.30)*sun*(.16+2.6*pow(rnd(i+91.7),3.)); // white while it is thick, blue once the grains are apart
+  vC*=.017*pow(R*.02/w0,.22)*pow(1./pace,.45)*smoothstep(-.02,.035,gone)*mix(.34,1.,smoothstep(5.,70.,length(uChione.xyz+uOff)/uChione.w))*w0/w*exp(-t/1.35)*smoothstep(2.7,1.5,t)*smoothstep(0.,.0015,t)*smoothstep(.02,.22,length(cross(normalize(T),e))/far)*smoothstep(.22,.05,w/far);
+  vX=vec3(side*2.1,t,i); e+=normalize(cross(T,e))*side*2.1*w; vec3 v=transpose(uCam)*e; float z=-v.z; gl_Position=vec4((v.x*uFoc+uShift.x*z)/uAsp,v.y*uFoc+uShift.y*z,(uFar/(uFar-uNear))*(z-uNear)*2.-z,z); }`
+export const STREAM_FRAG = `#version 300 es
+precision highp float; precision highp sampler3D; in vec3 vX; in vec3 vC; uniform sampler3D tN; uniform float uTime; layout(location=0) out vec4 o;
+// the gusts travel at the ice's own pace: the field gains a radian in 226 seconds of ours
+void main(){ float a=vX.y-uTime/226.; float n=mix(texture(tN,vec3(a*7.,vX.z*.137,.2)).r,texture(tN,vec3(a*1.1,vX.z*.137,.6)).r,smoothstep(.04,.45,vX.y)); o=vec4(vC*max(exp(-vX.x*vX.x)-.0122,0.)*(.15+1.9*smoothstep(.30,.74,n)),0.); }`
 
 // --- the dust round the disc ---
 // The disc itself is a flat sheet (disc, above), sharp and cheap. This is the thinner

@@ -10,7 +10,7 @@
 // Celithea would be out of sight of everything else. Periods, tilts and the
 // pair's 4.1 to 1 balance are the Talopedia's.
 import data from '../data/ignis.json'
-import { VERT, NOISE3, GALAXY, DUST, GROUNDS, bake, CLOUDS, SCENE, ROCK_VERT, ROCK_FRAG, ORBIT_VERT, ORBIT_FRAG, HAZE, HAZE_OVER, SHEET_VERT, SHEET_FRAG, DOWN, UP, TONE, FINISH } from './shaders'
+import { VERT, NOISE3, GALAXY, DUST, GROUNDS, bake, CLOUDS, SCENE, ROCK_VERT, ROCK_FRAG, ORBIT_VERT, ORBIT_FRAG, HAZE, HAZE_OVER, STREAM_VERT, STREAM_FRAG, STREAM_STEPS, STRANDS, JETS, SHEET_VERT, SHEET_FRAG, DOWN, UP, TONE, FINISH } from './shaders'
 
 export interface Body {
   id: string; name: string; kind: string; type: string; of?: string
@@ -108,7 +108,7 @@ const GLINT = BODIES.filter(b => b.kind === 'planet' || b.kind === 'moon').map(b
 
 // which painted ground a moon has: the gray one, one of the Avellinian four, Orihime's own, or
 // (unnamed) the gray one on a lump
-const GROUND: Record<string, number> = { selene: 0, virella: 1, corvessia: 2, taurelia: 3, 'nuova-efricia': 4, orihime: 5, chione: 0 }
+const GROUND: Record<string, number> = { selene: 0, virella: 1, corvessia: 2, taurelia: 3, 'nuova-efricia': 4, chione: 5, orihime: 6 }
 
 // which way each lump is longest
 const LONG = MOONS.flatMap((_, i) => norm([seed(i * 3.1 + 900) - 0.5, seed(i * 3.1 + 901) - 0.5, seed(i * 3.1 + 902) - 0.5]))
@@ -204,7 +204,7 @@ export class IgnisScene {
   async load(assets: Promise<Assets>, progress: (v: number) => void = () => {}) {
     const gl = this.gl, rest = () => this.settled(), strip = (s: number) => (s % 4 === 3 ? rest() : new Promise<void>(r => { gl.flush(); setTimeout(r, 0) })) // four strips at a time, so a slow card is never far behind
     this.build('noise', VERT, NOISE3); this.build('galaxy', VERT, GALAXY); this.build('dust', VERT, DUST); for (const g of GROUNDS) this.build(g, VERT, bake(g)); this.build('clouds', VERT, CLOUDS)
-    this.build('scene', VERT, SCENE); this.build('rock', ROCK_VERT, ROCK_FRAG); this.build('orbit', ORBIT_VERT, ORBIT_FRAG); this.build('haze', VERT, HAZE); this.build('over', VERT, HAZE_OVER); this.build('sheet', SHEET_VERT, SHEET_FRAG); this.build('down', VERT, DOWN); this.build('up', VERT, UP); this.build('tone', VERT, TONE); this.build('finish', VERT, FINISH)
+    this.build('scene', VERT, SCENE); this.build('rock', ROCK_VERT, ROCK_FRAG); this.build('orbit', ORBIT_VERT, ORBIT_FRAG); this.build('stream', STREAM_VERT, STREAM_FRAG); this.build('haze', VERT, HAZE); this.build('over', VERT, HAZE_OVER); this.build('sheet', SHEET_VERT, SHEET_FRAG); this.build('down', VERT, DOWN); this.build('up', VERT, UP); this.build('tone', VERT, TONE); this.build('finish', VERT, FINISH)
     await this.built(); progress(0.15); await rest()
     const f = gl.createFramebuffer()!, N = this.small ? 64 : 128
     gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND)
@@ -254,7 +254,7 @@ export class IgnisScene {
     }
     // the moons, in layers of one picture; the four with ground of their own are
     // painted once the section is up (paintOn), so they do not hold it back
-    const Mo = this.small ? 1024 : 2048, layers = () => { const t = gl.createTexture()!; gl.bindTexture(gl.TEXTURE_2D_ARRAY, t); gl.texStorage3D(gl.TEXTURE_2D_ARRAY, Math.log2(Mo) + 1, gl.RGBA8, Mo, Mo / 2, 5); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.REPEAT], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]] as const) gl.texParameteri(gl.TEXTURE_2D_ARRAY, k, v); return t }
+    const Mo = this.small ? 1024 : 2048, layers = () => { const t = gl.createTexture()!; gl.bindTexture(gl.TEXTURE_2D_ARRAY, t); gl.texStorage3D(gl.TEXTURE_2D_ARRAY, Math.log2(Mo) + 1, gl.RGBA8, Mo, Mo / 2, 6); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.REPEAT], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]] as const) gl.texParameteri(gl.TEXTURE_2D_ARRAY, k, v); return t }
     this.tex.moo = layers(); this.tex.mooN = layers()
     const mf = gl.createFramebuffer()!, moonStrip = (layer: number, s: number, of: number) => {
         gl.bindFramebuffer(gl.FRAMEBUFFER, mf); gl.framebufferTextureLayer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, this.tex.moo, 0, layer); gl.framebufferTextureLayer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT1, this.tex.mooN, 0, layer); gl.drawBuffers([gl.COLOR_ATTACHMENT0, gl.COLOR_ATTACHMENT1])
@@ -266,9 +266,9 @@ export class IgnisScene {
     for (let s = 0; s < 16; s++) { moonStrip(0, s, 16); await strip(s) }
     // a program's first use holds the whole browser up while the card gets it ready,
     // so each is used once here, with a breath between, and not first on a journey
-    for (let k = 1; k < 5; k++) { moonStrip(k, 0, MOON_STRIPS); await rest() }
+    for (let k = 1; k < 6; k++) { moonStrip(k, 0, MOON_STRIPS); await rest() }
     moonMips()
-    for (let k = 1; k < 5; k++) for (let s = 1; s < MOON_STRIPS; s++) this.toPaint.push(() => moonStrip(k, s, MOON_STRIPS))
+    for (let k = 1; k < 6; k++) for (let s = 1; s < MOON_STRIPS; s++) this.toPaint.push(() => moonStrip(k, s, MOON_STRIPS))
     this.toPaint.push(() => moonMips([this.tex.moo]), () => moonMips([this.tex.mooN]), () => { gl.deleteFramebuffer(mf); this.moonsUp = true })
     await paint('clouds', this.small ? 1024 : 2048, ['cld']); progress(0.85)
     {
@@ -364,6 +364,7 @@ export class IgnisScene {
 
   // Go to a body and stay with it, seen from its lit side
   go(id: string | null, close = 5.2) {
+    const other = !!this.focus && this.focus !== id
     this.focus = id; this.hold = null; this.loose = false
     if (!id) { this.goal = structuredClone(HOME); this.unwind(); return }
     const p = this.at(id), s = this.at('ignis-prime'), r = this.sizeOf(id), k = bodyOf(id).kind
@@ -371,7 +372,7 @@ export class IgnisScene {
     // the pair side on, Umbra Magna to the right; and
     // the hole with the star beyond it, far enough back to see how small it is
     if (k === 'star' || k === 'hole') { const h = this.at('umbra-magna'); yaw = Math.atan2(h[0] - s[0], h[2] - s[2]) / RAD - (k === 'star' ? 72 : 36) }
-    const away = this.view.dist > r * 12 || len(add(this.view.target, p, -1)) > r * 12 // come from elsewhere: it may be turned unseen
+    const away = other || this.view.dist > r * 12 || len(add(this.view.target, p, -1)) > r * 12 // come from elsewhere: it may be turned unseen
     if (SHOWN[id] && away) this.face(id, ...SHOWN[id], yaw)
     // Taurelia with its crater in view and in daylight (CRATER, its longitude)
     if (id === 'taurelia' && away) { const i = MOONS.findIndex(m => m.id === id), L = norm(add(s, p, -1)), w = add([Math.sin(yaw * RAD), 0, Math.cos(yaw * RAD)], L, 0.45); this.moonTurn[i] = CRATER * RAD - Math.atan2(-w[2], w[0]) + this.moonAng[i] }
@@ -379,6 +380,8 @@ export class IgnisScene {
       const y = yaw * RAD, side: V3 = [Math.cos(y), 0, -Math.sin(y)], turn = (i: number, f: (X: V3) => number) => { let best = -9, at = 0; for (let s = 0; s < TAU; s += 0.03) { const k = f(this.stand(i, s)[0]); if (k > best) { best = k; at = s } } return at }
       // Kifune with both in view side by side, Orihime to the right and a little nearer; Celithea with the crown, and so the outer ring, leaning to one side
       if (id === 'kifune') { const i = PLANETS.findIndex(b => b.id === id); this.moonAng[BOUND[i][0]] = turn(i, X => dot(X, side) + 0.25 * dot(X, [Math.sin(y), 0, Math.cos(y)])) }
+      // Chione with its rifts at the sunlit edge, so the jets stand against the dark
+      if (id === 'chione') { const i = MOONS.findIndex(m => m.id === id), L = norm(add(s, p, -1)), v: V3 = [Math.sin(y), 0, Math.cos(y)], w = add(norm(add(L, v, -dot(L, v))), v, 0.12); this.moonTurn[i] = -Math.atan2(-w[2], w[0]) + this.moonAng[i] }
       if (id === 'celithea') { const i = PLANETS.findIndex(b => b.id === id); this.spin[i] = turn(i, X => -dot(X, side) + 0.3 * dot(X, [Math.sin(y), 0, Math.cos(y)])) }
     }
     this.goal = { target: [...p] as V3, dist: r * (k === 'hole' ? 66 : k === 'star' ? 11.5 : id === 'baunerth' ? 7.5 : id === 'kifune' ? 4.4 : id === 'celithea' ? 10 : id === 'hephae' ? 4.6 : close * 1.25), yaw, pitch: k === 'hole' ? 12 : k === 'star' ? 22 : id === 'avium' ? 8 : id === 'taurelia' ? 26 : id === 'celithea' ? 4 : 13 }
@@ -460,8 +463,8 @@ export class IgnisScene {
   // --- between the Map and here ---
   private moonsUp = false // every moon has its ground
   private toPaint: (() => void)[] = [] // what is left of that, in pieces small enough to share a frame with the picture
-  // one a frame, or a few when Baunerth or a moon of its is open and they are wanted
-  paintOn() { const f = this.focus && bodyOf(this.focus); for (let n = f && (f.id === 'baunerth' || f.of === 'baunerth') ? 4 : 1; n > 0; n--) this.toPaint.shift()?.() }
+  // one a frame, or a few when Baunerth, Celithea or a moon of theirs is open and they are wanted
+  paintOn() { const f = this.focus && bodyOf(this.focus); for (let n = f && [f.id, f.of].some(x => x === 'baunerth' || x === 'celithea') ? 4 : 1; n > 0; n--) this.toPaint.shift()?.() }
   whole = 1 // how much of Avium's own globe is drawn: none while the Map's square is still curling round it
   private near = false // close to Avium on the way, so the dust before it thins
   private sheetMesh: { vao: WebGLVertexArrayObject; n: number } | null = null
@@ -525,9 +528,9 @@ export class IgnisScene {
     const paths = (u: (n: string) => WebGLUniformLocation | null) => { gl.uniform4fv(u('uPath'), PATHS.flatMap(q => [...q.up, q.e])); gl.uniform4fv(u('uNearest'), PATHS.flatMap(q => [...q.near, q.size])) }
     this.drawn += (this.lines - this.drawn) * 0.14
     let u = this.use('scene'); share(u); gl.uniform2f(u('uRes'), w, h); gl.uniform1f(u('uPix'), pix); gl.uniform1i(u('uSteps'), this.small ? 70 : 90); gl.uniform1f(u('uDust'), dust); // clear space round Avium on the way to and from the Map
-     gl.uniform1f(u('uFocus'), focus); gl.uniform3f(u('uAir'), Math.max(this.spot('virella').r, this.spot('taurelia').r) > 1.5 ? 1 : 0, this.spot('celithea').r > 1.5 ? 1 : 0, this.spot('kifune').r > 3 ? 1 : 0); paths(u)
-    const rot: number[] = []; let aur: V3 = [0, 1, 0], tip: V3 = [0, 1, 0]
-    PLANETS.forEach((p, i) => { const [X, ax, Z] = this.stand(i); rot.push(X[0], ax[0], Z[0], X[1], ax[1], Z[1], X[2], ax[2], Z[2]); if (p.id === 'celithea') { aur = norm(add(ax, X, Math.tan(30 * RAD))); tip = norm(add(ax, X, Math.tan(20 * RAD))) } }) // the magnetic pole, 30 degrees from the pole, and the outer ring's axis, 20
+     gl.uniform1f(u('uFocus'), focus); gl.uniform3f(u('uAir'), Math.max(this.spot('virella').r, this.spot('taurelia').r) > 1.5 ? 1 : 0, (this.spot('celithea').r > 1.5 ? 1 : 0) + (this.spot('chione').r > 4 ? 2 : 0), this.spot('kifune').r > 3 ? 1 : 0); paths(u)
+    const rot: number[] = []; let aur: V3 = [0, 1, 0], tip: V3 = [0, 1, 0], axis: V3 = [0, 1, 0]
+    PLANETS.forEach((p, i) => { const [X, ax, Z] = this.stand(i); rot.push(X[0], ax[0], Z[0], X[1], ax[1], Z[1], X[2], ax[2], Z[2]); if (p.id === 'celithea') { axis = ax; aur = norm(add(ax, X, Math.tan(30 * RAD))); tip = norm(add(ax, X, Math.tan(20 * RAD))) } }) // the magnetic pole, 30 degrees from the pole, and the outer ring's axis, 20
     gl.uniformMatrix3fv(u('uR'), false, rot); gl.uniform3fv(u('uAur'), aur); gl.uniform3fv(u('uTip'), tip); gl.uniform3fv(u('uFace'), norm(add(this.at('umbra-magna'), this.at('ignis-prime'), -1))); gl.uniform3fv(u('uBound'), BOUND.flat()); gl.uniform4fv(u('uPe'), PLANETS.flatMap(p => [...add(this.solid(p.id), eye, -1), v4(p.id)[3]])); gl.uniform4fv(u('uMe'), MOONS.flatMap((m, i) => [...add(this.moonPos[i], eye, -1), m.r]))
     const k = h / Math.max(1, this.canvas.clientHeight), G = GLINT.flatMap(({ b }) => { const s = this.spot(b.id), on = !s.hidden && (b.kind !== 'moon' || this.apart(b, s)), v = Math.max(0, Math.min(1, (2.6 - s.r) / 1.4)); return [s.x * k, h - s.y * k, on ? v * (b.kind === 'moon' ? 0.5 : 1.15) : 0, (b.kind === 'moon' ? 1.3 : 2.2) * k] })
     gl.uniform4fv(u('uG'), G); gl.uniform3fv(u('uGc'), GLINT.flatMap(g => g.c)); gl.uniform4fv(u('uM'), MOONS.flatMap((m, i) => [...this.moonPos[i], m.r])); gl.uniform4fv(u('uMt'), MOONS.flatMap((m, i) => [...m.tint, -this.moonAng[i] + this.moonTurn[i]]))
@@ -538,6 +541,10 @@ export class IgnisScene {
     if (this.drawn > 0.01) {
       u = this.use('orbit'); share(u); paths(u); gl.uniform1f(u('uAsp'), w / h); gl.uniform1f(u('uPix'), pix); gl.uniform1f(u('uLines'), this.drawn); gl.uniform1f(u('uFocus'), focus); gl.uniform1f(u('uDust'), dust); gl.uniform1fv(u('uLit'), this.lit)
       gl.bindVertexArray(this.vao); gl.depthMask(false); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 2 * 2049, 6); gl.disable(gl.BLEND); gl.depthMask(true)
+    }
+    if (len(add(this.at('celithea'), eye, -1)) < bodyOf('celithea').show!.r * 300) { // near it, even with the planet itself behind the eye
+      u = this.use('stream'); share(u); gl.uniform1f(u('uAsp'), w / h); gl.uniform1f(u('uPix'), pix); gl.uniform3fv(u('uAxis'), axis); gl.uniform3fv(u('uTip'), tip); const m = MOONS.findIndex(m => m.id === 'chione'), a = this.moonAng[m] - this.moonTurn[m]; gl.uniform3fv(u('uJet'), JETS.flatMap(([x, y, z]) => [x * Math.cos(a) + z * Math.sin(a), y, -x * Math.sin(a) + z * Math.cos(a)])); gl.uniform3fv(u('uOff'), add(this.at('celithea'), eye, -1)); gl.uniform4fv(u('uChione'), [...add(this.at('chione'), this.at('celithea'), -1), this.sizeOf('chione')]); bind(u, 'tN', this.tex.noise, 0, gl.TEXTURE_3D)
+      gl.bindVertexArray(this.vao); gl.depthMask(false); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 2 * (STREAM_STEPS + 1), STRANDS); gl.disable(gl.BLEND); gl.depthMask(true)
     }
     gl.disable(gl.DEPTH_TEST)
     this.thin += ((focus ? 1 : 0) - this.thin) * 0.06
