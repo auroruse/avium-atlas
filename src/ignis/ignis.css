@@ -100,10 +100,10 @@ button.ig-link { width: 100%; align-items: center; justify-content: flex-start; 
 .ig-el.is-long { font-size: 11px; }
 
 /* a planet's figures, three abreast in a section (panel.ts, figures) */
-.ig-figs { display: grid; grid-template-columns: 1.24fr 1fr 0.96fr; padding: 11px 0 12px; }
+.ig-figs { display: grid; grid-template-columns: 1.24fr 1fr 0.96fr; row-gap: 11px; padding: 11px 0 12px; }
 .ig-fig { position: relative; min-width: 0; padding: 0 6px 0 15px; }
-.ig-fig + .ig-fig { padding-left: 13px; }
-.ig-fig + .ig-fig::before { content: ''; position: absolute; left: 0; top: 2px; bottom: 2px; width: 1px; background: rgba(255,255,255,0.09); }
+.ig-fig:not(:nth-child(3n + 1)) { padding-left: 13px; }
+.ig-fig:not(:nth-child(3n + 1))::before { content: ''; position: absolute; left: 0; top: 2px; bottom: 2px; width: 1px; background: rgba(255,255,255,0.09); }
 .ig-fig > span { display: block; font-size: 11.5px; line-height: 1.3; color: #9aa0a6; white-space: nowrap; }
 .ig-fig > b { display: block; margin-top: 3px; font-size: 14.5px; font-weight: 600; line-height: 1.25; letter-spacing: -0.015em; color: #fff; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .ig-fig.has-more { cursor: default; outline: none; }

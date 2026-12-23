@@ -30,7 +30,7 @@ const about = (text: string, slug: string) =>
 
 // Each body's colour in the sidebar and the lists
 export const DOT: Record<string, string> = {
-  'ignis-prime': '#cfe2ff', 'umbra-magna': '#000', hephae: '#77736e', surtara: '#d9a04a', avium: '#4f8fe8', baunerth: '#e6e0c6', argentis: '#c3d6e6', celithea: '#22b5ab', selene: '#b9b7b3', virella: '#b5c24a', corvessia: '#3d4452', taurelia: '#e08a3c', 'nuova-efricia': '#b79ae0',
+  'ignis-prime': '#cfe2ff', 'umbra-magna': '#000', hephae: '#77736e', surtara: '#d9a04a', avium: '#4f8fe8', baunerth: '#e8eef4', kifune: '#dfe6ec', celithea: '#3fae86', selene: '#b9b7b3', virella: '#b5c24a', corvessia: '#3d4452', taurelia: '#1f6f7d', 'nuova-efricia': '#b79ae0', chione: '#dbe8ee',
 }
 
 const first = (v?: string | string[]) => (Array.isArray(v) ? v[0] : v)?.replace(/\s*\(sidereal\)/, '')
@@ -64,21 +64,20 @@ function atmosphere(F: Facts): string {
 }
 
 const TEXT: Record<string, string> = {
-  'ignis-prime': "Ignis Prime, the system's sole source of light and heat, is a late A-type main-sequence star. Its heat gives it a white-blue hue in Avium's sky and a spectrum rich in ultraviolet radiation. It is currently just over halfway through its hydrogen-burning phase.",
-  'umbra-magna': 'Umbra Magna, the companion of Ignis Prime, is a non-accreting black hole. Although it is invisible in visible light, its gravity strongly influences the orbital dynamics of the system. The pair form a close binary, orbiting the Ignian Barycenter, their common center of mass.',
   virella: "Virella is the innermost of the four Avellinian moons and the most volcanically active body in the Ignis system. Tidal flexing induced by Baunerth's gravity heats the moon's interior, sustaining several hundred volcanic centers and lava lakes. Its surface is composed mainly of sulfur compounds and olivine-rich silicate rock, which produce its yellow and green coloration. The near absence of impact craters indicates continuous resurfacing by lava flows. Eruption plumes of sulfur dioxide reach altitudes of several hundred kilometers.",
   corvessia: 'Corvessia is the second of the four Avellinian moons by distance from Baunerth and has one of the lowest albedos of any body in the Ignis system. Its crust consists of water ice covered by a layer of dark carbon compounds and is inferred to overlie a global subsurface ocean. Tidal stress from Baunerth fractures the crust along linear features up to several thousand kilometers in length, through which liquid water rises and freezes as bright, relatively clean ice.',
-  taurelia: "Taurelia is the third of the four Avellinian moons by distance from Baunerth and the largest of the planet's 17 natural satellites. It is the only natural satellite in the Ignis system known to have a dense atmosphere, composed primarily of nitrogen and methane. Ultraviolet radiation from Ignis Prime converts methane in the upper atmosphere into tholins, which form the orange haze that obscures much of the surface. Liquid methane forms rivers and seas, the largest of which lie at high latitudes, while dune fields cover the equatorial region.",
+  taurelia: 'Taurelia is the third of the four Avellinian moons by distance from Baunerth and the largest natural satellite of the planet. Taurelia, Corvessia, and Virella are in a 1:2:4 orbital resonance, which maintains the eccentricity of their orbits and causes tidal heating.',
   'nuova-efricia': "Nuova Efricia is the outermost of the four Avellinian moons. Its surface is covered by deposits of sodium chloride and other salts left by an ancient ocean, which froze and gradually sublimated into space due to the moon's weak gravity. Prolonged exposure to charged particles trapped in Baunerth's magnetosphere has discolored parts of the deposits, giving them a violet hue. The moon shows no evidence of recent geological activity, and most of its impact craters date to its early history.",
+  chione: 'Chione is the innermost of the four largest natural satellites of Celithea and orbits within the outer ring. Tidal heating drives cryovolcanic eruptions of water vapor and ice grains, which supply the ring.',
   selene: "Selene, Avium's sole natural satellite, exerts regular tidal forces that drive oceanic tides, contribute to tidal dissipation in the planet's interior, and exchange angular momentum with the planet's rotation. Its presence increases the long-term stability of Avium's obliquity.",
 }
 
 
 // pounds per square inch, in atmospheres of Avium's own (14.7 psi)
 const atm = (v?: string) => {
-  const m = v?.match(/^([\d.]+)(?: x 10-(\d+))? psi$/)
+  const m = v?.match(/^([\d.]+)(?: [x×] 10[-⁻]([\d⁰¹²³⁴⁵⁶⁷⁸⁹]+))? psi$/)
   if (!m) return undefined
-  const n = (+m[1] * 10 ** -(+(m[2] ?? 0))) / 14.7
+  const n = (+m[1] * 10 ** -(+(m[2] ?? '0').replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]/g, c => String(RAISED.indexOf(c))))) / 14.7
   if (n >= 0.01) return (n >= 10 ? n.toFixed(1) : +n.toFixed(2)) + ' atm'
   const e = Math.floor(Math.log10(n)), up = [...String(-e)].map(c => RAISED[+c]).join('')
   return `${+(n / 10 ** e).toFixed(1)} × 10⁻${up} atm`
@@ -88,11 +87,21 @@ const deg = (n: number | null) => `${String(n).replace('-', '−')} °C`
 export function panelHtml(id: string): string {
   const b = bodyOf(id)
   const head = `<button class="cp-close" aria-label="Close">✕</button><div class="cp-name">${b.name}</div><div class="cp-native">${b.type}</div>`
-  if (b.kind === 'star') return head + strip([['Class', 'A8V'], ['Mass', '1 M☉'], ['Temperature', '7,650 K']]) + about(TEXT[id], 'ignis-system') + figures('Physical', [['Luminosity', '1 L☉'], ['Radius', '886,000 km']]) + figures('Orbit', [['Period', '44 Days'], ['Separation', '0.245 AU'], ['Speed', '100 km/s']]) + links('Companion', [bodyOf('umbra-magna')])
-  if (b.kind === 'hole') return head + strip([['Mass', '4.1 M☉'], ['Radius', '21 km'], ['Orbit', '44 Days']]) + about(TEXT[id], 'ignis-system') + figures('Orbit', [['Separation', '0.245 AU'], ['Speed', '24.4 km/s']]) + links('Companion', [bodyOf('ignis-prime')])
-  if (b.kind === 'moon')
-    return head + about(TEXT[id], b.of!) + (b.of === 'baunerth' ? figures('Observation', [['Discovered', '1628']]) : '') + links('Planet', [bodyOf(b.of!)])
+  if (b.kind === 'moon') {
+    const [period, distance] = ({ virella: ['1.2 Days'], 'nuova-efricia': ['9.7 Days'], chione: ['20.2 Hours', '140,000 km'] } as Record<string, string[]>)[id] ?? []
+    // Nuova Efricia was known before the telescope, as a star that kept Baunerth company
+    return head + about(TEXT[id], b.of!) + figures('Orbit', [['Period', period], ['Distance', distance]]) + (['virella', 'corvessia', 'taurelia'].includes(id) ? figures('Observation', [['Discovered', '1628']]) : '') + links('Planet', [bodyOf(b.of!)])
+  }
   const { about: text, facts: F } = (facts as unknown as Record<string, { about: string; facts: Facts }>)[id], s = (k: string) => first(F[k])
+  if (b.kind === 'star') return head + strip([['Class', s('Spectral Type')!], ['Mass', '1 M☉'], ['Temperature', '7,650 K']]) + about(text, id) + figures('Physical', [['Luminosity', '1 L☉'], ['Radius', s('Radius')]]) + figures('Orbit', [['Period', title(s('Orbital Period'))], ['Separation', '0.0293 AU'], ['Speed', '287 km/s']]) + links('Companion', [bodyOf('umbra-magna')])
+  if (b.kind === 'hole') return head + strip([['Mass', '4.1 M☉'], ['Radius', s('Schwarzschild Radius')!], ['Orbit', title(s('Orbital Period'))!]]) + about(text, id) + figures('Orbit', [['Separation', '0.0293 AU'], ['Speed', '70 km/s']]) + links('Companion', [bodyOf('ignis-prime')])
+  if (id === 'kifune') {
+    // two worlds: what they share once, then each on its own
+    const of = (k: string, who: string) => (F[k] as string[]).find(v => v.startsWith(who + ': '))?.slice(who.length + 2), warm = (k: string, who: string) => of(k, who)?.match(/\((-?\d+) °C\)/)?.[1]
+    const world = (who: string) => figures(who, [['Mass', round(of('Mass', who), 2)], ['Density', of('Mean Density', who)], ['Gravity', of('Surface Gravity', who)], ['Radius', of('Mean Radius', who)], ['Temperature', deg(+warm('Average Temperature', who)!), [['Highest', deg(+warm('Maximum Temperature', who)!)], ['Lowest', deg(+warm('Minimum Temperature', who)!)]]], ['Albedo', of('Albedo', who)]])
+    return head + strip([['Distance', s('Semi-Major Axis')!], ['Year', round(title(s('Orbital Period')), 0)!], ['Separation', s('Separation')!]]) + about(text, id) + figures('Orbit And Rotation', [['Orbital Speed', round(s('Average Orbital Speed'), 1)], ['Mutual Orbit', title(s('Mutual Orbit: Orbital Period'))], ['Axial Tilt', s('Axial Tilt')]]) + world('Orihime') + world('Hikoboshi') + atmosphere(F) +
+      figures('Observation', [['Magnitude', s('Magnitude')!.replace(/ \(.*/, ''), [['In Eclipse', (F.Magnitude as string[])[1].replace(/ \(.*/, '')]]], ['Hikoboshi Discovered', '1808']])
+  }
   const moons = BODIES.filter(m => m.of === id), T = F['Surface Temperature'], [avg, low, high] = ['Average', 'Minimum', 'Maximum'].map(k => celsius(T, k)), turn = F['Rotational Period']
   return (
     head +
@@ -103,7 +112,7 @@ export function panelHtml(id: string): string {
     // a giant has no ground: its figures are taken at the cloud tops
     figures(b.type.includes('Giant') ? 'Cloud Tops' : 'Surface', [['Temperature', avg == null ? undefined : deg(avg), [['Highest', deg(high)], ['Lowest', deg(low)]]], ['Pressure', atm(s('Surface Pressure'))], ['Albedo', s('Albedo')]]) +
     atmosphere(F) +
-    figures('Observation', [['Magnitude', Array.isArray(F.Magnitude) ? F.Magnitude[0].replace(/ \(.*/, '').replace('-', '−') : undefined], ['Known Moons', b.moons && b.moons !== moons.length ? String(b.moons) : undefined]]) +
+    figures('Observation', [['Magnitude', Array.isArray(F.Magnitude) ? F.Magnitude[0].replace(/ \(.*/, '').replace('-', '−') : undefined], ['Known Moons', (n => (n && n !== moons.length ? String(n) : undefined))(parseInt(s('Satellites') ?? ''))]]) +
     links('Moons', moons)
   )
 }

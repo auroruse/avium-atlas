@@ -5,6 +5,13 @@ import './ignis.css'
 import { BODIES, HOME, IgnisScene, bodyOf, type Light, type View } from './scene'
 import { panelHtml } from './panel'
 import aviumUrl from '../assets/ignis/avium.webp'
+import surtaraUrl from '../assets/ignis/surtara.webp'
+import reliefUrl from '../assets/ignis/surtara-relief.webp'
+import baunerthUrl from '../assets/ignis/baunerth.webp'
+import taureliaUrl from '../assets/ignis/taurelia.webp'
+import kifuneUrl from '../assets/ignis/kifune.webp'
+import kifuneReliefUrl from '../assets/ignis/kifune-relief.webp'
+import iceUrl from '../assets/ignis/kifune-stream.webp'
 import globesUrl from '../assets/ignis/globes.webp'
 
 export interface Host {
@@ -30,7 +37,7 @@ export interface Ignis {
 
 // The dock: the bodies in order out from the star, each a picture of itself
 // (globes.webp, eight tiles in this order) at a size that hints at its own
-const GLOBES: [id: string, px: number][] = [['ignis-prime', 46], ['umbra-magna', 40], ['hephae', 17], ['surtara', 22], ['avium', 23], ['baunerth', 34], ['argentis', 22], ['celithea', 48]]
+const GLOBES: [id: string, px: number][] = [['ignis-prime', 46], ['umbra-magna', 40], ['hephae', 17], ['surtara', 22], ['avium', 23], ['baunerth', 34], ['kifune', 34], ['celithea', 50]]
 const icon = (d: string) => `<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`
 const TOOLS: [id: string, name: string, svg: string][] = [
   ['reset', 'Reset View', icon('<path d="M4 9V6a2 2 0 0 1 2-2h3M15 4h3a2 2 0 0 1 2 2v3M20 15v3a2 2 0 0 1-2 2h-3M9 20H6a2 2 0 0 1-2-2v-3"/><circle cx="12" cy="12" r="2.6" fill="currentColor" stroke="none"/>')],
@@ -72,7 +79,8 @@ export function mountIgnis(host: Host): Ignis {
     try { scene = new IgnisScene(canvas, phone()) } catch { failed = true; load.innerHTML = 'This Browser Cannot Show 3D'; load.classList.add('is-off'); return }
     fit()
     const bar = load.querySelector('i') as HTMLElement
-    scene.load((async () => ({ avium: await createImageBitmap(await (await fetch(aviumUrl)).blob(), { premultiplyAlpha: 'none' }), lights: host.lights() }))(), v => { bar.style.transform = `scaleX(${v})` }).then(() => {
+    const pic = async (url: string) => createImageBitmap(await (await fetch(url)).blob(), { premultiplyAlpha: 'none' })
+    scene.load(Promise.all([aviumUrl, surtaraUrl, reliefUrl, baunerthUrl, taureliaUrl, kifuneUrl, kifuneReliefUrl, iceUrl].map(pic)).then(([avium, surtara, surtaraRelief, baunerth, taurelia, kifune, kifuneRelief, ice]) => ({ avium, surtara, surtaraRelief, baunerth, taurelia, kifune, kifuneRelief, ice, lights: host.lights() })), v => { bar.style.transform = `scaleX(${v})` }).then(() => {
       if (!scene) return
       if (opened) arrive()
     }).catch(e => { console.error('ignis', e); failed = true; load.textContent = 'Not Loaded'; load.classList.add('is-off') })
@@ -118,7 +126,7 @@ export function mountIgnis(host: Host): Ignis {
   function frameHome() { if (!scene) return; scene.go(null); const a = (canvas.clientWidth - host.panelCover()) / Math.max(1, canvas.clientHeight); if (a < 1.6) { const n = Math.min(1, (1.6 - a) / 1.1); scene.goal.dist = Math.min(110, scene.goal.dist * Math.min(2.2, 1.6 / a)); scene.goal.target = [13.5 - n * 2, 0, -2.2]; scene.goal.pitch += n * 13; scene.goal.yaw -= n * 34 }; homeView = structuredClone(scene.goal) }
 
   // a narrow window stands farther back, so the body fits its width
-  function goTo(id: string) { scene!.go(id); const a = canvas.clientWidth / Math.max(1, canvas.clientHeight); if (a < 0.9) scene!.goal.dist *= Math.min(1.6, 0.9 / a) * 0.72 }
+  function goTo(id: string) { scene!.go(id); const a = canvas.clientWidth / Math.max(1, canvas.clientHeight); if (a < 0.9) scene!.goal.dist *= Math.min(1.6, 0.9 / a) * (id === 'kifune' ? 1.12 : 0.72) } // Kifune's two stand side by side
 
   function run() { cancelAnimationFrame(raf); last = 0; raf = requestAnimationFrame(tick) }
   function tick(now: number) {
@@ -167,7 +175,7 @@ export function mountIgnis(host: Host): Ignis {
   function setAbove(on: boolean) { if (above === on) return; above = on; press('above', on) }
   press('above', false); press('orbits', false)
   const tools: Record<string, () => void> = {
-    reset() { setAbove(false); if (picked) select(null); else frameHome() },
+    reset() { setAbove(false); select(null); frameHome() },
     above() {
       if (above) return tools.reset()
       if (picked) select(null)
@@ -193,7 +201,7 @@ export function mountIgnis(host: Host): Ignis {
       const p = host.openPanel(panelHtml(id))
       for (const l of p.querySelectorAll<HTMLElement>('.ig-link')) l.addEventListener('click', () => select(l.dataset.body!))
       if (scene?.ready) goTo(id)
-    } else { host.closePanel(); if (scene?.ready) frameHome() }
+    } else { host.closePanel(); if (scene) scene.loose = true } // the view stays as it is: Reset View puts it back
     host.changed?.(id)
   }
 
@@ -228,6 +236,7 @@ export function mountIgnis(host: Host): Ignis {
 
   return {
     open(id = null, from) {
+      if (id && !bodyOf(id)) id = id === 'argentis' ? 'kifune' : null // an old address
       if (opened) { if (trip && trip.dir < 0) { trip.dir = 1; trip.end = () => {} } if (id) select(id); return }
       opened = true; root.hidden = false; coming = from && !still && !failed ? from : null; moving(!!coming)
       if (id) select(id)

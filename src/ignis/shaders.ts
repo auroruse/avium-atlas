@@ -1,13 +1,13 @@
 // The Ignis System's shaders. One ray per pixel (SCENE) finds the star, the
-// planets, their moons, Celithea's rings and the dust disc, and is bent on the
+// planets, their moons, Kifune's ice, Celithea's rings and the dust disc, and is bent on the
 // way by Umbra Magna; nothing about the bending is faked, so the star's far side,
 // the dust and the night sky all wrap round the hole by themselves. The rocks are
 // real meshes drawn over it (ROCK_*), and the picture is finished with bloom and
 // a film curve (DOWN, UP, FINISH).
 //
-// The surfaces of Hephae, Surtara, Argentis and the moons are painted once, when
-// the section opens (BAKE), after the pictures in the Talopedia. Baunerth and
-// Celithea are worked out live, because their weather moves.
+// Surtara, Baunerth, Taurelia and Kifune are pictures. The surfaces of Hephae and the
+// other moons are painted once, when the section opens (BAKE), after the pictures in
+// the Talopedia. Celithea is worked out live, because its weather moves.
 
 export const VERT = `#version 300 es
 const vec2 P[3] = vec2[3](vec2(-1.,-1.), vec2(3.,-1.), vec2(-1.,3.));
@@ -78,77 +78,91 @@ vec3 ll(float la,float lo){ la*=PI/180.; lo*=PI/180.; return vec3(cos(la)*cos(lo
 float seg(vec3 p, vec3 a, vec3 b){ vec3 d=b-a; return length(p-a-d*sat(dot(p-a,d)/dot(d,d))); }
 `
 
+// Baunerth's storms, as they stand in its picture: latitude, longitude, size in radians
+const STORMS = [[17, -14, 0.36], [27, 36, 0.31], [52, -46, 0.29], [4, -59, 0.3], [-19, 14, 0.31], [-24, -34, 0.29], [-6, 58, 0.3], [-52, -6, 0.29], [30, -92, 0.29], [24, 104, 0.33], [-20, -150, 0.33], [-38, 112, 0.31]]
+
 // One small program for each ground: all eight in one took the graphics card 2.5 s to
 // get ready, with the whole browser held up meanwhile
-export const GROUNDS = ['hephae', 'surtara', 'argentis', 'moon', 'virella', 'corvessia', 'taurelia', 'efricia']
-export const bake = (ground: string) => BAKE_LIB + `
-// Hephae. The Hadean Basin is a tenth of the ground, so 35 degrees in radius;
-// Aethyra Mons stands on its rim.
+export const GROUNDS = ['hephae', 'surtara', 'kifune', 'moon', 'virella', 'corvessia', 'taurelia', 'efricia']
+// Surtara's ground is a picture (src/assets/ignis/surtara.webp), since its gorges were
+// cut by rivers really run over it, which is too slow to do here; its slopes, east
+// over north, are the gray one beside it. Laid out here as the others are
+const SURTARA = HEAD + `
+in vec2 v; layout(location=0) out vec4 oC; layout(location=1) out vec4 oN;
+uniform vec2 uSize; uniform sampler2D uGround, uRelief;
+void main(){ vec2 uv=gl_FragCoord.xy/uSize; uv.y=1.-uv.y; float half_=.5/float(textureSize(uRelief,0).y), y=clamp(uv.y*.5,half_,.5-half_);
+  oC=vec4(texture(uGround,uv).rgb,1.); oN=vec4(texture(uRelief,vec2(uv.x,y)).r,texture(uRelief,vec2(uv.x,y+.5)).r,.5,1.); }`
+// Taurelia's is a picture too (taurelia.webp), with the lights in its water in the fourth channel
+const TAURELIA = HEAD + `
+in vec2 v; layout(location=0) out vec4 oC; layout(location=1) out vec4 oN;
+uniform vec2 uSize; uniform sampler2D uGround;
+void main(){ vec2 uv=gl_FragCoord.xy/uSize; oC=texture(uGround,vec2(uv.x,1.-uv.y)); oN=vec4(.5,.5,.5,1.); }`
+// Kifune's two, Hikoboshi (0) and Orihime (1), one picture each: how bright, how far
+// toward rust, and the slopes east and north (kifune.webp, kifune-relief.webp)
+const KIFUNE = HEAD + `
+in vec2 v; layout(location=0) out vec4 oC;
+uniform vec2 uSize; uniform sampler2D uGround, uRelief; uniform float uWhich;
+void main(){ vec2 uv=gl_FragCoord.xy/uSize; float y=clamp(1.-uv.y,.001,.999); vec3 c=texture(uGround,vec2(uv.x,(y+uWhich)*.5)).rgb;
+  oC=vec4(c.r,sat((1.-c.g*c.g/max(c.r*c.r,.001))/.6),texture(uRelief,vec2(uv.x,(y+2.*uWhich)*.25)).r,texture(uRelief,vec2(uv.x,(y+2.*uWhich+1.)*.25)).r); }`
+export const bake = (ground: string) => ground === 'surtara' ? SURTARA : ground === 'kifune' ? KIFUNE : ground === 'taurelia' ? TAURELIA : BAKE_LIB + `
+// Hephae, whose outer 10 km set as foam and is a maze of caverns. An impact there
+// crushes the ground and throws little out: a steep pit with no rim, no rays, and
+// often a hole in its floor through to the dark. The Hadean Basin (a tenth of the
+// ground, 35 degrees in radius) goes down through all of it in terraces, their
+// cliffs full of cave mouths, to solid rock, where craters have rims as elsewhere;
+// Aethyra Mons, of the same deep rock, is its central peak.
 const vec3 HAD = vec3(.72,.52,-.46);
+// pits: x the ground they take away, y how much of an open hole, z the floor round it
+vec3 pits(vec3 p, float f, float keep, float s, float open){
+  p=p*f+s; vec3 i=floor(p), r=vec3(0.); float rough=gn(p*5.)*.10+gn(p*11.)*.05;
+  for(int x=-1;x<=1;x++)for(int y=-1;y<=1;y++)for(int z=-1;z<=1;z++){
+    vec3 c=i+vec3(x,y,z), h=h33(c); if(h.x>keep) continue;
+    vec3 h2=h33(c+401.), q=p-c-.2-.6*h33(c+97.); float R=mix(.13,.47,h2.x*h2.x*h2.x), d=length(q)/R+rough; if(d>1.) continue;
+    float wall=smoothstep(1.,.74,d), deep=.55+.45*h2.y; r.x=max(r.x,wall*R*deep); r.z=max(r.z,smoothstep(.80,.68,d));
+    if(h.y>open) continue;
+    if(R<.30) r.y=max(r.y,smoothstep(.03,-.03,d-mix(.36,.64,h.z)-rough*.8));
+    else for(int k=0;k<4;k++){ vec3 o=(h33(c+vec3(k*13+7))-.5)*.95; r.y=max(r.y,smoothstep(.05,-.03,length(q/R-o)+rough*1.6-mix(.10,.27,h33(c+vec3(k*5+3)).x))); } }
+  return vec3(r.x/f,r.yz); }
+// cave mouths: how far into one, on ground as steep as the terraces' cliffs
+float mouths(vec3 p, float keep){ vec3 i=floor(p); float r=0.;
+  for(int x=-1;x<=1;x++)for(int y=-1;y<=1;y++)for(int z=-1;z<=1;z++){ vec3 c=i+vec3(x,y,z), h=h33(c); if(h.x>keep) continue; r=max(r,smoothstep(1.,.72,length(p-c-.15-.7*h33(c+61.))/mix(.22,.50,h.y))); } return r; }
 float hephae(vec3 d, out vec3 col){
-  vec3 h0 = normalize(HAD); vec3 wd = d + v3(d*3.)*.09;
-  float b = acos(clamp(dot(normalize(wd),h0),-1.,1.))/.61;
-  float h = fb(d*2.2,7)*.05 + fb(d*9.,6)*.012;
-  float plains = smoothstep(.02,.16,fb(d*1.6+8.,5));
-  float keep = 1.-.75*sat(1.4-b)*step(b,1.4);
-  vec2 c = crater(d,3.,.42*keep,11.)*1.1; c += crater(d,7.,.5*keep,23.); c += crater(d,16.,.55*(1.-.5*plains),5.); c += crater(d,37.,.6,71.); c += crater(d,80.,.6,37.);
-  h += c.x*.30;
-  float ring = .036*exp(-pow((b-1.)/.075,2.)) + .010*exp(-pow((b-.80)/.05,2.)) + .007*exp(-pow((b-.50)/.05,2.)) + .008*exp(-pow((b-1.24)/.08,2.));
-  h += ring*(.55+1.5*fb(d*9.,5)) - .036*smoothstep(1.04,.80,b) + .02*smoothstep(1.,.5,b)*rg(d*11.,5)*.4;
-  vec3 e = normalize(h0 + cross(h0,vec3(0.,1.,0.))*.52 + vec3(0.,.34,0.)); float m = length(d-e)/.070;
-  h += .15*exp(-m*m*1.3)*(1.+.5*fb(d*40.,4)) ;
-  float scarp = fb(d*1.3+40.,4); h += .008*smoothstep(-.03,.03,scarp); // lobate scarps
-  h += .012*rg(d*5.+3.,5)*plains;
-  float t = fb(d*4.,6);
-  col = mix(vec3(.105,.098,.094), vec3(.185,.172,.160), sat(.5+t*1.3));
-  col = mix(col, vec3(.075,.072,.074), plains*.6);
-  col = mix(col, vec3(.21,.198,.185), smoothstep(1.,.75,b)*.35);
-  col += vec3(.22,.21,.20)*sat(c.y*9.) + vec3(.10)*exp(-pow((b-1.)/.05,2.))*.6;
-  return h; }
-
-// Surtara: ochre and gold, sand seas, a gorge along the equator, the Alps
-float surtara(vec3 d, out vec3 col){
-  vec3 w = d + v3(d*1.8)*.22; float big = fb(w*1.7+2.,8), mid = fb(w*5.+4.,7);
-  float h = big*.10 + mid*.022;
-  float la = asin(clamp(d.y,-1.,1.));
-  float dark = smoothstep(-.05,.17, fb(w*1.9+vec3(9.,1.,4.),7)+.05*(1.-abs(la)*1.1)+mid*.22+.26*exp(-pow(length(d-ll(-9.,14.))/.30,2.))+.20*exp(-pow(length(d-ll(36.,2.))/.24,2.))+.18*exp(-pow(length(d-ll(-38.,-34.))/.26,2.)));
-  // the gorge: a broken line of canyons near the equator
-  vec3 q = d + v3(d*4.+3.)*.10; float g = min(seg(q,ll(-3.,-48.),ll(-9.,-10.)), min(seg(q,ll(-9.,-14.),ll(-5.,22.)), seg(q,ll(-1.,-40.),ll(4.,-20.))));
-  float rough = fb(d*22.,5); float cut = smoothstep(.050+rough*.03,.012,g);
-  h -= cut*.052; h += .012*smoothstep(.10,.05,g)*(1.-cut);
-  // the Surtaran Alps
-  float alp = smoothstep(.38,.10, abs(la+.10*sin(atan(d.z,d.x)*2.)-.16))*smoothstep(-.1,.45, -d.x+.25*fb(d*3.,4));
-  h += alp*(rg(w*5.5,7)*.085);
-  for(int i=0;i<5;i++){ vec3 c=ll(float(i)*9.-12., 150.+float(i*i)*7.); float r=length(d-c)/.075; h += .05*exp(-r*r) - .03*exp(-r*r*22.); }
-  vec2 c = crater(d,4.,.16,7.)+crater(d,11.,.2,3.)+crater(d,26.,.2,41.); h += c.x*.16;
-  // dunes, combed by the wind
-  float sand = smoothstep(.02,-.12,big)*(1.-alp); float dn = sin((d.y*150.+fb(d*7.,5)*36.+d.x*22.)); h += sand*.0009*dn;
-  col = mix(vec3(.60,.335,.115), vec3(.80,.52,.215), sat(.5+big*1.5));
-  col = mix(col, vec3(.86,.61,.31), sand*.5);
-  col = mix(col, vec3(.120,.066,.036), dark*.80*(.75+.5*rough));
-  col = mix(col, vec3(.24,.125,.055), cut*.55);
-  col = mix(col, vec3(.42,.235,.105), alp*.55);
-  col = mix(col, vec3(.90,.78,.58), smoothstep(.18,.34,fb(w*3.3+21.,6))*.40); // salt
-  col *= .90+.22*fb(d*30.,5)+.10*dn*sand*.3;
-  return h; }
-
-// Argentis: a broken ice shell, chaos ground, and rust-brown where it vents
-float argentis(vec3 d, out vec3 col){
-  vec3 w = d + v3(d*3.2)*.13; float big=fb(d*1.8+5.,7);
-  float c1=crack(w*3.4), c2=crack(w*8.+3.), c3=crack(w*19.+9.);
-  float zone = smoothstep(-.08,.12,fb(d*2.3+13.,5));
-  float h = big*.045 + fb(d*12.,6)*.007;
-  float l1=smoothstep(.030,.0,c1), l2=smoothstep(.040,.0,c2), l3=smoothstep(.06,.0,c3);
-  h += .005*smoothstep(.12,.03,c1)*(1.-l1) - .006*l1; h += (.0025*smoothstep(.14,.04,c2)*(1.-l2) - .0028*l2)*(.25+.75*zone); h -= .0010*l3*zone;
-  float chaos = smoothstep(.10,.20,fb(d*2.+31.,5)); vec3 cell=floor(w*26.); h += chaos*(h33(cell).x-.5)*.012 + chaos*rg(w*13.,5)*.018;
-  vec2 k = crater(d,5.,.20,3.)+crater(d,13.,.24,19.)+crater(d,31.,.28,57.); h += k.x*.24*(1.-chaos*.7);
-  float rust = smoothstep(.13,.27, fb(w*3.+vec3(2.,40.,7.),7)+.05*l1);
-  float t=fb(w*6.,7);
-  col = mix(vec3(.50,.60,.69), vec3(.83,.89,.94), sat(.55+t*1.5+big*.6));
-  col = mix(col, vec3(.33,.43,.54), max(l1*.55,l2*.30*(.2+.8*zone)));
-  col = mix(col, vec3(.225,.118,.095), rust*(.82+.3*t));
-  col = mix(col, vec3(.90,.95,.99), sat(k.y*7.)*.7+chaos*.18);
-  return h; }
+  vec3 h0=normalize(HAD), u0=normalize(cross(h0,vec3(0.,1.,0.))), w0=cross(h0,u0), wd=normalize(d+v3(d*3.4)*.055);
+  float an=acos(clamp(dot(wd,h0),-1.,1.)), b=an/.61, az=atan(dot(wd,w0),dot(wd,u0)), foam=smoothstep(.985,1.01,b);
+  float t=fb(d*4.,6), h=fb(d*2.2,7)*.040+fb(d*9.,6)*.008;
+  col=mix(vec3(.098,.093,.090),vec3(.178,.167,.157),sat(.5+t*1.3)); col=mix(col,vec3(.070,.067,.068),smoothstep(.02,.16,fb(d*1.6+8.,5))*.55);
+  float hole=0., bed=0.;
+  if(b>.96){ // the foam
+    vec3 k=pits(d,2.7,.46,11.,.62); float dig=k.x; hole=k.y; bed=k.z;
+    k=pits(d,5.6,.50,23.,.66); dig=max(dig,k.x); hole=max(hole,k.y); bed=max(bed,k.z);
+    k=pits(d,12.5,.46,5.,.55); dig=max(dig,k.x*1.15); hole=max(hole,k.y); bed=max(bed,k.z);
+    k=pits(d,28.,.42,71.,.50); dig+=k.x; hole=max(hole,k.y); bed=max(bed,k.z);
+    k=pits(d,62.,.40,37.,.60); dig+=k.x; hole=max(hole,k.y*.9);
+    // roofs come down: long trenches and strings of pits, out from the basin and here and there besides
+    float line=9., along=0.; for(int i=0;i<13;i++){ vec3 r=h33(vec3(i,2,8)); float a0=(float(i)+r.x*.8)*.4833-PI, reach=mix(1.7,3.4,r.y); if(b>reach) continue; float da=az-a0-(gn(vec3(an*3.2,float(i)*5.,1.))*.34+gn(vec3(an*9.,float(i)*5.,4.))*.09); da=abs(mod(da+PI,2.*PI)-PI); float l=da*sin(an)/mix(1.,.45,b/reach); if(l<line){ line=l; along=an*57.+r.z*30.; } }
+    float wild=abs(fb(d*1.15+vec3(3.,9.,1.)+v3(d*2.)*.15,5)); float own=0.; if(wild*1.1<line&&fb(d*2.+70.,3)>.03){ line=wild*1.1; own=1.; }
+    float kind=own>0.?.03+gn(d*9.)*.35:gn(vec3(along*.10,3.,7.)), bead=length(vec2(line/.0125,(fract(along*.55)-.5)*2.5)), wide=.0085*(1.+.5*gn(d*40.));
+    float tr=smoothstep(wide,wide*.62,line)*smoothstep(.02,.10,kind), bd=smoothstep(1.,.70,bead)*smoothstep(.06,-.02,kind)*(1.-own); float down=max(tr,bd)*foam;
+    dig=max(dig,down*.0125); hole=max(hole,max(bd*smoothstep(.75,.5,bead),tr*smoothstep(wide*.42,wide*.25,line)*smoothstep(.0,.12,gn(d*52.)+.06))*foam); bed=max(bed,down);
+    hole*=foam; h-=dig*.62*foam; col*=1.-.30*bed*foam; col*=.88+.24*sat(.5+fb(d*55.,4)*1.6);
+  }
+  // the wall, in three great steps, uneven along their length
+  float in_=sat((1.01-b)/.36), st=in_*3.+(fb(d*3.1+14.,4)*2.3+fb(d*9.+4.,5)*1.05+fb(d*30.,4)*.30)*smoothstep(0.,.08,in_)*smoothstep(1.,.9,in_), fr=fract(st), cl=smoothstep(.0,.05,fr)*smoothstep(.52,.46,fr)*step(.001,in_)*step(st,3.);
+  float down=(min(floor(st),3.)+(st<3.?smoothstep(.0,.50,fr):0.))/3.; h-=down*.088;
+  col=mix(col,mix(vec3(.150,.141,.132),vec3(.215,.203,.190),sat(.5+gn(vec3(st*13.,az*3.,2.))*1.6)),cl*.75); // the cliffs' beds, laid bare
+  col=mix(col,vec3(.128,.121,.115),step(.001,in_)*(1.-cl)*(1.-smoothstep(.95,1.,in_))*.6);
+  float cave=max(mouths(d*46.,.62),mouths(d*96.+9.,.55)*.95)*cl; cave=max(cave,mouths(d*60.+31.,.13)*step(.001,in_)*(1.-cl)*(1.-smoothstep(.9,1.,in_))*.9); hole=max(hole,cave); h-=cave*.006;
+  // the floor, below the foam: broken rock and smooth sheets of melt, craters with rims
+  float fl=smoothstep(.655,.635,b);
+  if(fl>0.){ vec3 q=d+v3(d*7.)*.030; float melt=smoothstep(-.02,.09,fb(d*5.5+20.,5)+.10*smoothstep(.35,.6,b)-.03), c1=crack(q*9.), c2=crack(q*23.+5.), blk=h33(floor(q*9.)).x;
+    float ju=(1.-melt)*fl; h+=ju*((h33(floor(q*15.)).x-.5)*.0022+rg(d*13.,6)*.0085-.0042*smoothstep(.09,.0,c1)-.0014*smoothstep(.10,.0,c2)); h-=melt*fl*.0015*smoothstep(.05,.0,crack(q*14.+40.));
+    vec2 c=crater(d,8.,.30,11.)+crater(d,19.,.36,5.)+crater(d,44.,.42,71.); h+=c.x*.34*fl;
+    vec3 fc=mix(vec3(.200,.190,.179),vec3(.158,.151,.145),melt)*(.86+.34*sat(.5+fb(d*24.,5)*1.5)); fc*=1.-.28*ju*smoothstep(.06,.0,c1); fc+=vec3(.12,.115,.11)*sat(c.y*7.); col=mix(col,fc,fl); }
+  // Aethyra Mons
+  float m=length(normalize(d+v3(d*9.)*.018)-h0)/.125; if(m<2.){ float up=exp(-m*m*2.1)-.02; vec3 sp=normalize(d-h0*dot(d,h0)+1e-5); float ribs=mix(rg(d*17.+v3(d*14.)*.5,6),rg(sp*1.5+d*9.,4),.30*smoothstep(.15,.6,m)); h+=max(up,0.)*(.100+.085*ribs); col=mix(col,vec3(.235,.224,.211)*(.80+.40*ribs),smoothstep(1.15,.65,m)*.85); }
+  // ice, only in the pits by the poles, where the sun never comes
+  float ice=bed*foam*(1.-hole)*smoothstep(.915,.955,abs(d.y)+fb(d*7.,3)*.03)*smoothstep(-.10,.06,fb(d*19.+50.,4)+.02); col=mix(col,vec3(.66,.70,.74),ice*.92);
+  col*=vec3(1.36,1.20,.98)*(1.-.985*sat(hole)); return h; } // warm, as the star's light is blue: it comes out gray
 
 // Selene, and the moons no one has named: gray, cratered ground
 float moon(vec3 d, out vec3 col){
@@ -190,13 +204,6 @@ float corvessia(vec3 d, out vec3 col){
   col=mix(vec3(.013,.012,.016),vec3(.050,.036,.036),sat(.42+a*1.8)); col+=vec3(.012,.013,.018)*sat(b*2.); col=mix(col,vec3(.085,.125,.175),sat(halo)*.62);
   ice=sat(ice); col=mix(col,mix(vec3(.24,.50,.76),vec3(.88,.96,1.),smoothstep(.25,.85,ice)),smoothstep(.08,.55,ice));
   vec2 k=crater(d,9.,.10,3.)+crater(d,24.,.12,8.); gA=1.-smoothstep(.10,.5,ice); return a*.016+b*.005+ridge*.006-ice*.004+k.x*.12; }
-
-// Taurelia, under its haze: dunes at the equator, rivers, and seas toward the poles
-float taurelia(vec3 d, out vec3 col){
-  vec3 w=d+v3(d*2.)*.19; float a=fb(w*1.7+11.,8), b=fb(w*5.5+2.,7), la=abs(d.y), lev=fb(w*2.1+5.,9)+.46*smoothstep(.42,.95,la)-.235, sea=smoothstep(.0,.014,lev);
-  float rv=smoothstep(.013,.0,abs(fb(w*2.7+30.,8)))*smoothstep(-.26,-.02,lev)*(1.-sea); float dune=smoothstep(.50,.12,la+b*.25)*smoothstep(-.02,.13,a);
-  col=mix(vec3(.40,.21,.075),vec3(.78,.53,.25),sat(.5+a*1.8+b*.5)); col=mix(col,vec3(.15,.078,.036),dune*(.62+.20*sin(d.y*330.+fb(d*3.,3)*26.+a*18.)+.45*b)); col=mix(col,vec3(.90,.74,.50),smoothstep(.15,.30,fb(w*3.+50.,6))*.45);
-  col=mix(col,vec3(.020,.017,.022),max(sea,rv*.85)); gA=max(sea,rv*.6); return (1.-sea)*(a*.045+rg(w*5.,6)*.020*smoothstep(.0,.2,a)-rv*.006); }
 
 // Nuova Efricia: salt plains, stained violet by the radiation round Baunerth
 float efricia(vec3 d, out vec3 col){
@@ -244,11 +251,14 @@ uniform vec4 uP[6]; uniform mat3 uR[6]; uniform vec3 uBound[6]; // planets; turn
 uniform vec4 uM[32]; uniform vec4 uMt[32];
 uniform vec4 uPe[6], uMe[32]; // planets and moons again, measured from the eye
 uniform vec4 uG[13]; uniform vec3 uGc[13]; // glints: what is too small to see as a disc, where on the picture and how bright
-uniform float uOrbit[6], uLit[6]; uniform float uLines, uFocus, uDust;
-uniform sampler3D tN; uniform samplerCube tGal; uniform sampler2D tD, tHep, tHepN, tSur, tSurN, tArg, tArgN, tAvi, tCld, tCity;
-uniform sampler2DArray tMoo, tMooN; // the moons' ground, a layer each: gray, then the Avellinian four
+uniform vec4 uPath[6], uNearest[6]; // each orbit: its axis and how far off round; the way to its nearest point and its size
+uniform vec3 uAir; // whether the moons' air, Celithea's aurora and Kifune's ice are near enough to show
+uniform float uFocus, uDust;
+uniform sampler3D tN, tIce; uniform samplerCube tGal; uniform sampler2D tD, tHep, tHepN, tSur, tSurN, tAvi, tCld, tCity, tBau;
+uniform sampler2DArray tMoo, tMooN, tKif; // the moons' ground, a layer each: gray, then the Avellinian four. Kifune's two
 uniform float uMk[32]; // which layer; -1, an unnamed lump of rock
-uniform vec3 uAur; uniform int uSteps;
+uniform vec3 uAur, uTip; uniform vec3 uFace; // Celithea's magnetic north, and the axis of its outer ring
+ uniform int uSteps; // uFace: from Ignis Prime toward Umbra Magna
 
 const vec3 STAR = vec3(.70,.83,1.);
 float n3(vec3 p){ return texture(tN,p*.125).r*2.-1.; }
@@ -273,6 +283,12 @@ uniform vec3 uLong[32];
 vec3 squared(vec3 v, vec3 a){ float d=dot(v,a); return (v-a*d)/.60+a*d; }
 float lump(vec3 ro, vec3 rd, vec4 s, int k){ vec3 a=uLong[k], q=squared(ro-s.xyz,a), d=squared(rd,a); float A=dot(d,d), B=dot(q,d)/A; vec3 m=q-d*B; float h=(s.w*s.w-dot(m,m))/A; return h<0.||-B<0.?-1.:-B-sqrt(h); }
 
+// Kifune's two, each drawn out 100 km and more toward the other
+const float OV=1.0415, OF=.979;
+vec3 pairWay(){ return vec3(uR[4][0].x,uR[4][1].x,uR[4][2].x); }
+float oval(vec3 ro, vec3 rd, vec4 s){ vec3 a=pairWay(), q=ro-s.xyz; q=(q+a*dot(q,a)*(OF/OV-1.))/OF; vec3 d=(rd+a*dot(rd,a)*(OF/OV-1.))/OF; float A=dot(d,d), B=dot(q,d)/A; vec3 m=q-d*B; float h=(s.w*s.w-dot(m,m))/A; return h<0.||-B<0.?-1.:-B-sqrt(h); }
+vec3 ovalUp(vec3 d){ vec3 a=pairWay(); return normalize(d+a*dot(d,a)*(OF*OF/(OV*OV)-1.)); } // straight up from the ground there
+
 // how much of the star a point sees past the planets: soft-edged, as the star has a size
 float gSoft=0.; // the least width a shadow's edge may have: a pixel, on the dust
 float shade(vec3 p, int skip, int moons){ vec3 L=uS.xyz-p; float D=length(L); L/=D; float s=1.;
@@ -283,6 +299,8 @@ float shade(vec3 p, int skip, int moons){ vec3 L=uS.xyz-p; float D=length(L); L/
   return s; }
 float power(vec3 p){ float r=nr(length(p-uS.xyz)); return 1.45*pow(max(r,.4)/3.,-.30); }
 
+float gWide=1.; // how much a bent ray blurs what it reads
+vec3 gRay; // the ray as it left the eye: the galaxy's glow is read along it, unbent, or it makes a ring round the hole that passes for a disc
 // --- the night sky ---
 vec3 starLayer(vec3 d, float f, float keep, float px){
   vec3 a=abs(d); float m=max(a.x,max(a.y,a.z)); vec2 uv; float face; vec3 n=d/m;
@@ -293,70 +311,105 @@ vec3 starLayer(vec3 d, float f, float keep, float px){
 vec3 sky(vec3 d, float px){
   vec3 c=starLayer(d,30.,.22,px)+starLayer(d,84.,.26,px)*.5+starLayer(d,190.,.40,px)*.30;
   // the Aquila Galaxy stands still, so it is worked out once (GALAXY); a, how thick the band is there
-  vec4 g=texture(tGal,d); return (c*(1.+g.a*1.2)+g.rgb)*.85+vec3(.0012,.0016,.0026); }
+  vec4 g=texture(tGal,gRay); return (c*(1.+g.a*1.2)+g.rgb)*.85+vec3(.0012,.0016,.0026); }
 
 // --- Ignis Prime ---
-vec3 starSkin(vec3 p, vec3 rd){ vec3 n=normalize(p-uS.xyz); float mu=max(0.,-dot(n,rd)); vec3 q=spin(n,vec3(0.,1.,0.),uTime*.012)*2.1; float t=uTime*.02;
-  vec3 w=vec3(fb3(q+t,4),fb3(q+5.2-t,4),fb3(q+9.7,4)); float a=fb3(q*1.7+w*1.9+t*.7,6), f=1.-abs(fb3(q*2.6+w*2.6-t,5))*2.4; f=sat(f); f*=f*f;
-  float g=fb3(q*13.+w*3.+t*3.,3); float h=sat(.50+a*1.1+f*.30+g*.12);
-  vec3 c=mix(vec3(.05,.17,.62),vec3(.24,.46,1.05),smoothstep(.10,.50,h)); c=mix(c,vec3(.98,1.18,1.50),smoothstep(.42,.98,h));
-  c+=vec3(1.2,1.45,1.8)*pow(f,3.)*.55; return c*(.42+.52*pow(mu,.6))+vec3(.26,.50,1.25)*pow(1.-mu,3.)*.9; }
+// It keeps one face to Umbra Magna, so its ground is laid out from there (x, the
+// way to it). The debris of its twin's supernova lies on it as ash, drawn out in
+// dark drifts, thickest on the far side; and the near side beats, waves going out
+// over it from the point under Umbra Magna and dying before they are halfway round
+vec3 starSkin(vec3 p, vec3 rd){ vec3 n=normalize(p-uS.xyz); float mu=max(0.,-dot(n,rd)), t=uTime*.02; vec3 a=uFace, q=vec3(dot(n,a),n.y,dot(n,cross(a,vec3(0.,1.,0.))));
+  vec3 w=vec3(fb3(q*1.6+t*.4,3),fb3(q*1.6+5.2,3),fb3(q*1.6+9.7-t*.4,2)); vec3 s=vec3(q.x*1.1,q.y*3.4,q.z*1.1)+w*1.7;
+  float ash=smoothstep(-.10,.34,fb3(s*1.25+3.,5)-.15*q.x+.04), vein=1.-abs(fb3(s*1.9+w*1.5+11.,4))*3.2; vein=sat(vein); vein*=vein; float g=fb3(q*17.+w*2.+t*2.,3);
+  float th=acos(clamp(q.x,-1.,1.)), beat=sin(th*17.-uTime*1.3+w.x*1.6)*exp(-th*th*.95), swell=(.5+.5*sin(uTime*1.3))*exp(-th*th*1.8);
+  vec3 c=mix(vec3(.98,1.18,1.52),vec3(.40,.66,1.24),sat(.5+g*1.2-w.y*.5)); c=mix(c,vec3(.05,.15,.56),ash*.80); c+=vec3(.62,.70,.80)*vein*ash*.60;
+  c*=1.+beat*.42+swell*.5; return c*(.44+.56*pow(mu,.55))+vec3(.26,.50,1.25)*pow(1.-mu,3.)*.75; }
 // light scattered along a straight stretch of ray, near and wide
 float glowOf(vec3 ro, vec3 rd, float T){ vec3 q=uS.xyz-ro; float tc=dot(q,rd), d=max(length(q-rd*tc),uS.w), e=T-tc;
   float A=(atan(e/d)+atan(tc/d)); float n=(A+e*d/(d*d+e*e)+tc*d/(d*d+tc*tc))/(2.*d*d*d); return .0027*A/d+.231*n; }
 
 // --- planets ---
 vec3 bump(sampler2D t, vec3 q, vec3 n, mat3 R, float foot, float k){ vec2 g=(tex(t,q,foot).xy-.5)*4.*k; vec3 E=normalize(vec3(q.z,0.,-q.x)+vec3(1e-5,0.,0.)), N=cross(q,E); return normalize(n+transpose(R)*(E*g.x+N*g.y)); }
-const float SR[12]=float[12](.27,.25,.19,.21,.15,.17,.13,.23,.12,.14,.18,.11);
-const vec2 SL[12]=vec2[12](vec2(24.,-28.),vec2(-31.,8.),vec2(-4.,30.),vec2(-8.,-78.),vec2(33.,52.),vec2(-36.,88.),vec2(52.,8.),vec2(12.,128.),vec2(-54.,-52.),vec2(6.,176.),vec2(-26.,-142.),vec2(41.,-112.));
-vec3 baunerth(vec3 q, float foot){ vec3 p=q; float arm=0., eye=0., near=0.; float t=uTime*.03;
-  for(int i=0;i<12;i++){ vec2 l=SL[i]*PI/180.; l.y+=t*.05*cos(l.x*3.); vec3 c=vec3(cos(l.x)*cos(l.y),sin(l.x),-cos(l.x)*sin(l.y)); float d=acos(clamp(dot(q,c),-1.,1.))/SR[i]; if(d>1.9) continue;
-    float s=l.x>0.?1.:-1., f=smoothstep(1.9,.0,d); f*=f; p=spin(p,c,s*5.6*f); vec3 u=normalize(cross(vec3(0.,1.,0.),c)); float ph=atan(dot(q,cross(c,u)),dot(q,u));
-    float a=.5+.5*sin(ph*2.*s+7.5*log(d+.06)+t*7.*s+float(i)); float m=smoothstep(1.25,.45,d)*smoothstep(.0,.12,d); arm+=a*m; eye+=exp(-d*d*90.)*.7+exp(-pow((d-.17)/.05,2.))*.35; near=max(near,smoothstep(1.3,.5,d)); }
-  vec3 w=p*vec3(2.1,3.4,2.1); vec3 k=vec3(fb3(w+t*.35,4),fb3(w+7.,4),fb3(w+13.-t*.3,4)); float a=fb3(w*1.25+k*2.3,6), b=fb3(w*3.1+k*3.2+4.,5), z=foot<.02?fb3(w*13.+k*6.,4):0.;
-  vec3 c=mix(vec3(.665,.755,.700),vec3(.955,.905,.770),sat(.56+a*1.30)); c=mix(c,vec3(.86,.735,.55),smoothstep(.08,.60,b)*.45); c=mix(c,vec3(.60,.72,.70),smoothstep(.08,.55,-b-a*.3)*.55);
-  c=mix(c,vec3(1.,.955,.86),sat(arm*(.62+b*.8))*.62); c=mix(c,vec3(.58,.68,.655),near*sat(.55-arm)*.50); c+=vec3(.10,.09,.07)*eye; c*=1.+z*.12+b*.10;
-  c=mix(c,vec3(.72,.74,.83),smoothstep(.62,1.,abs(q.y))*.5); return c*c*.98; }
-vec3 celithea(vec3 q, float foot){ float t=uTime*.01; vec3 w=vec3(q.x*1.2,q.y*7.,q.z*1.2); vec3 k=vec3(fb3(w*.7+t,3),fb3(w*.7+5.,3),0.); float la=q.y+k.x*.05;
-  float a=fb3(vec3(q.x*.9,la*13.,q.z*.9)+3.+vec3(t*2.,0.,0.),5), b=fb3(vec3(q.x*2.2,la*38.,q.z*2.2)+k*1.5,4); vec3 c=mix(vec3(.010,.235,.240),vec3(.040,.440,.395),sat(.5+a*1.0+.25*q.y));
-  c+=vec3(.05,.20,.17)*pow(sat(b*1.5),3.)+vec3(.01,.03,.03)*b; c=mix(c,vec3(.14,.48,.47),smoothstep(.60,1.,abs(q.y))*.45);
-  float s=length((q-normalize(vec3(.75,-.36,-.5)))*vec3(1.,2.1,1.)); c*=1.-.35*smoothstep(.20,.06,s); c+=vec3(.12,.25,.24)*exp(-pow((s-.21)/.03,2.))*.5; return c; }
-const vec3 AIR[6]=vec3[6](vec3(0.),vec3(.95,.52,.20),vec3(.26,.52,1.),vec3(.72,.78,.95),vec3(.25,.35,.5),vec3(.10,.85,.80));
-const float AIRH[6]=float[6](.0,.016,.018,.012,.004,.022), AIRK[6]=float[6](0.,.55,1.,.55,.06,.75);
+// Baunerth: white water cloud wound into giant storms, each with a clear eye that
+// looks down into blue. The clouds are a picture (baunerth.webp); each storm turns
+// in it (SL, its place and size), and before it winds up tight a fresh copy
+// fades in. By night, lightning, and the aurora with a bright spot below each big moon
+const int NS=${STORMS.length};
+const vec4 SL[NS]=vec4[NS](${STORMS.map(([la, lo, r]) => { const a = la * Math.PI / 180, o = lo * Math.PI / 180; return `vec4(${[Math.cos(a) * Math.cos(o), Math.sin(a), -Math.cos(a) * Math.sin(o), r].map(v => v.toFixed(5))})` })});
+vec3 baunerth(vec3 q, float foot, float night, float nv, out vec3 glow){ float f0=fract(uTime/110.), f1=fract(uTime/110.+.5), w=smoothstep(.40,.60,abs(2.*f0-1.)*.5+.25); glow=vec3(0.); vec3 p0=q, p1=q, fl=vec3(0.);
+  for(int i=0;i<NS;i++){ vec3 c=SL[i].xyz; float k=dot(q,c); if(k<.82) continue; float R=SL[i].w, d=acos(min(k,1.))/R, g=smoothstep(1.9,1.2,d)*exp(-d*d*1.5)/(1.+pow(d/.55,1.6))*(c.y>-.13?1.:-1.)*.75;
+    p0=spin(p0,c,-g*(f0-.5)); p1=spin(p1,c,-g*(f1-.5));
+    if(night>0.&&d<1.6) for(int j=0;j<5;j++){ float t=uTime*(.75+.21*float(j))+float(i)*3.7+float(j)*11.3; vec3 h=h33(vec3(floor(t),i,j+3)), h2=h33(vec3(floor(t),i,j+40)); if(h.z>.92) continue; float a=h.x*6.2832, e=R*(.35+.8*h.y); vec3 u=normalize(cross(c,vec3(.1,1.,.2))), b=c+(u*cos(a)+cross(c,u)*sin(a))*e; vec3 o=q-normalize(b); float r2=dot(o,o)/pow(.0028+.0055*h2.x*h2.x,2.), ft=fract(t); fl+=vec3(.62,.76,1.)*(exp(-r2)+.20*exp(-sqrt(r2)))*exp(-ft*3.6)*(.55+.45*sin(ft*70.)); } }
+  // the copy just begun has no turn on it to hide, so the change is quick
+  vec3 c=mix(tex(tBau,p1,foot).rgb,tex(tBau,p0,foot).rgb,1.-w); c*=c; float cloud=smoothstep(.10,.55,c.r); if(foot<.006) c*=1.+fb3(q*260.,4)*.22*(1.-foot/.006)*cloud;
+  if(night>0.){ glow+=fl*cloud*4.2+c*.0045; vec3 m=normalize(vec3(.262,.956,-.13)); float th=acos(clamp(dot(q,m),-1.,1.)); if(th<.45||th>2.69){ if(th>1.57){ th=PI-th; m=-m; } float wv=fb3(q*5.+uTime*.02,4)*.05, ray=.55+.8*sat(.5+fb3(vec3(q.xz*24.,uTime*.12),3)); glow+=(vec3(.75,.26,.86)*exp(-pow((th-.285-wv)/.013,2.))+vec3(.24,.42,.95)*exp(-pow((th-.262-wv*1.4)/.012,2.))*.7+vec3(.20,.16,.42)*exp(-pow((th-.22)/.05,2.))*.22)*ray*min(3.,1./max(nv,.25))*.42;
+    for(int k=0;k<4;k++){ int n=int(uBound[3].x)+k; vec3 a=uR[3]*normalize(uM[n].xyz-uP[3].xyz); a=normalize(a-m*dot(a,m)); vec3 o=q-(m*cos(.325)+a*sin(.325)); glow+=vec3(.85,.62,1.)*exp(-dot(o,o)/.00022)*1.5; } } glow*=night; }
+  return c; }
+// Kifune's ground, k 0 Hikoboshi and 1 Orihime: its color, and its slope in the body's own turn
+vec3 kifune(float k, vec3 q, float foot, out vec3 slope){ vec4 s=texA(tKif,k,q,foot); float l=s.r*s.r; vec2 g=(s.ba-.5)*2.; vec3 E=normalize(vec3(q.z,0.,-q.x)+1e-5), N=cross(q,E); slope=E*g.x+N*g.y;
+  vec3 c=k<.5?l*.333*vec3(1.,1.-.6*s.g,.93-.77*s.g):l*vec3(1.,1.012,1.035); if(foot<.004){ float f=1.-foot/.004; c*=1.+fb3(q*300.,4)*(k<.5?.55:.16)*f; } return c; }
+// Celithea: one color all the way down, jade where the summer haze lies thick (the
+// south) and dark teal where the winter air is clear (the north); there, banks of
+// ammonia cloud at three depths, the nearest shading what is under it
+float banks(vec3 q, float at, float f, float flat_, int n){ return fb3(vec3(q.x*f,q.y*f*flat_+at,q.z*f)+fb3(vec3(q.x,q.y*2.,q.z)*f*.8+at,2)*.8,n)*2.; }
+vec3 celithea(vec3 q, float foot){ float la=asin(clamp(q.y,-1.,1.)), t=uTime*.0016; vec3 Y=vec3(0.,1.,0.), w=spin(q,Y,fb3(vec3(q.y*4.,3.,1.),2)*1.1+t);
+  float band=fb3(vec3(q.y*6.,9.,2.),3)*1.2+.3*fb3(vec3(w.x*1.6,q.y*11.,w.z*1.6),4), so=sat(smoothstep(1.22,-.96,la)+.055*band);
+  vec3 a=vec3(.0020,.022,.030), b=vec3(.0130,.150,.138), c=vec3(.095,.400,.200); c=mix(mix(a,b,so),mix(b,c,so),so)*(1.+.16*band);
+  float clear=smoothstep(.02,.60,la); if(clear>0.){ float up=smoothstep(.10,.70,la), m=.22*fb3(q*1.7+20.,2);
+    float k3=smoothstep(-.10,.60,banks(spin(w,Y,-t*.5),8.1,3.4,2.6,2)+m), k2=smoothstep(-.02,.75,banks(spin(w,Y,-t*.25),2.7,4.2,3.4,4)-m), k1=pow(smoothstep(-.04,.88,banks(w,15.3,3.5,4.2,6)+m*.6),1.3), s1=pow(smoothstep(-.04,.88,banks(normalize(w+vec3(.03,-.03,0.)),15.3,3.5,4.2,3)+m*.6),1.3);
+    c*=1.-.34*clear; c=mix(c,vec3(.0085,.086,.102),.62*k3*clear); c=mix(c,vec3(.026,.170,.186),.60*k2*clear); c*=1.-.30*s1*(1.-k1)*up; c=mix(c,vec3(.085,.335,.340),.90*k1*up); }
+  return c; }
+const vec3 AIR[6]=vec3[6](vec3(0.),vec3(.95,.52,.20),vec3(.26,.52,1.),vec3(.38,.62,1.),vec3(0.),vec3(.13,.80,.74));
+const float AIRH[6]=float[6](.0,.016,.018,.012,.004,.010), AIRK[6]=float[6](0.,.55,1.,.34,0.,.62);
 
-vec3 planet(int i, vec3 p, vec3 n, vec3 rd, float t){ vec4 P=uP[i]; mat3 R=uR[i]; vec3 q=R*n, L=normalize(uS.xyz-p); float nv=max(.06,-dot(n,rd)), foot=t*uPix/(P.w*nv);
+vec3 planet(int i, vec3 p, vec3 n, vec3 rd, float t){ vec4 P=uP[i]; mat3 R=uR[i]; vec3 q=R*n; if(i==4){ q=normalize(q); n=ovalUp(n); } vec3 L=normalize(uS.xyz-p); float nv=max(.06,-dot(n,rd)), foot=t*uPix/(P.w*nv);
   float I=power(p)*shade(p,i,i); vec3 c, a=AIR[i]; float nl=dot(n,L); vec3 lit=STAR*I, r; vec3 N=n;
   if(i==0){ c=tex(tHep,q,foot).rgb; c*=c; N=bump(tHepN,q,n,R,foot,1.5); if(foot<.004){ float f=fb3(q*420.,3); c*=1.+f*.35*(1.-foot/.004); } r=c*lit*pow(sat(dot(N,L)),.82)*sat(nl*6.+.2)*.82; }
-  else if(i==1){ c=tex(tSur,q,foot).rgb; c*=c; N=bump(tSurN,q,n,R,foot,1.15); float hz=smoothstep(.10,.50,fb3(q*vec3(2.,4.,2.)+uTime*.004,6)); r=c*lit*sat(dot(N,L)*.92+.06)*smoothstep(-.08,.16,nl)*.86; r=mix(r,vec3(.62,.42,.22)*lit*sat(nl+.05),hz*.14); }
+  else if(i==1){ c=tex(tSur,q,foot).rgb; c*=c; N=bump(tSurN,q,n,R,foot,.167); float hz=smoothstep(.10,.50,fb3(q*vec3(2.,4.,2.)+uTime*.004,6)); r=c*lit*sat(dot(N,L)*.92+.06)*smoothstep(-.08,.16,nl)*.86; r=mix(r,vec3(.62,.42,.22)*lit*sat(nl+.05),hz*.14); }
   else if(i==2){ vec3 qm=vec3(q.x,-q.y,q.z); vec4 s=tex(tAvi,qm,foot); c=pow(s.rgb,vec3(2.1)); c=mix(vec3(dot(c,vec3(.3,.6,.1))),c,.86)*1.75; float sea=sat((s.a-.5)*2.); vec3 qc=spin(q,vec3(0.,1.,0.),uTime*.0016); float cl=tex(tCld,qc,foot).r; vec3 Lq=R*L; float cs=tex(tCld,normalize(qc+spin(Lq,vec3(0.,1.,0.),uTime*.0016)*.012),foot*2.).r;
     vec3 H=normalize(L-rd); float sp=pow(sat(dot(n,H)),90.)*sea*(1.-cl)*.9; float dl=smoothstep(-.10,.20,nl); r=(c*(1.-.55*cs)*sat(nl+.02)*1.25+sp*vec3(.9,.95,1.))*lit; r=mix(r,vec3(.93)*lit*sat(nl*.95+.05)*(.75+.35*cl),cl*.92);
     r*=mix(vec3(1.15,.62,.36),vec3(1.),smoothstep(-.02,.24,nl)); float city=tex(tCity,qm,foot).r; r+=vec3(1.,.66,.30)*city*city*(1.-dl)*(1.-.8*cl)*1.6; }
-  else if(i==3){ c=baunerth(q,foot); r=c*lit*pow(sat((nl+.10)/1.10),1.25)*1.05; }
-  else if(i==4){ c=tex(tArg,q,foot).rgb; c*=c; N=bump(tArgN,q,n,R,foot,.85); if(foot<.004) c*=1.+fb3(q*300.,3)*.16*(1.-foot/.004); vec3 H=normalize(L-rd); r=c*lit*sat(dot(N,L))*1.02+STAR*I*pow(sat(dot(N,H)),36.)*.13*c.b; }
-  else { c=celithea(q,foot); r=c*lit*pow(sat((nl+.10)/1.10),1.25)*1.25;
-    // the rings' shadow across it
-    vec3 ax=vec3(R[0].y,R[1].y,R[2].y); float dn=dot(ax,L), tt=-dot(p-P.xyz,ax)/dn; if(tt>0.){ float rr=length(p+L*tt-P.xyz)/P.w; r*=1.-.34*smoothstep(1.48,1.56,rr)*smoothstep(2.24,2.10,rr); } }
+  else if(i==3){ vec3 g; c=baunerth(q,foot,smoothstep(.10,-.12,nl),nv,g); r=c*lit*pow(sat((nl+.03)/1.03),.95)*mix(vec3(1.,.70,.46),vec3(1.),smoothstep(-.02,.30,nl))*.86+g; }
+  else if(i==4){ vec3 sl; c=kifune(0.,q,foot,sl); N=normalize(n+transpose(R)*sl); float l=sat(dot(N,L)); r=c*lit*mix(l/(l+nv)*1.2,l,.35)*smoothstep(-.02,.03,nl)*1.7;
+    // Orihime's light on it, strong from so near
+    vec3 O=uM[int(uBound[4].x)].xyz-p; float D=length(O), rr=uM[int(uBound[4].x)].w/D; O/=D; float ph=sat(.5-.5*dot(O,L)); r+=c*STAR*power(p)*(.9*rr*rr*ph*ph*sat(dot(N,O)*.8+.2)*smoothstep(-.35,.25,dot(n,O))+.004*nv); }
+  else { c=celithea(q,foot); r=c*lit*pow(sat(nl),1.15)*1.45;
+    // the inner ring's faint shadow across it, the pale oval of ice under the crown, and the crown's own light on the cloud
+    vec3 ax=vec3(R[0].y,R[1].y,R[2].y); float dn=dot(ax,L), tt=-dot(p-P.xyz,ax)/dn; if(tt>0.){ float rr=length(p+L*tt-P.xyz)/P.w; r*=1.-.12*smoothstep(1.48,1.56,rr)*smoothstep(2.67,2.60,rr); }
+    float th=acos(clamp(dot(n,uAur),-1.,1.)); if(th<.80){ float o=th-.4957-.03*fb3(q*2.3,3), ic=exp(-pow((o-.012)/.075,2.))*sat(.62+.9*fb3(q*8.+4.,4)); r=mix(r,vec3(.60,.72,.80)*lit*sat(nl)*.8,ic*.42); r+=(vec3(.02,.05,.045)+c*.4+.10*ic)*vec3(.12,1.,.50)*(exp(-o*o/.0012)+.35*exp(-o*o/.008))*.34; }
+    r+=c*vec3(.8,.9,1.)*.012*(1.-smoothstep(-.02,.25,nl)); }
   float day=smoothstep(-.18,.35,nl), rim=pow(1.-max(0.,-dot(n,rd)),3.2); r+=a*lit*AIRK[i]*day*(rim*.62+.035); return r; }
 
-const float MB[5]=float[5](1.3,.95,.9,.55,1.15);
-vec3 moonSkin(int k, vec3 p, vec3 n, vec3 rd, float t){ vec4 P=uM[k]; vec3 L=normalize(uS.xyz-p), Y=vec3(0.,1.,0.); float a=uMt[k].w, m=max(uMk[k],0.); if(uMk[k]<0.){ vec3 w=uLong[k]; n=normalize(squared(squared(n,w),w)); }
-  vec3 q=spin(n,Y,a); float nv=max(.08,-dot(n,rd)), foot=t*uPix/(P.w*nv), nl=dot(n,L); vec4 s=texA(tMoo,m,q,foot); vec3 c=s.rgb*s.rgb; vec2 g=(texA(tMooN,m,q,foot).xy-.5)*4.*MB[int(m)]; vec3 E=normalize(vec3(q.z,0.,-q.x)+1e-5), N=cross(q,E); N=normalize(n+spin(E*g.x+N*g.y,Y,-a));
+// Taurelia's ring: how solid it is at a distance (in the moon's radii), read no finer
+// than w. It lies in the plane of Baunerth's equator, as Taurelia's own does
+vec3 tauAxis(){ return vec3(uR[3][0].y,uR[3][1].y,uR[3][2].y); }
+float line_(float r, float at, float s, float w){ float k=sqrt(s*s+w*w); return s/k*exp(-pow((r-at)/k,2.)); }
+float tauRing(float r, float w){ if(r<1.40||r>2.20) return 0.; float n=w<.02?fb3(vec3(r*60.,3.,1.),4):0., e=.012+w;
+  float a=smoothstep(1.803-e,1.803+e,r)*smoothstep(2.014+e,2.014-e,r)*(.80+.5*n)*(1.-.92*line_(r,1.937,.0085,w)); a=max(a,.80*line_(r,1.700,.0100,w)); a=max(a,.65*line_(r,1.655,.0045,w)); a=max(a,.70*line_(r,2.085,.0055,w));
+  return sat(max(a,.075*smoothstep(1.42,1.70,r)*smoothstep(2.18,2.09,r))); }
+const float MB[6]=float[6](1.3,.95,.9,.55,1.15,0.);
+vec3 moonSkin(int k, vec3 p, vec3 n, vec3 rd, float t){ vec4 P=uM[k]; vec3 L=normalize(uS.xyz-p), Y=vec3(0.,1.,0.); float a=uMt[k].w, m=max(uMk[k],0.); vec3 at_=normalize(n); if(m>4.5) n=ovalUp(n); if(uMk[k]<0.){ vec3 w=uLong[k]; n=normalize(squared(squared(n,w),w)); }
+  vec3 n0=n; if(m>2.5&&m<3.5){ vec3 A=tauAxis(), x=cross(A,Y); n0=n+cross(x,n)+cross(x,cross(x,n))/(1.+dot(A,Y)); } vec3 q=spin(m>4.5?at_:n0,Y,a); float nv=max(.08,-dot(n,rd)), foot=t*uPix/(P.w*nv), nl=dot(n,L); vec4 s=texA(tMoo,m,q,foot); vec3 c=s.rgb*s.rgb; vec2 g=(texA(tMooN,m,q,foot).xy-.5)*4.*MB[int(m)]; vec3 E=normalize(vec3(q.z,0.,-q.x)+1e-5), N=cross(q,E); N=normalize(n+spin(E*g.x+N*g.y,Y,-a));
   vec3 lit=STAR*power(p)*shade(p,-1,-1), H=normalize(L-rd), r;
+  if(m>4.5){ vec3 sl; c=kifune(1.,q,foot,sl); N=normalize(n+spin(sl,Y,-a)); float l=sat(dot(N,L)); return c*lit*(mix(l/(l+nv)*1.1,l,.80)*.95*smoothstep(-.02,.03,nl)+.0035); }
+  if(m<.5&&uMt[k].r>1.4){ c=mix(c,vec3(.50),.62); N=normalize(mix(n,N,.42)); } // Chione, whose snow buries its craters
   if(m<.5) return c*uMt[k].rgb*lit*(sat(dot(N,L))*1.15+.005);
   if(foot<.005) c*=1.+fb3(q*230.,4)*.38*(1.-foot/.005);
   if(m<1.5){ r=c*lit*sat(dot(N,L))*1.08; float beat=.72+.28*sin(uTime*.9+fb3(q*5.,2)*11.); r+=(vec3(3.6,.80,.10)*s.a*s.a+vec3(1.1,.14,.01)*s.a*.45)*beat*(1.15-.95*sat(nl*2.6)); }
   else if(m<2.5){ r=c*lit*sat(dot(N,L))*1.20; float h=sat(dot(N,H)); r+=lit*s.a*(pow(h,70.)*.62+pow(h,11.)*.050)*smoothstep(-.02,.12,nl)+lit*vec3(.45,.60,.90)*pow(1.-nv,4.)*.13*sat(nl+.15)*s.a; }
-  else if(m<3.5){ float day=smoothstep(-.24,.50,nl), cb=smoothstep(-.05,.45,fb3(vec3(q.x*1.7,q.y*7.,q.z*1.7)+vec3(uTime*.012,0.,uTime*.007),6)); r=c*lit*sat(dot(N,L)*.95+.05)*1.15+lit*s.a*pow(sat(dot(n,H)),110.)*1.1;
-    vec3 air=mix(vec3(.66,.31,.085),vec3(.96,.64,.30),cb*.75+.10*q.y); r=mix(r,air*lit*day*.92,sat(.18+.40*cb*cb+.66*pow(1.-nv,1.7)-.10*s.a)); r+=vec3(.26,.36,.95)*lit*pow(1.-nv,5.)*day*.55; }
+  else if(m<3.5){ // the black ocean: the star on it, the ring's shadow, and by night the lights in the water and the ring's dust burning up
+    float day=smoothstep(-.03,.06,nl), sea=smoothstep(.16,.05,max(c.r,c.g)), nh=max(dot(n,H),.01), tn=(1.-nh*nh)/(nh*nh), glows=sat((s.a-.3)/.7); vec3 A=tauAxis(); float al=dot(A,L), dn=dot(n,A), sh=1.; if(dn*al<0.) sh=1.-.92*tauRing(length(n-L*dn/al),foot*2.);
+    r=c*lit*(sat(nl)*1.10+.004)+lit*vec3(1.,.94,.84)*sea*day*(.30*exp(-tn/.012)+.10*exp(-tn/.055)+.018*exp(-tn/.2))*(1.+.7*fb3(vec3(q.x*30.,q.y*10.,q.z*30.),3)); r*=sh; r+=vec3(.12,.26,.52)*lit*(.016+.30*pow(1.-nv,4.))*smoothstep(-.16,.30,nl)*(.4+.6*sh);
+    float nt=smoothstep(.04,-.12,nl); if(nt>0.){ r+=vec3(.10,.80,.66)*glows*nt*.42*(.75+.25*sin(uTime*.5+q.x*9.+q.z*7.));
+      for(int i=0;i<4;i++){ float u=uTime*.45+float(i)*.27, f=fract(u); vec3 h=h33(vec3(floor(u),i,17)); if(f>.45) continue; float lo=h.x*6.2832, la=(h.y-.5)*.36, go=.10*f/.45; vec3 e=vec3(cos(la)*cos(lo),sin(la),-cos(la)*sin(lo)), t=vec3(-sin(lo),0.,-cos(lo)); float x=dot(q-e,t); vec3 o=q-e-t*clamp(x,go-.045,go); float wd=.0022+foot; r+=vec3(1.,.86,.62)*exp(-dot(o,o)/(wd*wd))*smoothstep(go-.045,go,x)*sin(f/.45*PI)*nt*1.3*(.0022/wd); } } }
   else r=c*lit*sat(dot(N,L))*.98;
   // Baunerth's own light on the side that faces it
   vec3 Q=uP[3].xyz-p; float D=length(Q); Q/=D; float full=sat(.5-.5*dot(Q,L)); return r+c*vec3(.80,.86,.84)*sat(dot(n,Q)*.75+.25)*full*.055; }
 
-// what stands off two of the moons: Taurelia's haze, seen edge on with a thin blue
-// layer over it, and Virella's plumes, thrown up and falling back like fountains
+// what stands off two of the moons: Taurelia's thin blue air, seen edge on, and Virella's plumes, thrown up and falling back like fountains
 const vec2 VL[5]=vec2[5](vec2(16.,34.),vec2(-33.,112.),vec2(50.,-68.),vec2(-9.,-152.),vec2(-24.,-22.));
 vec3 moonAir(vec3 off, vec3 rd, float hit){ vec3 s=vec3(0.);
-  { vec4 P=uMe[3]; float tc=dot(P.xyz,rd)-dot(off,rd); vec3 k=P.xyz-off-rd*tc; float d=length(k)/P.w; if(tc>0.&&d>1.&&d<1.2&&(hit<0.||hit>tc-P.w)){ vec3 n=-k/(d*P.w), w=uM[3].xyz, L=normalize(uS.xyz-w); float day=smoothstep(-.45,.5,dot(n,L)); s+=STAR*power(w)*shade(w,-1,-1)*day*(vec3(1.,.55,.20)*exp(-(d-1.)/.020)*.75+vec3(.30,.42,1.)*exp(-pow((d-1.050)/.0190,2.))*.17); } }
+  { vec4 P=uMe[3]; float tc=dot(P.xyz,rd)-dot(off,rd); vec3 k=P.xyz-off-rd*tc; float d=length(k)/P.w; if(tc>0.&&d>1.&&d<1.2&&(hit<0.||hit>tc-P.w)){ vec3 n=-k/(d*P.w), w=uM[3].xyz, L=normalize(uS.xyz-w); float day=smoothstep(-.45,.5,dot(n,L)); s+=STAR*power(w)*shade(w,-1,-1)*day*vec3(.20,.42,.80)*exp(-(d-1.)/.0075)*.55; } }
   vec4 P=uMe[1]; if(P.w>uPix*length(P.xyz)*9.){ vec3 q=P.xyz-off; float tc=dot(q,rd), dm=length(q-rd*tc)/P.w; if(tc>0.&&dm<1.42){ float jit=fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453); vec3 w=uM[1].xyz, L=normalize(uS.xyz-w), lit=STAR*power(w)*shade(w,-1,-1);
     // in the moon's own turn and size; only the plumes the ray goes through are walked
     vec3 yo=spin(-q,vec3(0.,1.,0.),uMt[1].w)/P.w, yd=spin(rd,vec3(0.,1.,0.),uMt[1].w), yl=spin(L,vec3(0.,1.,0.),uMt[1].w); float end=hit>0.?hit/P.w:1e9;
@@ -365,8 +418,24 @@ vec3 moonAir(vec3 off, vec3 rd, float hit){ vec3 s=vec3(0.);
         float wide=top*1.05*pow(sat(1.-u),.42)*smoothstep(-.06,.42,u), shell=exp(-pow((rho-wide)/(.050+.035*u),2.))*.34, fill=exp(-rho*rho/(wide*wide*.8+.0004))*.40, core=exp(-rho*rho/(.0004+.0045*u))*exp(-u*2.6)*3.2; s+=(shell+fill+core)*n*smoothstep(1.,.45,u)*st*(vec3(.93,.95,.78)*lit*sun*1.05+vec3(1.9,.46,.06)*exp(-u*6.)*.70); } } } }
   return s; }
 
+// The ice on its way from Hikoboshi to Orihime: a block (tIce) that turns with the pair,
+// of how much there is and how long ago it left the ground. The vents come and go, and what
+// they throw is carried along by that age, so it crosses as fast as the real grains would, 69 minutes. Lengths in thousands of km from the middle they go round
+const float MM=.0011287; const vec3 ICE0=vec3(-3.6,-4.6,-2.8), ICE=vec3(8.,7.2,5.6);
+vec3 iceStream(vec3 rd, float hit){ mat3 R=uR[4]; vec3 a=R*(-uPe[4].xyz)/MM, o=vec3(a.x-4.122,-a.z,a.y), d, l; a=R*rd; d=vec3(a.x,-a.z,a.y); a=R*normalize(uS.xyz-uP[4].xyz); l=vec3(a.x,-a.z,a.y);
+  vec3 A=(ICE0-o)/d, B=(ICE0+ICE-o)/d, m=min(A,B), M=max(A,B); float t0=max(max(m.x,m.y),max(m.z,0.)), t1=min(min(M.x,M.y),M.z); if(hit>0.) t1=min(t1,hit/MM); if(t1<=t0) return vec3(0.);
+  float st=(t1-t0)/30., jit=fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453), sum=0.;
+  for(int i=0;i<30;i++){ vec3 p=o+d*(t0+st*(float(i)+jit)), u=(p-ICE0)/ICE; vec2 g=texture(tIce,u).rg; float s=g.r; if(s<.02) continue; s*=s; s*=s; float age=(g.g*8000.-uTime*480.)/520.; s*=.22+1.9*pow(sat(.5+1.15*fb3(vec3(p.y*1.5,age,p.z*1.5),3)),1.6); vec3 e=smoothstep(0.,.12,u)*smoothstep(0.,.12,1.-u); s*=e.x*e.y*e.z;
+    vec3 h=vec3(-4.122,0.,0.)-p; float k=dot(h,l); if(k>0.) s*=smoothstep(2.70,2.88,length(h-l*k)); h=vec3(4.478,0.,0.)-p; k=dot(h,l); if(k>0.) s*=smoothstep(2.50,2.68,length(h-l*k)); sum+=s*st; }
+  return vec3(.90,.98,1.08)*STAR*power(uP[4].xyz)*pow(sum,.80)*.42; }
+
+// Taurelia's ring, before or behind the moon: its light, and how much it hides
+vec4 moonRing(vec3 rd, float hit){ vec4 P=uMe[3]; vec3 A=tauAxis(); float k=dot(rd,A), t=dot(P.xyz,A)/k; if(t<=0.||(hit>0.&&t>hit)) return vec4(0.); vec3 v=rd*t-P.xyz; float r=length(v)/P.w; if(r<1.40||r>2.20) return vec4(0.); float w=t*uPix/P.w*mix(1.,1./max(abs(k),.05),abs(dot(v/(r*P.w),normalize(rd-A*k)))), a=tauRing(r,w*.7); a=1.-pow(1.-min(a,.98),min(4.,.5/max(abs(k),.05)));
+  vec3 x=uM[3].xyz+v, L=uS.xyz-x; L=normalize(L); float b=dot(v,L), sh=b<0.?smoothstep(P.w*.97,P.w*1.03,length(v-L*b)):1.; float face=dot(A,L)*-k>0.?1.:.45; return vec4(vec3(.94,.86,.76)*STAR*power(x)*(sh*shade(x,-1,-1)*face*.62+.004),a); }
+
 // --- the dust disc, lying in the planets' plane ---
-float gDepth, gWide=1.; // how far the first solid thing is; and how much a bent ray blurs what it reads
+float gEnd=-1.; // how far the last stretch's solid thing was, -1 for none
+float gDepth; // how far the first solid thing is
 const float LANE[6]=float[6](.30,.32,.36,1.5,.55,2.2);
 vec4 disc(vec3 p, vec3 rd, float t){ float r=length(p.xz), R=nr(r); if(R<1.9||R>21.||uDust<=0.) return vec4(0.);
   float th=atan(-p.z,p.x), px=t*uPix*gWide, sl=max(abs(rd.y),.02);
@@ -382,28 +451,44 @@ vec4 disc(vec3 p, vec3 rd, float t){ float r=length(p.xz), R=nr(r); if(R<1.9||R>
   big/=wsum; body/=wsum; ring/=wsum; fine/=wsum; grain/=wsum;
   float d=.20+.95*smoothstep(.28,.74,big*.52+ring*.26+body*.22); d*=.60+.82*smoothstep(.20,.82,ring*.56+fine*.44); d*=.84+.32*grain;
   d*=smoothstep(2.0,2.75,R+(big-.5)*.4)*(1.-smoothstep(11.5,20.,R+(big-.5)*6.));
-  for(int i=0;i<6;i++){ float w=uP[i].w; float g=(r-uOrbit[i])/LANE[i]; d*=1.-(i==3?.72:i==5?.62:.30)*exp(-g*g); vec2 q=p.xz-uP[i].xz; d*=smoothstep(3.,45.,length(q)/w); } // each planet keeps its lane clear
+  for(int i=0;i<6;i++){ float w=uP[i].w; float g=(r-uNearest[i].w*(1.-uPath[i].w*dot(er,uNearest[i].xz)))/LANE[i]; if(abs(g)<3.) d*=1.-(i==3?.72:i==5?.62:.30)*exp(-g*g); vec2 q=p.xz-uP[i].xz; d*=smoothstep(3.,45.,length(q)/w); } // each planet keeps its lane clear
   float alpha=1.-exp(-d*(.80+.55*min(1.,.25/sl)));
   // lit from one side: ridges that face the star catch it
   float relief=.90+.80*(fine-.5)+.9*(ring-.5)+.35*(grain-.5)+.9*(body-.5);
   gSoft=px*1.1; float sh=shade(p,-1,-1); gSoft=0.; float ND=max(nr(D),1.9), E=3.9*pow(ND/2.4,-1.30)+.10*exp(-ND*.10); float fw=.65+.9*pow(sat(dot(rd,-L)*.5+.5),5.);
   vec3 c=mix(vec3(.76,.79,.86),vec3(.86,.72,.60),smoothstep(3.5,12.,R)); c=mix(c,vec3(.86,.87,.90),sat(ring*1.8-.85)*.4); c=mix(c,vec3(.70,.60,.52),smoothstep(.55,.75,body)*.35);
   vec3 L3=c*STAR*E*max(.08,relief)*fw*(sh*.985+.015)*.40;
-  // orbits, the lit one brighter
-  if(uLines>0.) for(int i=0;i<6;i++){ float w=max(length(vec2(dot(a,er),dot(b,er))),.00003); float l=exp(-pow((r-uOrbit[i])/(w*(uLit[i]>0.?1.25:.95)),2.)); l*=.42*uLit[i]+.075*uLines; l*=smoothstep(1.4,5.,length(p-uP[i].xyz)/uP[i].w); L3+=vec3(.55,.72,1.)*l/max(alpha,.25); alpha=max(alpha,min(.25,l)); }
-  alpha*=mix(1.,smoothstep(.01,.09,abs(rd.y)),(gWide-1.)/1.6); if(uFocus>0.) alpha*=mix(.10,1.,smoothstep(.45,1.10,t/uFocus)); return vec4(L3,alpha*.93*uDust); }
+  alpha*=mix(1.,smoothstep(.01,.09,abs(rd.y)),(gWide-1.)/1.6); if(uFocus>0.) alpha*=mix(.10,1.,smoothstep(.45,1.10,t/uFocus)); return vec4(L3,alpha*.93*uDust*(1.-.96*(gWide-1.)/1.6)); } // seen bent close round the hole it is let down, or it would pass for a disc of the hole's own
 
-// Celithea's rings: thin, faint, with waves and gaps
-vec4 rings(vec3 p, vec3 rd){ vec4 P=uP[5]; float r=length(p-P.xyz)/P.w; if(r<1.40||r>2.36) return vec4(0.); float n=fb3(vec3(r*26.,3.,1.),5), m=fb3(vec3(r*90.,8.,2.),3);
-  float d=smoothstep(1.46,1.56,r)*smoothstep(2.30,2.16,r)*(.26+.55*sat(.5+n*1.3)+.2*m); d*=1.-.9*exp(-pow((r-1.86)/.022,2.)); d*=1.-.7*exp(-pow((r-1.69)/.012,2.)); d+=.35*exp(-pow((r-2.23)/.012,2.));
-  vec3 L=normalize(uS.xyz-p), q=P.xyz-p; float t=dot(q,L), k=t>0.?smoothstep(P.w*.97,P.w*1.03,length(q-L*t)):1.; float fw=.6+1.3*pow(sat(dot(rd,L)),4.); return vec4(vec3(.66,.78,.82)*STAR*power(p)*k*fw*.75,sat(d*.24)); }
+// Celithea's rings. The inner is ice rubble round the equator, thin and faint, with
+// three gaps; the outer, ice dust so fine it is blue, is held by the magnetic field and
+// so tipped 20 degrees toward the magnetic pole, densest at its inner edge
+float ringLight(vec3 p, vec3 rd, out float fw){ vec4 P=uP[5]; vec3 L=normalize(uS.xyz-p), q=P.xyz-p; float t=dot(q,L); fw=.75+1.1*pow(sat(dot(rd,L)),4.); return t>0.?smoothstep(P.w*.93,P.w*1.07,length(q-L*t)):1.; }
+vec4 ringIn(vec3 p, vec3 rd, float mu){ vec4 P=uP[5]; float r=length(p-P.xyz)/P.w; if(r<1.48||r>2.68) return vec4(0.); float px=length(p-uEye)*uPix/P.w, n=fb3(vec3(r*9.,3.,1.),3), m=px<.02?fb3(vec3(r*70.,8.,2.),3):0.;
+  float d=smoothstep(1.48,1.56,r)*smoothstep(2.67,2.62,r)*(1.+.8*n+.35*m); vec3 g=(r-vec3(1.83,2.21,2.52))/vec3(.014,.024,.011); d*=1.-.85*max(exp(-g.x*g.x),max(exp(-g.y*g.y),exp(-g.z*g.z)));
+  float fw, k=ringLight(p,rd,fw); return vec4(vec3(.62,.86,1.02)*STAR*power(p)*k*fw*.62,1.-exp(-.017*max(d,0.)/max(mu,.06))); }
+vec4 ringOut(vec3 p, vec3 rd, float mu){ vec4 P=uP[5]; float r=length(p-P.xyz)/P.w; if(r<3.2||r>6.3) return vec4(0.); float d=smoothstep(3.22,3.62,r)*exp(-max(0.,r-3.45)/.85)*smoothstep(6.2,4.6,r); d*=max(.4,1.+.7*fb3((p-P.xyz)/P.w*vec3(.9)+3.,3));
+  float fw, k=ringLight(p,rd,fw); return vec4(vec3(.17,.38,.92)*STAR*power(p)*k*fw*.95,1.-exp(-.017*d/max(mu,.11))); }
+// where a ray meets each, and the two laid one over the other; tg, the nearer
+vec4 rings(vec3 ro, vec3 rd, float hit, out float tg){ vec3 q=uP[5].xyz-ro, a=vec3(uR[5][0].y,uR[5][1].y,uR[5][2].y); tg=-1.; float b=dot(q,rd), w=uP[5].w*6.3; if(dot(q,q)-b*b>w*w) return vec4(0.);
+  float m1=dot(rd,a), m2=dot(rd,uTip), t1=dot(q,a)/m1, t2=dot(q,uTip)/m2; vec4 A=t1>0.&&t1<hit?ringIn(ro+rd*t1,rd,abs(m1)):vec4(0.), B=t2>0.&&t2<hit?ringOut(ro+rd*t2,rd,abs(m2)):vec4(0.); if(A.a<=0.&&B.a<=0.) return vec4(0.);
+  tg=A.a<=0.?t2:B.a<=0.?t1:min(t1,t2); if(t2<t1){ vec4 s=A; A=B; B=s; } float k=1.-(1.-A.a)*(1.-B.a); return vec4((A.rgb*A.a+B.rgb*B.a*(1.-A.a))/k,k); }
 
-// The crown of light over Celithea's magnetic north
-vec3 aurora(vec3 ro, vec3 rd, float hit){ vec4 P=uP[5]; vec3 q=P.xyz-ro; float tc=dot(q,rd); if(tc<0.||length(q-rd*tc)>P.w*1.30) return vec3(0.); vec3 s=vec3(0.); vec3 m=uAur, u=normalize(cross(m,vec3(.3,.1,1.))), w=cross(m,u);
-  for(int k=0;k<22;k++){ float H=(float(k)+fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453))/22., R=P.w*(1.004+.20*H); vec3 o1=ro-P.xyz; float b=dot(o1,rd), c=dot(o1,o1)-R*R, h=b*b-c; if(h<0.) continue; h=sqrt(h);
-    for(int j=0;j<2;j++){ float t=j==0?-b-h:-b+h; if(t<0.||(hit>0.&&t>hit)) continue; vec3 x=(o1+rd*t)/R; float a=acos(clamp(dot(x,m),-1.,1.)), f=atan(dot(x,w),dot(x,u)); vec2 cs=vec2(cos(f),sin(f));
-      float n=fb3(vec3(cs*1.6,uTime*.05),3); float ring=.34+.055*n; float g=exp(-pow((a-ring)/.020,2.))+.35*exp(-pow((a-ring-.06)/.03,2.)); float ray=.30+1.1*pow(sat(.5+fb3(vec3(cs*17.,uTime*.10),3)*1.1),2.2);
-      float lim=1./max(.22,abs(dot(x,rd))); vec3 col=mix(vec3(.12,1.,.62),vec3(.50,.22,1.),smoothstep(.10,.75,H)); s+=col*g*ray*exp(-H*2.0)*min(lim,3.)*.095; } }
+// The crown of light over Celithea's magnetic north: curtains 38,000 km across and
+// 5,000 high, leaning out along the field as they rise, green low and violet high
+// Each is a sheet far thinner than a step, so its light is summed exactly between one
+// step and the next, taking the way across it as straight: no grain, and no steps to see
+float across(float a, float b){ float d=b-a; return abs(d)<1e-3?exp(-a*a):.8862*(tanh(1.2*b)-tanh(1.2*a))/d; }
+vec3 aurora(vec3 ro, vec3 rd, float hit){ vec4 P=uP[5]; vec3 o=(ro-P.xyz)/P.w; float b=dot(o,rd), g=b*b-dot(o,o)+1.365; if(g<0.) return vec3(0.); g=sqrt(g); float t0=max(-b-g,0.), t1=-b+g; if(hit>0.) t1=min(t1,hit/P.w); if(t1<=t0) return vec3(0.);
+  vec3 s=vec3(0.), m=uAur, u=normalize(cross(m,vec3(.3,.1,1.))), w=cross(m,u); const int N=40; float st=(t1-t0)/float(N); vec2 was=vec2(9.);
+  for(int i=0;i<=N;i++){ vec3 x=o+rd*(t0+st*float(i)); float r=length(x), a=acos(clamp(dot(x,m)/r,-1.,1.))/(1.+.42*(r-1.)); if(a<.33||a>.68){ was=vec2(a<.33?-9.:9.); continue; }
+    vec2 cs=normalize(vec2(dot(x,u),dot(x,w))); float f1=.045*fb3(vec3(cs*2.3,uTime*.03),3), f2=.022*fb3(vec3(cs*8.,uTime*.05),2); vec2 now=vec2(a-.4957-f1-f2,a-.464-f1*1.6-f2)/.0095;
+    for(int j=0;j<2;j++){ float p0=was[j], p1=now[j]; if(i==0||(p0*p1>0.&&min(abs(p0),abs(p1))>2.6)) continue; float k=across(p0,p1)*st*(j==0?1.:.45); if(k<1e-5) continue;
+      vec3 y=x-rd*st*(1.-clamp(p0/(p0-p1),0.,1.)); float h=length(y)-1.; if(h<.001) continue; vec2 c=normalize(vec2(dot(y,u),dot(y,w)));
+      float br=.14+1.5*pow(sat(.48+1.2*fb3(vec3(c*2.6+9.,uTime*.02),3)),1.4), top=.065+.115*sat(.45+fb3(vec3(c*4.+5.,uTime*.04),3)*1.4), ray=.35+1.0*sat(.42+fb3(vec3(c*26.,uTime*.10),4)*1.1);
+      float lo=smoothstep(.001,.010,h)*exp(-h/.030), hi=smoothstep(.016,.062,h)*pow(smoothstep(top*1.35,top*.05,h),1.5)*1.5, pk=smoothstep(.012,.03,h)*exp(-pow((h-.036)/.022,2.));
+      s+=(vec3(.04,1.,.36)*lo*(.5+.5*ray)*2.8+vec3(1.,.12,.52)*pk*ray*.5+vec3(.42,.12,1.)*hi*ray)*br*k*16.; }
+    was=now; }
   return s; }
 
 vec3 halo(vec3 ro, vec3 rd, float hit){ vec3 s=vec3(0.); for(int i=1;i<6;i++){ vec3 q=uP[i].xyz-ro; float tc=dot(q,rd); if(tc<0.||(hit>0.&&hit<tc-uP[i].w)) continue; vec3 k=q-rd*tc; float d=length(k)/uP[i].w; if(d<1.||d>1.25) continue;
@@ -413,13 +498,14 @@ vec3 halo(vec3 ro, vec3 rd, float hit){ vec3 s=vec3(0.); for(int i=1;i<6;i++){ v
 
 bool stretch(vec3 ro, vec3 rd, float T, float base, inout vec3 col, inout float tr){ vec3 off=ro-uEye;
   float hit=T; int id=-1; float t=ball(ro,rd,uS); if(t>0.&&t<hit){hit=t;id=20;}
-  for(int i=0;i<6;i++){ t=ball(off,rd,uPe[i]); if(t>0.&&t<hit){hit=t;id=i;} if(uBound[i].y>0.){ t=ball(off,rd,vec4(uPe[i].xyz,uBound[i].z)); if(t>0.&&(id<0||t<hit||length(ro-uP[i].xyz)<uBound[i].z)){ int a=int(uBound[i].x), n=int(uBound[i].y); for(int k=a;k<a+n;k++){ float u=ball(off,rd,uMe[k]); if(u>0.&&uMk[k]<0.) u=lump(off,rd,uMe[k],k); if(u>0.&&u<hit){hit=u;id=100+k;} } } } }
-  // the two thin sheets, nearest first
-  float td=-ro.y/rd.y; vec4 A=(td>0.&&td<hit)?disc(ro+rd*td,rd,base+td):vec4(0.); vec3 ax=vec3(uR[5][0].y,uR[5][1].y,uR[5][2].y); float tg=dot(uP[5].xyz-ro,ax)/dot(rd,ax); vec4 G=(tg>0.&&tg<hit)?rings(ro+rd*tg,rd):vec4(0.);
-  if(tg<td){ vec4 s=A; A=G; G=s; }
-  float end=id>=0?hit:-1.;
+  for(int i=0;i<6;i++){ if(i==4) continue; t=ball(off,rd,uPe[i]); if(t>0.&&t<hit){hit=t;id=i;} if(uBound[i].y>0.){ t=ball(off,rd,vec4(uPe[i].xyz,uBound[i].z)); if(t>0.&&(id<0||t<hit||length(ro-uP[i].xyz)<uBound[i].z)){ int a=int(uBound[i].x), n=int(uBound[i].y); for(int k=a;k<a+n;k++){ float u=ball(off,rd,uMe[k]); if(u>0.&&uMk[k]<0.) u=lump(off,rd,uMe[k],k); if(u>0.&&u<hit){hit=u;id=100+k;} } } } }
+  { vec3 q=uPe[4].xyz-off; float b=dot(q,rd), w=uBound[4].z; if(b>-w&&dot(q,q)-b*b<w*w){ int k=int(uBound[4].x); t=oval(off,rd,uPe[4]); if(t>0.&&t<hit){hit=t;id=4;} t=oval(off,rd,uMe[k]); if(t>0.&&t<hit){hit=t;id=100+k;} } } // Kifune's two
+  // the thin sheets, nearest first
+  float td=-ro.y/rd.y; vec4 A=(td>0.&&td<hit)?disc(ro+rd*td,rd,base+td):vec4(0.); float tg; vec4 G=rings(ro,rd,hit,tg);
+  if(tg>0.&&tg<td){ vec4 s=A; A=G; G=s; }
+  gEnd=id>=0?hit:-1.;
   float far=min(hit,80.), sheet=min(far,A.a>0.||G.a>0.?max(min(td>0.?td:far,tg>0.?tg:far),0.):far);
-  col+=tr*(glowOf(ro,rd,sheet)*STAR+halo(ro,rd,end)+moonAir(off,rd,end)+aurora(ro,rd,end));
+  col+=tr*glowOf(ro,rd,sheet)*STAR;
   col+=tr*A.rgb*A.a; tr*=1.-A.a; col+=tr*G.rgb*G.a; tr*=1.-G.a; if(sheet<far) col+=tr*glowOf(ro+rd*sheet,rd,far-sheet)*STAR;
   if(id<0) return false; vec3 p=ro+rd*hit; if(gDepth>1e8) gDepth=base+hit;
   col+=tr*(id==20?starSkin(p,rd):id>=100?moonSkin(id-100,p,(off+rd*hit-uMe[id-100].xyz)/uMe[id-100].w,rd,base+hit):planet(id,p,(off+rd*hit-uPe[id].xyz)/uPe[id].w,rd,base+hit)); tr=0.; return true; }
@@ -427,9 +513,11 @@ bool stretch(vec3 ro, vec3 rd, float T, float base, inout vec3 col, inout float 
 // how hard Umbra Magna turns light at a distance (squared, in horizons), let down to nothing at the edge of its reach
 float pull(float r2, float l){ float r=sqrt(r2); return l/(r2*r2*r)*(r>8.?1.-smoothstep(8.,15.,r):1.); }
 void main(){
-  vec2 c=(gl_FragCoord.xy-.5*uRes)/uRes.y*2.-uShift; vec3 rd=normalize(uCam*vec3(c,-uFoc)), ro=uEye, col=vec3(0.); float tr=1.; gDepth=1e9; float px=uPix;
+  vec2 c=(gl_FragCoord.xy-.5*uRes)/uRes.y*2.-uShift; vec3 rd=normalize(uCam*vec3(c,-uFoc)), ro=uEye, col=vec3(0.); gRay=rd; float tr=1.; gDepth=1e9; float px=uPix;
   float rs=uB.w, RL=rs*15.; vec3 q=ro-uB.xyz; float b=dot(q,rd), k2=dot(q-rd*b,q-rd*b), h=RL*RL-k2; float base=0.;
   bool by=h>0.&&-b+sqrt(max(h,0.))>0.; float t0=by?max(0.,-b-sqrt(h)):1e4; bool stop=stretch(ro,rd,t0,0.,col,tr);
+  // air and auroras, on the straight way only: too small to matter seen round the hole, and dear to work out twice
+  if(!by||stop){ col+=halo(ro,rd,gEnd); if(uAir.x>0.){ col+=moonAir(vec3(0.),rd,gEnd); vec4 g=moonRing(rd,gEnd); col=mix(col,g.rgb,g.a); tr*=1.-g.a; } if(uAir.y>0.) col+=aurora(ro,rd,gEnd); if(uAir.z>0.) col+=iceStream(rd,gEnd); }
   if(by&&!stop){ // near Umbra Magna: from the edge of its reach, follow the light round it.
     // Nothing else stands within that reach (scene.ts sees to it), so the light is only
     // turned here: the star, the dust and the sky are met again beyond
@@ -443,7 +531,7 @@ void main(){
     if(stop) gDepth=min(gDepth,base);
     else { ro=uB.xyz+x*rs; float bent=smoothstep(.0,.16,length(vv-rd)); rd=vv; gWide=1.+1.6*bent; stop=stretch(ro,rd,1e4,base,col,tr); }
   }
-  if(!stop) col+=tr*sky(rd,px);
+  if(!stop&&tr>.004) col+=tr*sky(rd,px);
   for(int i=0;i<13;i++) if(uG[i].z>0.){ vec2 g=(gl_FragCoord.xy-uG[i].xy)/uG[i].w; float e=dot(g,g); if(e<40.) col+=uGc[i]*uG[i].z*(exp(-e)+.05*exp(-e*.16)); }
   o=vec4(min(col,vec3(60.)),gDepth>1e8?1.:0.);
   float z=gDepth>1e8?uFar:gDepth*dot(normalize(uCam*vec3(c,-uFoc)),uCam*vec3(0.,0.,-1.)); z=clamp(z,uNear,uFar); gl_FragDepth=(uFar/(uFar-uNear))*(1.-uNear/z);
@@ -454,7 +542,7 @@ export const ROCK_VERT = `#version 300 es
 precision highp float;
 layout(location=0) in vec3 aP; layout(location=1) in vec4 aO; layout(location=2) in vec4 aS; // radius, angle, height, size; stretch, seed
 uniform vec3 uEye; uniform mat3 uCam; uniform float uFoc, uAsp, uTime, uNear, uFar; uniform vec2 uShift; uniform vec4 uS, uB, uP[6]; out vec3 vW; out vec3 vO; out vec3 vN; out float vL; flat out float vK;
-void main(){ float a=aO.y+2.2*pow(aO.x,-1.5)*uTime*.10, R=6.4*pow(aO.x/2.55,1.1494); vec3 c=vec3(cos(a)*R,aO.z*2.4,-sin(a)*R); float sz=min(aO.w*2.,length(c-uEye)*.0020*(.35+aO.w*26.));
+void main(){ float a=aO.y+2.2*pow(aO.x,-1.5)*uTime*.10, R=6.4*pow(aO.x/2.55,1.1494); vec3 c=vec3(cos(a)*R,aO.z*R*.22,-sin(a)*R); float sz=min(aO.w*2.,length(c-uEye)*.0020*(.35+aO.w*26.));
   // one all but straight behind Umbra Magna would be drawn out into a ring, which a
   // rock's few corners cannot make: they fly apart into sheets. It shrinks away instead
   { vec3 e=c-uEye, bd=uB.xyz-uEye; float dl=length(bd), zb=dot(e,bd)/dl; if(zb>dl) sz*=smoothstep(.28,.75,length(e/zb*dl-bd)/sqrt(2.*uB.w*dl*(zb-dl)/zb)); } float k=aS.w;
@@ -468,6 +556,63 @@ precision highp float; precision highp sampler3D; in vec3 vW, vO, vN; in float v
 float h(vec3 p){ return texture(tN,p*.11).r*.6+texture(tN,p*.31).g*.26+texture(tN,p*.83).r*.14+smoothstep(.35,.1,texture(tN,p*.16+.3).b)*-.22; }
 void main(){ vec3 n=normalize(vN); float a=h(vO); vec3 dx=dFdx(vW), dy=dFdy(vW); vec3 r1=cross(dy,n), r2=cross(n,dx); float det=dot(dx,r1); float sz=length(dx)/max(length(dFdx(vO)),1e-6); vec3 g=sign(det)*(dFdx(a)*r1+dFdy(a)*r2)*sz*2.6; float fw=length(fwidth(vO)); n=normalize(abs(det)*n-g/(1.+fw*fw*30.));
   vec3 L=normalize(uS.xyz-vW); float d=clamp(dot(n,L),0.,1.); vec3 c=mix(vec3(.13,.115,.10),vec3(.34,.31,.28),vK*vK)*(.6+.8*a); o=vec4(c*vec3(.72,.84,1.)*vL*(d*1.35+.010),0.); }`
+
+// --- the orbits ---
+// Each a thin ribbon in a plane of its own, turned to face the eye and a few pixels
+// wide whatever the distance. Drawn after the scene, against its depth: worked out
+// ray by ray they took a tenth of every frame
+export const ORBIT_VERT = `#version 300 es
+precision highp float; const float N=2048., PI=3.14159265359;
+uniform vec3 uEye; uniform mat3 uCam; uniform float uFoc, uAsp, uNear, uFar, uPix, uLines, uFocus, uDust; uniform vec2 uShift; uniform vec4 uB, uP[6], uPath[6], uNearest[6]; uniform float uLit[6]; out float vX; out float vL;
+vec3 at(int i, float a){ vec3 n=uPath[i].xyz, x=uNearest[i].xyz, y=cross(n,x); return (x*cos(a)+y*sin(a))*(uNearest[i].w/(1.+uPath[i].w*cos(a))); }
+void main(){ int i=gl_InstanceID; float a=float(gl_VertexID>>1)/N*2.*PI, side=float(gl_VertexID&1)*2.-1.; vec3 p=at(i,a), e=p-uEye; float D=length(e), wide=uLit[i]>0.?1.25:.95; vec3 t=at(i,a+.001)-p;
+  vX=side*2.6; vL=(.42*uLit[i]+.075*uLines*(i<3?.95:i==3?.85:i==4?.6:.4))*smoothstep(1.4,5.,length(p-uP[i].xyz)/uP[i].w*(i==4?.2:1.))*uDust; if(uFocus>0.) vL*=mix(.10,1.,smoothstep(.45,1.10,D/uFocus));
+  vec3 bd=uB.xyz-uEye; float dl=length(bd), zb=dot(e,bd)/dl; if(zb>dl){ vec3 o=e/zb*dl-bd; float be=length(o), te=2.*uB.w*dl*(zb-dl)/zb, th=.5*(be+sqrt(be*be+4.*te)), f=1.-smoothstep(uB.w*8.,uB.w*15.,be); e=(bd+o*mix(1.,th/be,f))*zb/dl; vL*=1.-f; }
+  e+=normalize(cross(t,e))*side*2.6*wide*uPix*D; vec3 v=transpose(uCam)*e; float z=-v.z; gl_Position=vec4((v.x*uFoc+uShift.x*z)/uAsp,v.y*uFoc+uShift.y*z,(uFar/(uFar-uNear))*(z-uNear)*2.-z,z); }`
+export const ORBIT_FRAG = `#version 300 es
+precision highp float; in float vX, vL; layout(location=0) out vec4 o; void main(){ o=vec4(vec3(.55,.72,1.)*vL*exp(-vX*vX),0.); }`
+
+// --- the dust round the disc ---
+// The disc itself is a flat sheet (disc, above), sharp and cheap. This is the thinner
+// dust above and below it, a wedge that deepens outward by the same share as the
+// planets' tilts, so that all of them lie in it. It is soft, so it is worked out at a
+// quarter of the pixels, up to the first solid thing in each, and laid over (HAZE_OVER)
+export const HAZE = HEAD + `
+in vec2 v; layout(location=0) out vec4 o; uniform vec3 uEye; uniform mat3 uCam; uniform float uFoc, uAsp, uTime, uNear, uFar, uFocus, uDust, uThin; uniform vec2 uShift; uniform int uSteps;
+uniform vec4 uS, uB, uP[6], uPath[6], uNearest[6]; uniform sampler2D tD, tZ;
+const float LANE[6]=float[6](.45,.45,.5,1.6,.9,2.4), OUT=60., DEEP=.026, THICK=.020; // DEEP: how high it stands at a distance of one
+float nr(float r){ return 2.55*pow(max(r,.01)/6.4,.87); }
+// how much dust there is at a place
+float dust(vec3 p){ float r=length(p.xz), R=nr(r); if(R<1.95||R>20.) return 0.; float y=p.y/(DEEP*r), up=exp(-y*y); if(up<.004) return 0.;
+  float th=atan(-p.z,p.x), lr=log(r), om=2.2*pow(R,-1.5), ph=uTime/80., big=0., ring=0.;
+  for(int k=0;k<2;k++){ float f=fract(ph+float(k)*.5), w=1.-abs(2.*f-1.), tt=(th-om*(f-.5)*8.)/(2.*PI)+float(k)*.37; big+=w*textureLod(tD,vec2(tt*2.,lr*1.25+tt),2.).b; ring+=w*textureLod(tD,vec2(tt,lr*3.6+tt*2.),3.).g; }
+  float d=.25+1.6*smoothstep(.30,.75,big*.55+ring*.45); d*=smoothstep(2.05,2.9,R)*(1.-smoothstep(10.5,19.,R)); vec2 e=p.xz/r;
+  for(int i=0;i<6;i++){ float g=(r-uNearest[i].w*(1.-uPath[i].w*dot(e,uNearest[i].xz)))/LANE[i]; if(abs(g)<3.) d*=1.-(i==3?.7:i==5?.6:.35)*exp(-g*g); vec3 q=p-uP[i].xyz; float c=uP[i].w*30.; d*=smoothstep(.05,1.,dot(q,q)/(c*c)); }
+  return d*up/(DEEP*r); }
+vec3 light(vec3 p, vec3 rd){ vec3 L=uS.xyz-p; float D=length(L), N=max(nr(D),1.9), a=sat(dot(rd,-L/D)*.5+.5), R=nr(length(p.xz)); a*=a; return mix(vec3(.76,.79,.86),vec3(.86,.72,.60),smoothstep(3.5,12.,R))*vec3(.70,.83,1.)*(3.9*pow(N/2.4,-1.30)+.10*exp(-N*.10))*(.65+.9*a*a)*.40; }
+void main(){ vec2 c=(v*2.-1.)*vec2(uAsp,1.)-uShift; vec3 ray=uCam*vec3(c,-uFoc); float far=length(ray); vec3 rd=ray/far; o=vec4(0.,0.,0.,1.);
+  float z=texelFetch(tZ,ivec2(v*vec2(textureSize(tZ,0))),0).r, hit=z>=1.?1e4:uNear/(1.-z*(uFar-uNear)/uFar)*far/uFoc;
+  float b=dot(uEye,rd), h=b*b-dot(uEye,uEye)+OUT*OUT; if(h<=0.) return; h=sqrt(h); float t0=max(0.,-b-h), t1=min(hit,-b+h);
+  // only as far each side of the disc as there is dust
+  float tc=-uEye.y/rd.y, r=clamp(length((uEye+rd*tc).xz),4.,OUT), w=2.4*DEEP*r/abs(rd.y)*(1.+.5*min(1.,.03/abs(rd.y))); if(abs(rd.y)>.004){ t0=max(t0,tc-w); t1=min(t1,tc+w); } if(t1<=t0) return;
+  int n=int(mix(float(uSteps),7.,smoothstep(.04,.25,abs(rd.y)))); float st=(t1-t0)/float(n), j=(mod(floor(gl_FragCoord.x),2.)*2.+mod(floor(gl_FragCoord.x)+floor(gl_FragCoord.y),2.)+.5)*.25, tr=1.; vec3 s=vec3(0.);
+  // (thinner when a body is open, to see it by)
+  for(int i=0;i<n;i++){ float t=t0+st*(float(i)+j); vec3 p=uEye+rd*t; float d=dust(p)*THICK; if(uThin>0.) d*=mix(1.,.42*smoothstep(.75,1.8,t/max(uFocus,1e-6)),uThin); if(d<1e-5) continue; float a=1.-exp(-d*st); s+=tr*a*light(p,rd); tr*=1.-a; }
+  // the two giants' shadows, each a rod of dark through it: how long the ray is inside, and the dust there
+  for(int i=3;i<6;i+=2){ vec3 L=normalize(uP[i].xyz-uS.xyz), q=uEye-uP[i].xyz; float k=dot(rd,L), m=1.-k*k; if(m<1e-4) continue; float ta=(k*dot(q,L)-dot(q,rd))/m; vec3 p=uEye+rd*ta; float al=dot(p-uP[i].xyz,L); if(ta<t0||ta>t1||al<0.) continue; float x=length(p-uP[i].xyz-L*al)/uP[i].w; if(x>1.4) continue;
+    s-=min(s*.9,dust(p)*THICK*light(p,rd)*2.*uP[i].w/sqrt(m)*(1.-smoothstep(.5,1.4,x))*smoothstep(1.,4.,al/uP[i].w)); }
+  o=vec4(s*uDust,mix(1.,tr,uDust)); }`
+export const HAZE_OVER = `#version 300 es
+precision highp float; in vec2 v; out vec4 o; uniform sampler2D t, tZ; uniform float uNear, uFar;
+float far(ivec2 p){ return uNear/(1.-min(texelFetch(tZ,p,0).r,.9999995)*(uFar-uNear)/uFar); }
+// Each block of four took its steps from four different starts, so a reading at the
+// corner where they meet is the four together, without the grain. Where the four near
+// a pixel are not at one depth, only those at its own are used, or edges would glow
+void main(){ ivec2 S=textureSize(t,0), Z=textureSize(tZ,0); vec2 q=v*vec2(S)-.5; ivec2 i=ivec2(floor(q)); vec2 f=q-vec2(i); float z=far(ivec2(gl_FragCoord.xy)), W=0., apart=0.; vec4 c=vec4(0.), g=vec4(0.);
+  for(int k=0;k<4;k++){ ivec2 a=ivec2(k&1,k>>1), p=clamp(i+a,ivec2(0),S-1); float y=abs(log(far(ivec2((vec2(p)+.5)/vec2(S)*vec2(Z)))/z)), w=(a.x==1?f.x:1.-f.x)*(a.y==1?f.y:1.-f.y); apart=max(apart,y);
+    g+=w*texture(t,vec2(p+a)/vec2(S)); w=(w+.02)/(.02+y); c+=w*texelFetch(t,p,0); W+=w; }
+  if(apart<.05){ o=g; return; }
+  o=c/W; }`
 
 // --- the map, curling into Avium ---
 // The Atlas's own square, laid over the picture where the Map had it (uF, uG) and
