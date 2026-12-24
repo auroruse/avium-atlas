@@ -1,17 +1,17 @@
 <?xml version="1.0"?>
-<image xmlns="http://www.vips.ecs.soton.ac.uk//dzsave" date="2026-12-21T15:42:42.312602+02" version="8.15.3">
+<image xmlns="http://www.vips.ecs.soton.ac.uk//dzsave" date="2026-12-24T17:29:27.323494+02" version="8.15.3">
   <properties>
     <property>
       <name>width</name>
-      <value type="gint">32768</value>
+      <value type="gint">16384</value>
     </property>
     <property>
       <name>height</name>
-      <value type="gint">32768</value>
+      <value type="gint">16384</value>
     </property>
     <property>
       <name>bands</name>
-      <value type="gint">3</value>
+      <value type="gint">4</value>
     </property>
     <property>
       <name>xoffset</name>
