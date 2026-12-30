@@ -1,6 +1,6 @@
 id	name	official	capital	continent	alpha3	population	gdp	life_expectancy	literacy	status	slug	adjective	flag
 1	Alemannia	Alemannian Confederation	Franmark	Evria	ALE	137870000	10731000000000	56.7	92.7	Active	alemannia	Alemannian	/assets/flags/alemannia.png
-2	Divia	Bundesprotektorat Divia	Bachstadt	Evria	ALE	67770000	1440064000000	36.2	12.3	Colony			
+2	Divia	Bundesprotektorat Divia	Bachstadt	Evria	ALE	67770000	1440064000000	36.2	12.3	Colony		Divian	
 3	Neuhollmar	Bundesprotektorat Neuhollmar	Wangerhafen	Pelagonia	ALE	4837000	313995000000	51.0	92.4	Colony			
 4	Dämmerung Islands	Bundesprotektorat Dämmerung-Inseln	Neu-Klagenhafen	Elysia	ALE	1429000	132184000000	54.6	77.3	Colony			
 5	Kogelland	Bundesprotektorat Kogelland	Marienhafen	Pelagonia	ALE	8357000	229316000000	41.0	39.0	Colony			
@@ -32,11 +32,11 @@ id	name	official	capital	continent	alpha3	population	gdp	life_expectancy	literac
 42	Kullanmaan	Kullanmaan Territory	Niemilinna	Pelagonia	KAR	5112000	43433000000	31.8	12.4	Colony			
 43	Frederikka Islands	Frederikka Islands Territory	Shompolahti	Valtheria	KAR	6000	55000000	35.7	13.6	Colony			
 44	Cuohpajálla	Cuohpajálla Territory	Jiekŋaluokta	Evria	KAR	1000	87000000	33.2	5.8	Colony			
-45	Kemet	Kingdom of Kemet	Memphipolis	Evria	KMT	108528000	2549541000000	39.4	18.9	Pending	kemet		/assets/flags/kemet.png
+45	Kemet	Kingdom of Kemet	Memphipolis	Evria	KMT	108528000	2549541000000	39.4	18.9	Pending	kemet	Kemetic	/assets/flags/kemet.png
 47	Marskapia	Democratic Republic of Marskapia	Molina	Evria	MSK	37198000	462209000000	36.1	15.6	Pending	marskapia	Marskapian	/assets/flags/marskapia.png
 48	Nichirin	Miyamoto Shogunate	Shinkeisei	Valtheria	NCH	325900000	14813260000000	45.3	57.0	Active	nichirin	Nichirian	/assets/flags/nichirin.png
-49	Kinshū	Aureate Dominion of Kinshū	Hikusa	Pelagonia	NCH	21719000	1591055000000	49.4	72.1	Colony			
-50	Shashanka	Aureate Dominion of Shashanka	Tsubayo	Pelagonia	NCH	145168000	1580051000000	34.3	12.7	Colony			
+49	Kinshū	Aureate Dominion of Kinshū	Hikusa	Pelagonia	NCH	21719000	1591055000000	49.4	72.1	Colony		Kinshūan	
+50	Shashanka	Aureate Dominion of Shashanka	Tsubayo	Pelagonia	NCH	145168000	1580051000000	34.3	12.7	Colony		Shashankan	
 51	Iriria	Aureate Dominion of Iriria	Tokisaka	Elysia	NCH	6770000	203000000000	40.8	68.5	Colony			
 52	Dar Hadid	Aureate Dominion of Dar Hadid	Shin-Chukyo	Pelagonia	NCH	9825000	44833000000	24.5	4.2	Colony			
 53	Perovska	People's Republic of Perovska	Kyakhta	Valtheria	PER	28725000	780388000000	31.4	18.2	Pending	perovska	Perovskan	/assets/flags/perovska.png
@@ -48,7 +48,7 @@ id	name	official	capital	continent	alpha3	population	gdp	life_expectancy	literac
 59	Sehreno	Sublime State of Sehreno	Marsakbir	Pelagonia	SEH	162935000	7634368000000	37.4	38.0	Pending	sehreno	Sehrenese	/assets/flags/sehreno.png
 60	Selmira	Sublime Selmiran State	Azmashir	Evria	SEL	71510000	2904000000000	39.6	25.6	NPC	selmira	Selmiran	/assets/flags/selmira.png
 61	Seignid	Kingdom of Seignid	Atanao	Valtheria	SGD	317483000	9559183708000	35.2	20.1	Active	seignid	Seignidian	/assets/flags/seignid.png
-62	Shivon	First Republic of Shivon	Eretz	Evria	SHI	53640000	1120000000000	40.2	24.8	Active	shivon	Shivonite	/assets/flags/shivon.png
+62	Shivon	First Republic of Shivon	Eretz	Evria	SHI	53500000	1088000000000	40.2	24.8	Active	shivon	Shivonite	/assets/flags/shivon.png
 63	Southeast Aphirica	Southeast Aphirican Republic	Bungaloo	Pelagonia	SHI	12667000	20292000000	25.0	0.7	Colony			
 64	Skjarnland	Republic of Skjarnland	Kjellberg	Evria	SKJ	21820000	2000000000000	59.0	95.0	Active	skjarnland	Skjarnish	/assets/flags/skjarnland.png
 65	Malschellskobbarna	Territoriet Malschellskobbarna	Solhamn	Evria	SKJ	864000	29314000000	33.1	29.1	Colony			

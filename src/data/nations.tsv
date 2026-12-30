@@ -1,6 +1,6 @@
 COMMON NAME	OFFICIAL NAME	POPULATION	GDP PPP ($)	REAL GDP P/C ($)	LIFE EXPECTANCY	LITERACY RATE	HDI	CAPITAL	ALPHA-3 CODE	STATUS	CONTINENT	SLUG	ADJECTIVE	FLAG
 Alemannia	Alemannian Confederation	137,870,000	10,731,000,000,000	77,834	56.7	92.7%	0.806	Franmark	ALE	Active	Evria	alemannia	Alemannian	/assets/flags/alemannia.png
-Divia	Bundesprotektorat Divia	67,770,000	1,440,064,000,000	21,249	36.2	12.3%	0.292	Bachstadt	ALE	Colony	Evria			
+Divia	Bundesprotektorat Divia	67,770,000	1,440,064,000,000	21,249	36.2	12.3%	0.292	Bachstadt	ALE	Colony	Evria		Divian	
 Neuhollmar	Bundesprotektorat Neuhollmar	4,837,000	313,995,000,000	64,915	51.0	92.4%	0.755	Wangerhafen	ALE	Colony	Pelagonia			
 Dämmerung Islands	Bundesprotektorat Dämmerung-Inseln	1,429,000	132,184,000,000	92,501	54.6	77.3%	0.744	Neu-Klagenhafen	ALE	Colony	Elysia			
 Kogelland	Bundesprotektorat Kogelland	8,357,000	229,316,000,000	27,440	41.0	39.0%	0.475	Marienhafen	ALE	Colony	Pelagonia			
@@ -32,11 +32,11 @@ Karjania	United Socialist States of Karjánia	18,680,000	1,332,000,000,000	71,30
 Kullanmaan	Kullanmaan Territory	5,112,000	43,433,000,000	8,496	31.8	12.4%	0.247	Niemilinna	KAR	Colony	Pelagonia			
 Frederikka Islands	Frederikka Islands Territory	6,000	55,000,000	9,167	35.7	13.6%	0.282	Shompolahti	KAR	Colony	Valtheria			
 Cuohpajálla	Cuohpajálla Territory	1,000	87,000,000	87,000	33.2	5.8%	0.228	Jiekŋaluokta	KAR	Colony	Evria			
-Kemet	Kingdom of Kemet	108,528,000	2,549,541,000,000	23,492	39.4	18.9%	0.360	Memphipolis	KMT	Pending	Evria	kemet		/assets/flags/kemet.png
+Kemet	Kingdom of Kemet	108,528,000	2,549,541,000,000	23,492	39.4	18.9%	0.360	Memphipolis	KMT	Pending	Evria	kemet	Kemetic	/assets/flags/kemet.png
 Marskapia	Democratic Republic of Marskapia	37,198,000	462,209,000,000	12,426	36.1	15.6%	0.304	Molina	MSK	Pending	Evria	marskapia	Marskapian	/assets/flags/marskapia.png
 Nichirin	Miyamoto Shogunate	325,900,000	14,813,260,000,000	45,453	45.3	57.0%	0.590	Shinkeisei	NCH	Active	Valtheria	nichirin	Nichirian	/assets/flags/nichirin.png
-Kinshū	Aureate Dominion of Kinshū	21,719,000	1,591,055,000,000	73,256	49.4	72.1%	0.688	Hikusa	NCH	Colony	Pelagonia			
-Shashanka	Aureate Dominion of Shashanka	145,168,000	1,580,051,000,000	10,884	34.3	12.7%	0.271	Tsubayo	NCH	Colony	Pelagonia			
+Kinshū	Aureate Dominion of Kinshū	21,719,000	1,591,055,000,000	73,256	49.4	72.1%	0.688	Hikusa	NCH	Colony	Pelagonia		Kinshūan	
+Shashanka	Aureate Dominion of Shashanka	145,168,000	1,580,051,000,000	10,884	34.3	12.7%	0.271	Tsubayo	NCH	Colony	Pelagonia		Shashankan	
 Iriria	Aureate Dominion of Iriria	6,770,000	203,000,000,000	29,985	40.8	68.5%	0.574	Tokisaka	NCH	Colony	Elysia			
 Dar Hadid	Aureate Dominion of Dar Hadid	9,825,000	44,833,000,000	4,563	24.5	4.2%	0.119	Shin-Chukyo	NCH	Colony	Pelagonia			
 Perovska	People's Republic of Perovska	28,725,000	780,388,000,000	27,168	31.4	18.2%	0.300	Kyakhta	PER	Pending	Valtheria	perovska	Perovskan	/assets/flags/perovska.png
@@ -48,7 +48,7 @@ Salishia	Republic of Salishia	25,470,000	2,366,362,000,000	92,908	59.4	96.7%	0.8
 Sehreno	Sublime State of Sehreno	162,935,000	7,634,368,000,000	46,855	37.4	38.0%	0.455	Marsakbir	SEH	Pending	Pelagonia	sehreno	Sehrenese	/assets/flags/sehreno.png
 Selmira	Sublime Selmiran State	71,510,000	2,904,000,000,000	40,610	39.6	25.6%	0.412	Azmashir	SEL	NPC	Evria	selmira	Selmiran	/assets/flags/selmira.png
 Seignid	Kingdom of Seignid	317,483,000	9,559,183,708,000	30,109	35.2	20.1%	0.343	Atanao	SGD	Active	Valtheria	seignid	Seignidian	/assets/flags/seignid.png
-Shivon	First Republic of Shivon	53,640,000	1,120,000,000,000	20,880	40.2	24.8%	0.396	Eretz	SHI	Active	Evria	shivon	Shivonite	/assets/flags/shivon.png
+Shivon	First Republic of Shivon	53,500,000	1,088,000,000,000	20,336	40.2	24.8%	0.396	Eretz	SHI	Active	Evria	shivon	Shivonite	/assets/flags/shivon.png
 Southeast Aphirica	Southeast Aphirican Republic	12,667,000	20,292,000,000	1,602	25.0	0.7%	0.061	Bungaloo	SHI	Colony	Pelagonia			
 Skjarnland	Republic of Skjarnland	21,820,000	2,000,000,000,000	91,659	59.0	95.0%	0.829	Kjellberg	SKJ	Active	Evria	skjarnland	Skjarnish	/assets/flags/skjarnland.png
 Malschellskobbarna	Territoriet Malschellskobbarna	864,000	29,314,000,000	33,928	33.1	29.1%	0.372	Solhamn	SKJ	Colony	Evria			

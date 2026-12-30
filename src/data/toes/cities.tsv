@@ -1503,16 +1503,16 @@ id	name	nation	native_script	alpha3	population	gdp	stat_donor
 1849	Kureha	50	暮葉	NCH	1221000	11540133000	Sylhet
 1850	Hinatachi	50	日立	NCH	683000	6270685000	Mymensingh
 1851	Kusune	50	糸根	NCH	406000	3631678000	Tangail
-1852	Gonen	62	גֹּנֶן	SHI	2665000	162350057000	Tel Aviv-Yafo
+1852	Gonen	62	גֹּנֶן	SHI	2638000	138000000000	Tel Aviv-Yafo
 1853	Shalem	62	שלם	SHI	1586000	119315540000	Medina
 1854	Rabba	62	רַבָּה	SHI	6460000	86786798000	Amman
-1855	Eretz	62	אֶרֶץ	SHI	1039000	60383280000	Jerusalem, IL
+1855	Eretz	62	אֶרֶץ	SHI	1029000	57400000000	Jerusalem, IL
 1856	Yitzchakia	62	יצחקיה	SHI	597000	42771142000	Tabuk
 1857	Kadmona	62	קַדְמוֹנָה	SHI	3967000	28500000000	Damascus
-1858	Eshkarot	62	אֶשְׁכָּרוֹת	SHI	455000	25371670000	Haifa
+1858	Eshkarot	62	אֶשְׁכָּרוֹת	SHI	450000	21600000000	Haifa
 1859	Harmon	62	הַרְמוֹן	SHI	227000	12224717000	Nazareth
 1860	Shib'a	62	שִׁבְעָה	SHI	209000	11210474000	Be'er Sheva
-1861	Aram	62	אֲרָם	SHI	3266000	11200000000	Aleppo
+1861	Aram	62	אֲרָם	SHI	3168000	10600000000	Aleppo
 1862	Emesa	62	אֶמֶסָה	SHI	959000	9500000000	Homs
 1863	Arbel	62	אַרְבֵּל	SHI	713000	8579259000	Irbid
 1864	Yehora	62	יהורה	SHI	126000	8351639000	Yambu
