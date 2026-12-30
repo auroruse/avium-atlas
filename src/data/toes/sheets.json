@@ -276,14 +276,6 @@
           "width": 150
         },
         {
-          "key": "expansion_points",
-          "label": "Expansion Points",
-          "type": "number",
-          "group": "Roleplay",
-          "width": 126,
-          "none": "0"
-        },
-        {
           "key": "slug",
           "label": "Page Address",
           "type": "text",
