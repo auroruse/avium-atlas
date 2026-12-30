@@ -1782,14 +1782,6 @@
     "elevation": 7782
   },
   {
-    "name": "Tirich Mir",
-    "kind": "peak",
-    "x": 3726.3,
-    "y": 1771.8,
-    "elevation": 7708,
-    "range": "Orkhan Tagh"
-  },
-  {
     "name": "Kongur Tagh",
     "kind": "peak",
     "x": 3756.2,
@@ -2013,13 +2005,6 @@
     "x": 3040.8,
     "y": 2808.2,
     "elevation": 4807
-  },
-  {
-    "name": "Sikaram",
-    "kind": "peak",
-    "x": 3860.3,
-    "y": 1823.3,
-    "elevation": 4755
   },
   {
     "name": "Gora Predkov",
@@ -2605,7 +2590,7 @@
     "elevation": 2629
   },
   {
-    "name": "Ngoc Linh",
+    "name": "Ngọc Sơn",
     "kind": "peak",
     "x": 4277.8,
     "y": 848.8,
@@ -2682,7 +2667,7 @@
     "elevation": 2453
   },
   {
-    "name": "Chu Yang Sin",
+    "name": "Klei Yang",
     "kind": "peak",
     "x": 4367.2,
     "y": 867.2,
@@ -3353,5 +3338,20 @@
         883
       ]
     ]
+  },
+  {
+    "name": "Tirich Mir",
+    "kind": "peak",
+    "x": 3726.3,
+    "y": 1771.8,
+    "elevation": 7708,
+    "range": ""
+  },
+  {
+    "name": "Sikaram",
+    "kind": "peak",
+    "x": 3860.3,
+    "y": 1823.3,
+    "elevation": 4755
   }
 ]

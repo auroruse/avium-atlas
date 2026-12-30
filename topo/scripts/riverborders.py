@@ -391,7 +391,7 @@ rep = ["Borders onto rivers, reach %d px. Started from layers/borders-drawn.PNG.
        "Ground that changed hands: %d px (6000 grid) in %d patches; unclaimed land painted: %d px, nation ground cleared: %d px."
        % (int(ch.sum()), k, int((ch & (orig == U)).sum()), int((ch & (cur == U)).sum())),
        "Border within %d px of a river: %d px, under the river's line before: %d (%.0f%%), now: %d of %d (%.0f%%)."
-       % (REACH, t_, u_, 100 * u_ / t_, u2, t2, 100 * u2 / t2),
+       % (REACH, t_, u_, 100 * u_ / max(t_, 1), u2, t2, 100 * u2 / max(t2, 1)),
        "Stray unfilled px left inside a country by a moved border, filled: %d; soft-edge and off-ground px that followed the ground round them: %d." % (seams, strays),
        "Of that, %d px is the inside of river bends the border follows round, up to %d px from the drawn line." % (bendpx, BEND),
        "Patches put back as drawn: %d (%d of them river bends)%s" % (len(rejected), len(rejected) - nA, " | solves with no allowed line (left as they were): %d" % len(stuck) if stuck else "")] + ["  at (%d, %d), %d px: %s" % r for r in sorted(rejected, key=lambda r: -r[2])]

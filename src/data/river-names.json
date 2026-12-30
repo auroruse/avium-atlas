@@ -14,7 +14,7 @@
   "Potomac": "Patawomeck",
   "S. Branch Potomac": "Patawomeck",
   "Volga": "Volzha",
-  "Danube": "Donau",
+  "Danube": "Danau",
   "Rhine": "Ymir",
   "Rhin": "Ymir",
   "Weser": "Visera",
@@ -86,5 +86,12 @@
   "Marañón": "Awriq Mayu",
   "Kapuas": "Jempang",
   "Zuo": "Jinjiang",
-  "Wu": "Wujiang"
+  "Wu": "Wujiang",
+  "Elbe": "Alvis",
+  "Main": "Maine",
+  "Donau": "Danau",
+  "Inn": "Isenlauf",
+  "Morava": "Drava",
+  "Mosel": "Ersel",
+  "Maas": "Lah"
 }

@@ -168,16 +168,6 @@
     "size": 13
   },
   {
-    "text": "AURITANIA",
-    "type": "nation",
-    "x": 1375,
-    "y": 3889,
-    "minZoom": 3.5,
-    "maxZoom": 5,
-    "tier": 13,
-    "size": 13
-  },
-  {
     "text": "VICILY",
     "type": "nation",
     "x": 3068,
@@ -200,22 +190,12 @@
   {
     "text": "GUANDONG",
     "type": "nation",
-    "x": 3228,
-    "y": 703,
+    "x": 3173,
+    "y": 671,
     "minZoom": 3.5,
     "maxZoom": 5,
     "tier": 5,
-    "size": 13
-  },
-  {
-    "text": "FURAN",
-    "type": "nation",
-    "x": 3613,
-    "y": 577,
-    "minZoom": 3.5,
-    "maxZoom": 5,
-    "tier": 3,
-    "size": 13
+    "size": 11
   },
   {
     "text": "SEIGNID",
@@ -235,26 +215,6 @@
     "minZoom": 3.5,
     "maxZoom": 5,
     "tier": 4,
-    "size": 13
-  },
-  {
-    "text": "ARUNYA",
-    "type": "nation",
-    "x": 3657,
-    "y": 4760,
-    "minZoom": 3.5,
-    "maxZoom": 5,
-    "tier": 13,
-    "size": 13
-  },
-  {
-    "text": "AXERFREDITENSHIN",
-    "type": "nation",
-    "x": 3176,
-    "y": 984,
-    "minZoom": 3.5,
-    "maxZoom": 5,
-    "tier": 5,
     "size": 13
   },
   {
@@ -318,16 +278,6 @@
     "size": 11
   },
   {
-    "text": "SYLESYJO",
-    "type": "nation",
-    "x": 3256,
-    "y": 2331,
-    "minZoom": 3.5,
-    "maxZoom": 5,
-    "tier": 13,
-    "size": 13
-  },
-  {
     "text": "SLYTLIA",
     "type": "nation",
     "x": 3313,
@@ -388,16 +338,6 @@
     "size": 11
   },
   {
-    "text": "NORADIA",
-    "type": "nation",
-    "x": 3926,
-    "y": 4910,
-    "minZoom": 3.5,
-    "maxZoom": 5,
-    "tier": 13,
-    "size": 13
-  },
-  {
     "text": "KINSHŪ",
     "type": "colony",
     "x": 3012,
@@ -428,36 +368,6 @@
     "size": 13
   },
   {
-    "text": "WEST BANGALA",
-    "type": "colony",
-    "x": 4060,
-    "y": 5034,
-    "minZoom": 3.5,
-    "maxZoom": 5,
-    "tier": 13,
-    "size": 11
-  },
-  {
-    "text": "VICILIAN NORTH APHIRICA",
-    "type": "colony",
-    "x": 2961,
-    "y": 4056,
-    "minZoom": 3.5,
-    "maxZoom": 5,
-    "tier": 13,
-    "size": 11
-  },
-  {
-    "text": "SOUTH PELAGONIA",
-    "type": "colony",
-    "x": 2666,
-    "y": 5247,
-    "minZoom": 3.5,
-    "maxZoom": 5,
-    "tier": 13,
-    "size": 11
-  },
-  {
     "text": "KOGELLAND",
     "type": "colony",
     "x": 2339,
@@ -486,16 +396,6 @@
     "maxZoom": 5,
     "tier": 13,
     "size": 11
-  },
-  {
-    "text": "THULE",
-    "type": "colony",
-    "x": 2291,
-    "y": 2693,
-    "minZoom": 3.5,
-    "maxZoom": 5,
-    "tier": 13,
-    "size": 13
   },
   {
     "text": "DAR HADID",
@@ -543,15 +443,6 @@
     "minZoom": 3.5,
     "maxZoom": 5,
     "size": 9
-  },
-  {
-    "text": "CÔTE DE SAUMON",
-    "type": "colony",
-    "x": 2628,
-    "y": 3765,
-    "minZoom": 3.5,
-    "maxZoom": 5,
-    "size": 13
   },
   {
     "text": "CUOHPAJÁLLA",
@@ -1342,16 +1233,6 @@
     "maxZoom": 5,
     "tier": 13,
     "size": 11.533673746528782
-  },
-  {
-    "text": "JIANG",
-    "type": "nation",
-    "x": 3355,
-    "y": 516,
-    "minZoom": 3.5,
-    "maxZoom": 5,
-    "tier": 13,
-    "size": 11
   },
   {
     "text": "MEKHA",
