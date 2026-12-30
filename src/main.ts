@@ -1271,7 +1271,6 @@ interface Nation {
   alpha3: string
   status: string
   capital: string
-  expansionPoints: number
   continent: string
   // The nation's Talopedia page address (esu, great-ai); empty for a colony with no page
   slug: string
@@ -1309,7 +1308,6 @@ const nations: Nation[] = (() => {
     capital: at('CAPITAL'),
     alpha3: at('ALPHA-3 CODE'),
     status: at('STATUS'),
-    expansionPoints: at('EXPANSION POINTS'),
     continent: at('CONTINENT'),
     slug: at('SLUG'),
   }
@@ -1332,7 +1330,6 @@ const nations: Nation[] = (() => {
       capital: str(v[col.capital]),
       alpha3: str(v[col.alpha3]),
       status: str(v[col.status]),
-      expansionPoints: num(v[col.expansionPoints]),
       continent: str(v[col.continent]),
       slug: str(v[col.slug]),
     }

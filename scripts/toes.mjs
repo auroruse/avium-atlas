@@ -93,12 +93,12 @@ export function writeExports(dir = DATA) {
 
   writeSafe(join(dir, 'nations.tsv'), crlf(
     ['COMMON NAME', 'OFFICIAL NAME', 'POPULATION', 'GDP PPP ($)', 'REAL GDP P/C ($)', 'LIFE EXPECTANCY',
-      'LITERACY RATE', 'HDI', 'CAPITAL', 'ALPHA-3 CODE', 'STATUS', 'EXPANSION POINTS', 'CONTINENT',
+      'LITERACY RATE', 'HDI', 'CAPITAL', 'ALPHA-3 CODE', 'STATUS', 'CONTINENT',
       'SLUG', 'ADJECTIVE', 'FLAG'],
     nations.map(r => [
       r.name, r.official, thousands(n(r.population)), thousands(n(r.gdp)),
       thousands(n(r.gdp) / n(r.population)), r.life_expectancy, r.literacy === '' ? '' : r.literacy + '%',
-      hdiText(r), r.capital, r.alpha3, r.status, r.expansion_points, r.continent,
+      hdiText(r), r.capital, r.alpha3, r.status, r.continent,
       r.slug, r.adjective, r.flag,
     ])
   ))
